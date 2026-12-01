@@ -71,7 +71,7 @@ run = "zizmor --offline ."
 [tasks.renovate]
 description = "Validate renovate.json, or dry-run Renovate's lookups"
 usage = 'arg "<mode>" help="validate or dry-run" { choices "validate" "dry-run" }'
-tools = { node = "26.13.1", "npm:renovate" = { version = "44.255.2", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }, jq = "1.8.2" }
+tools = { node = "26.13.1", "npm:renovate" = { version = "45.3.2", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }, jq = "1.8.2" }
 run = '''
 set -eu
 case "$usage_mode" in
