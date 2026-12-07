@@ -13,19 +13,22 @@ def get_redundant_excludes(
     unused_dep_names: set[str],
     exclude_deps: list[str],
     deps_file: str,
+    *,
+    warn: bool = True,
 ) -> list[str]:
-    """Return excluded deps that are redundant, with a warning per entry."""
+    """Return excluded deps that are redundant, and log why each is redundant."""
+    log = logger.warning if warn else logger.debug
     redundant: list[str] = []
     for d in exclude_deps:
         if d not in all_dep_names:
             redundant.append(d)
-            logger.warning(
+            log(
                 f"Redundant exclusion '{d}': not found in {deps_file} "
                 "(transitive dependency or typo)"
             )
         elif d not in unused_dep_names:
             redundant.append(d)
-            logger.warning(f"Redundant exclusion '{d}': import detected in source code")
+            log(f"Redundant exclusion '{d}': import detected in source code")
     return redundant
 
 
@@ -89,6 +92,8 @@ def main(args_: Sequence[str] | None = None) -> int:
             unused_dep_names=set(all_unused),
             exclude_deps=args.exclude_deps,
             deps_file=args.deps_file,
+            warn=not args.suppress_redundant_excludes_warnings
+            or Features.FAIL_REDUNDANT_EXCLUDES.value in args.features,
         )
         if args.exclude_deps
         else []

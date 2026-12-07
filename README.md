@@ -64,6 +64,7 @@ You can configure creosote using commandline arguments or in your
 | -------------------- | ------------- | ------------------------------------------------------------------------- |
 | `--exclude-dep`      |               | Dependencies you wish to not scan for.                                    |
 | `--include-deferred` | `false`       | Also scan for imports inside functions, methods, and conditional blocks.   |
+| `--suppress-redundant-excludes-warnings` | `false` | Log redundant exclusions at debug level unless they cause the scan to fail. |
 | `--django-settings`  |               | The path to your Django settings file.                                    |
 | `--format`           | `default`     | The output format, valid values are `default`, `no-color` or `porcelain`. |
 
@@ -81,6 +82,8 @@ exclude-deps =[
 ]
 # Also scan for imports inside functions, methods, and conditional blocks
 include-deferred = true
+# Log redundant exclusions at debug level unless they cause the scan to fail
+suppress-redundant-excludes-warnings = true
 # Django settings file path (relative to pyproject.toml)
 django-settings = "myproject/settings.py"
 ```
@@ -202,6 +205,12 @@ strings and will signal to the ORM which driver to use.
 ```bash
 creosote --exclude-dep pyodbc --exclude-dep pg8000
 ```
+
+If several projects share an exclusion list, use
+`--suppress-redundant-excludes-warnings` or set `suppress-redundant-excludes-warnings = true` in
+`[tool.creosote]` to suppress warnings about redundant entries. You can still
+see them with `--verbose`. With `--use-feature fail-redundant-excludes`, redundant entries are
+always reported as warnings so you can see why the scan failed.
 
 ### Can I run Creosote on Jupyter notebook (\*.ipynb) files?
 

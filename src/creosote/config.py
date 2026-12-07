@@ -37,6 +37,7 @@ class Config:
     features: list[str] = field(default_factory=list)
     django_settings: str | None = None
     include_deferred: bool = False
+    suppress_redundant_excludes_warnings: bool = False
 
 
 class Features(Enum):
@@ -197,6 +198,13 @@ def parse_args(args: Sequence[str] | None) -> Config:
         action="store_true",
         default=defaults.include_deferred,
         help="detect deferred imports inside functions and methods",
+    )
+
+    _ = parser.add_argument(
+        "--suppress-redundant-excludes-warnings",
+        action="store_true",
+        default=defaults.suppress_redundant_excludes_warnings,
+        help="log redundant exclusions at debug level instead of as warnings",
     )
 
     parsed_args = parser.parse_args(args)

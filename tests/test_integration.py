@@ -985,6 +985,7 @@ def test_django_feature_finds_no_unused_deps(
         ),
     ],
 )
+@pytest.mark.parametrize("suppress_warnings", [True, False])
 @pytest.mark.parametrize(["use_feature"], [[True], [False]])
 def test_fail_redundant_excludes(  # noqa: PLR0913
     venv_manager: VenvManager,
@@ -994,6 +995,7 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
     dep_installed: bool,
     want_warning: str | None,
     use_feature: bool,
+    suppress_warnings: bool,
 ) -> None:
     """Test the fail-redundant-excludes feature.
 
@@ -1003,7 +1005,7 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
       - the excluded dep is not in the dependency spec at all (e.g. a
         transitive dep), so excluding it is pointless.
 
-    In both cases a warning is always emitted.  Exit code is 1 only when the
+    In both cases a warning is emitted by default.  Exit code is 1 only when the
     feature flag is enabled. Excluding an unused dep in the spec is not
     redundant: no warning, exit code 0.
     """
@@ -1062,6 +1064,8 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
         "no-color",
     ]
 
+    if suppress_warnings:
+        args.append("--suppress-redundant-excludes-warnings")
     if use_feature:
         args.extend(["--use-feature", "fail-redundant-excludes"])
 
@@ -1080,7 +1084,11 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
             if dep_installed
             else ["Excluded dependencies not found in virtual environment: yolo"]
         ),
-        *([want_warning.format(deps_filepath=deps_filepath)] if want_warning else []),
+        *(
+            [want_warning.format(deps_filepath=deps_filepath)]
+            if want_warning and (not suppress_warnings or use_feature)
+            else []
+        ),
         "No unused dependencies found! ✨",
     ]
     assert exit_code == (1 if use_feature and want_warning else 0)
