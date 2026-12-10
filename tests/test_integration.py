@@ -1083,8 +1083,4 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
         *([want_warning.format(deps_filepath=deps_filepath)] if want_warning else []),
         "No unused dependencies found! ✨",
     ]
-    want_exit_code = 1 if use_feature and want_warning else 0
-    if not dep_installed:
-        # BUG: want exit code 1 when use_feature, as the exclusion is redundant.
-        want_exit_code = 0
-    assert exit_code == want_exit_code
+    assert exit_code == (1 if use_feature and want_warning else 0)
