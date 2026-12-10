@@ -951,9 +951,10 @@ def test_django_feature_finds_no_unused_deps(
 
 
 @pytest.mark.parametrize(
-    argnames=["dep_in_spec", "has_import", "want_warning"],
+    argnames=["dep_in_spec", "has_import", "dep_installed", "want_warning"],
     argvalues=[
         pytest.param(
+            True,
             True,
             True,
             "Redundant exclusion 'yolo': import detected in source code",
@@ -962,13 +963,23 @@ def test_django_feature_finds_no_unused_deps(
         pytest.param(
             False,
             False,
+            True,
             "Redundant exclusion 'yolo': not found in {deps_filepath} "
             + "(transitive dependency or typo)",
             id="excluded dep is not in the dep spec — transitive dependency",
         ),
         pytest.param(
+            False,
+            False,
+            False,
+            "Redundant exclusion 'yolo': not found in {deps_filepath} "
+            + "(transitive dependency or typo)",
+            id="excluded dep is not in the dep spec and not installed",
+        ),
+        pytest.param(
             True,
             False,
+            True,
             None,
             id="excluded dep is in the dep spec and unused — not redundant",
         ),
@@ -980,6 +991,7 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
     capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
     dep_in_spec: bool,
     has_import: bool,
+    dep_installed: bool,
     want_warning: str | None,
     use_feature: bool,
 ) -> None:
@@ -1014,7 +1026,9 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
         ],
     )
 
-    installed_dependencies = ["loguru", "yolo"]
+    installed_dependencies = ["loguru"]
+    if dep_installed:
+        installed_dependencies.append("yolo")
     for dependency_name in installed_dependencies:
         _ = venv_manager.create_record(
             site_packages_path=site_packages_path,
@@ -1061,6 +1075,11 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
     assert actual_output == [
         *(["Feature(s) enabled: fail-redundant-excludes"] if use_feature else []),
         f"Found dependencies in {deps_filepath}: loguru",
+        *(
+            []
+            if dep_installed
+            else ["Excluded dependencies not found in virtual environment: yolo"]
+        ),
         *([want_warning.format(deps_filepath=deps_filepath)] if want_warning else []),
         "No unused dependencies found! ✨",
     ]
