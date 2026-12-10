@@ -207,10 +207,11 @@ creosote --exclude-dep pyodbc --exclude-dep pg8000
 ```
 
 If several projects share an exclusion list, use
-`--suppress-redundant-excludes-warnings` or set `suppress-redundant-excludes-warnings = true` in
-`[tool.creosote]` to suppress warnings about redundant entries. You can still
-see them with `--verbose`. With `--use-feature fail-redundant-excludes`, redundant entries are
-always reported as warnings so you can see why the scan failed.
+`--suppress-redundant-excludes-warnings` or set
+`suppress-redundant-excludes-warnings = true` in `[tool.creosote]` to suppress
+warnings about redundant entries. You can still see them with `--verbose`. With
+`--use-feature fail-redundant-excludes`, redundant entries are always reported
+as warnings so you can see why the scan failed.
 
 ### Can I run Creosote on Jupyter notebook (\*.ipynb) files?
 
