@@ -3,9 +3,9 @@ lockfile = true
 minimum_release_age = "3d"
 
 [tools]
-rumdl = "0.2.52"
-uv = "0.13.1"
-"aqua:zizmorcore/zizmor" = "1.32.0"
+rumdl = "v0.3.11"
+uv = "0.13.13"
+"aqua:zizmorcore/zizmor" = "1.33.1"
 
 [hooks]
 enter = { task = "py:sync" }
@@ -71,7 +71,7 @@ run = "zizmor --offline ."
 [tasks.renovate]
 description = "Validate renovate.json, or dry-run Renovate's lookups"
 usage = 'arg "<mode>" help="validate or dry-run" { choices "validate" "dry-run" }'
-tools = { node = "26.13.1", "npm:renovate" = { version = "44.255.2", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }, jq = "1.8.2" }
+tools = { node = "26.15.0", "npm:renovate" = { version = "44.264.1", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }, jq = "1.8.2" }
 run = '''
 set -eu
 case "$usage_mode" in
