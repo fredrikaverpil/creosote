@@ -1,7 +1,6 @@
 import argparse
 import dataclasses
 import os
-import sys
 import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -78,28 +77,11 @@ class CustomAppendAction(argparse.Action):
         self.called_times += 1
 
 
-def show_migration_message() -> None:
-    """Show warning if you are using v2.x args with v3.x code."""
-
-    args = sys.argv[1:]
-    outdated_args = ["--exclude-deps", "--paths", "--sections"]
-    for outdated_arg in outdated_args:
-        if outdated_arg in args:
-            logger.error(
-                "Creosote was updated to v3.x with breaking changes. "
-                + "You need to update your CLI arguments. "
-                + "See the migration guide at https://github.com/fredrikaverpil/creosote"
-            )
-            sys.exit(1)
-
-
 class UnknownConfigKeysError(Exception):
     """[tool.creosote] has keys that are not Config fields."""
 
 
 def parse_args(args: Sequence[str] | None) -> Config:
-    show_migration_message()
-
     config_error = None
     try:
         defaults = load_defaults()
