@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+import pytest
+
 from creosote import config
 
 
@@ -71,3 +73,17 @@ def test_load_defaults_set_venv() -> None:
     os.environ["VIRTUAL_ENV"] = "foo"
     configuration = config.Config()
     assert configuration.venvs == ["foo"]
+
+
+def test_parse_args_unknown_config_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # arrange
+    _ = (tmp_path / "pyproject.toml").write_text("[tool.creosote]\nnot-a-key = true\n")
+    monkeypatch.chdir(tmp_path)
+
+    # act, assert
+    # BUG: should exit 2 with "creosote: error: unrecognized keys in
+    # [tool.creosote] in pyproject.toml: not-a-key", like an unknown CLI arg.
+    with pytest.raises(TypeError, match="unexpected keyword argument 'not_a_key'"):
+        _ = config.parse_args([])
