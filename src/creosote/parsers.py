@@ -21,7 +21,7 @@ from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
     RequirementsFile,
 )
 
-from creosote.models import ImportInfo
+from creosote.models import DepName, ImportInfo
 
 GroupName = str
 PackageName = str
@@ -105,13 +105,14 @@ class DependencyReader:
         self,
         deps_file: str,
         sections: list[str],
-        exclude_deps: list[str],
+        exclude_deps: list[DepName],
     ) -> None:
-        always_excluded_deps = ["python"]  # occurs in Poetry setup
+        always_excluded_deps = [DepName("python")]  # occurs in Poetry setup
 
         self.deps_file: str = deps_file
         self.sections: list[str] = sections
-        self.exclude_deps: list[str] = exclude_deps + always_excluded_deps
+        self.exclude_deps: list[DepName] = exclude_deps + always_excluded_deps
+        self._all_dep_names: list[str] | None = None
 
     def read(self) -> list[str]:
         """Read dependency names from the spec file, with exclusions applied."""
@@ -120,7 +121,8 @@ class DependencyReader:
         if not Path(self.deps_file).exists():
             raise Exception(f"File {self.deps_file} does not exist")
 
-        dep_names = [d for d in self.read_all() if d not in self.exclude_deps]
+        excluded = set(self.exclude_deps)
+        dep_names = [d for d in self.read_all() if DepName(d) not in excluded]
 
         found = ", ".join(dep_names)
         logger.info(f"Found dependencies in {self.deps_file}: {found}")
@@ -128,7 +130,15 @@ class DependencyReader:
         return dep_names
 
     def read_all(self) -> list[str]:
-        """Read dependency names from the spec file, without exclusions applied."""
+        """Read dependency names from the spec file, without exclusions applied.
+
+        The file is parsed on the first call only.
+        """
+        if self._all_dep_names is None:
+            self._all_dep_names = self._parse()
+        return self._all_dep_names
+
+    def _parse(self) -> list[str]:
         if self.deps_file.endswith(".toml") or self.deps_file.endswith("Pipfile"):
             return self.read_toml(self.deps_file, self.sections)
         elif self.deps_file.endswith(".txt") or self.deps_file.endswith(".in"):
@@ -400,20 +410,19 @@ def get_installed_dependency_names(venv: str) -> list[str]:
 
 
 def get_excluded_deps_which_are_not_installed(
-    excluded_deps: list[str], venvs: list[str], *, warn: bool = True
+    excluded_deps: list[DepName], venvs: list[str], *, warn: bool = True
 ) -> list[str]:
     dependency_names: list[str] = []
     if not excluded_deps:
         return dependency_names
 
-    excluded_deps_canonicalized = [
-        canonicalize_module_name(arg) for arg in excluded_deps
+    installed_per_venv = [
+        {DepName(n) for n in get_installed_dependency_names(venv)} for venv in venvs
     ]
-
-    for excluded_dep_name in excluded_deps_canonicalized:
-        for venv in venvs:
-            if excluded_dep_name not in get_installed_dependency_names(venv):
-                dependency_names.append(excluded_dep_name)
+    for excluded_dep in excluded_deps:
+        for installed in installed_per_venv:
+            if excluded_dep not in installed:
+                dependency_names.append(excluded_dep.given)
 
     dependency_names = list(set(dependency_names))
 
@@ -424,10 +433,6 @@ def get_excluded_deps_which_are_not_installed(
             + f"{', '.join(dependency_names)}"
         )
     return dependency_names
-
-
-def canonicalize_module_name(module_name: str) -> str:
-    return module_name.replace("-", "_").replace(".", "_").strip()
 
 
 def _resolve_expression(node: ast.expr, variables: dict[str, list[str]]) -> list[str]:

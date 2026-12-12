@@ -9,9 +9,9 @@ from creosote.config import Features, fail_fast, parse_args
 
 
 def get_redundant_excludes(
-    all_dep_names: list[str],
-    unused_dep_names: set[str],
-    exclude_deps: list[str],
+    all_dep_names: set[models.DepName],
+    unused_dep_names: set[models.DepName],
+    exclude_deps: list[models.DepName],
     deps_file: str,
     *,
     warn: bool = True,
@@ -21,14 +21,14 @@ def get_redundant_excludes(
     redundant: list[str] = []
     for d in exclude_deps:
         if d not in all_dep_names:
-            redundant.append(d)
+            redundant.append(d.given)
             log(
-                f"Redundant exclusion '{d}': not found in {deps_file} "
+                f"Redundant exclusion '{d.given}': not found in {deps_file} "
                 "(transitive dependency or typo)"
             )
         elif d not in unused_dep_names:
-            redundant.append(d)
-            log(f"Redundant exclusion '{d}': import detected in source code")
+            redundant.append(d.given)
+            log(f"Redundant exclusion '{d.given}': import detected in source code")
     return redundant
 
 
@@ -63,23 +63,26 @@ def main(args_: Sequence[str] | None = None) -> int:
         )
 
     # Read dependencies from pyproject.toml or requirements.txt
+    exclude_deps = [models.DepName(d) for d in args.exclude_deps]
     deps_reader = parsers.DependencyReader(
         deps_file=args.deps_file,
         sections=args.sections,
-        exclude_deps=args.exclude_deps,
+        exclude_deps=exclude_deps,
     )
     dependency_names = deps_reader.read()
 
     # Find excluded dependencies that are not installed
     excluded_deps_and_not_installed = parsers.get_excluded_deps_which_are_not_installed(
-        excluded_deps=args.exclude_deps,
+        excluded_deps=exclude_deps,
         venvs=args.venvs,
         warn=not args.suppress_exclude_warnings or fail_not_installed,
     )
 
     # Resolve
     all_dep_names = deps_reader.read_all() if args.exclude_deps else dependency_names
-    excluded_direct_deps = [d for d in args.exclude_deps if d in all_dep_names]
+    declared = [models.DepName(d) for d in all_dep_names]
+    excluded = set(exclude_deps)
+    excluded_direct_deps = [d.given for d in declared if d in excluded]
     deps_to_scan_for = list(set(dependency_names) | set(excluded_direct_deps))
     deps_resolver = resolvers.DepsResolver(
         imports=imports,
@@ -87,14 +90,15 @@ def main(args_: Sequence[str] | None = None) -> int:
         venvs=args.venvs,
     )
     all_unused = deps_resolver.resolve_unused_dependency_names()
-    unused_dependency_names = [d for d in all_unused if d not in args.exclude_deps]
+    unused = [models.DepName(d) for d in all_unused]
+    unused_dependency_names = [d.given for d in unused if d not in excluded]
 
     # Check for redundant excludes (experimental feature)
     redundant_excludes = (
         get_redundant_excludes(
-            all_dep_names=all_dep_names,
-            unused_dep_names=set(all_unused),
-            exclude_deps=args.exclude_deps,
+            all_dep_names=set(declared),
+            unused_dep_names=set(unused),
+            exclude_deps=exclude_deps,
             deps_file=args.deps_file,
             warn=not args.suppress_exclude_warnings or fail_redundant,
         )

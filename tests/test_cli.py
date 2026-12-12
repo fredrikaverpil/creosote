@@ -1,6 +1,7 @@
 import pytest
 
 from creosote import cli
+from creosote.models import DepName
 
 
 @pytest.mark.parametrize(
@@ -41,6 +42,20 @@ from creosote import cli
             [],
             id="no excludes",
         ),
+        pytest.param(
+            ["PyYAML", "typing-extensions"],
+            {"PyYAML", "typing-extensions"},
+            ["pyyaml", "typing_extensions"],
+            [],
+            id="excluded unused deps with different case and separators",
+        ),
+        pytest.param(
+            ["PyYAML"],
+            set(),
+            ["pyyaml"],
+            ["pyyaml"],
+            id="excluded imported dep with different case",
+        ),
     ],
 )
 def test_get_redundant_excludes(
@@ -51,9 +66,9 @@ def test_get_redundant_excludes(
 ) -> None:
     # act
     got = cli.get_redundant_excludes(
-        all_dep_names=all_dep_names,
-        unused_dep_names=unused_dep_names,
-        exclude_deps=exclude_deps,
+        all_dep_names={DepName(n) for n in all_dep_names},
+        unused_dep_names={DepName(n) for n in unused_dep_names},
+        exclude_deps=[DepName(n) for n in exclude_deps],
         deps_file="pyproject.toml",
     )
 
