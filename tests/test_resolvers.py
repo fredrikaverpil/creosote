@@ -416,5 +416,4 @@ def test_resolve_unused_dependency_names_across_venvs(
     got = resolver.resolve_unused_dependency_names()
 
     # assert
-    # BUG: want [], PyYAML is installed in venv1.
-    assert got == ["PyYAML"]
+    assert got == []
