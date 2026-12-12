@@ -132,10 +132,12 @@ class DependencyReader:
     def read_all(self) -> list[str]:
         """Read dependency names from the spec file, without exclusions applied.
 
-        The file is parsed on the first call only.
+        The file is parsed on the first call only. Each dependency appears
+        once, in order, as first spelled.
         """
         if self._all_dep_names is None:
-            self._all_dep_names = self._parse()
+            unique = dict.fromkeys(DepName(d) for d in self._parse())
+            self._all_dep_names = [d.given for d in unique]
         return self._all_dep_names
 
     def _parse(self) -> list[str]:
