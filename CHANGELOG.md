@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.3.1](https://github.com/fredrikaverpil/creosote/compare/v5.3.0...v5.3.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* read notebooks as UTF-8 ([#455](https://github.com/fredrikaverpil/creosote/issues/455)) ([d2197c1](https://github.com/fredrikaverpil/creosote/commit/d2197c12f44b9b1878e1fd23e1597a6d7f9b222a))
+
 ## [5.3.0](https://github.com/fredrikaverpil/creosote/compare/v5.2.1...v5.3.0) (2026-12-12)
 
 
