@@ -112,6 +112,7 @@ class DependencyReader:
         self.deps_file: str = deps_file
         self.sections: list[str] = sections
         self.exclude_deps: list[DepName] = exclude_deps + always_excluded_deps
+        self._all_dep_names: list[str] | None = None
 
     def read(self) -> list[str]:
         """Read dependency names from the spec file, with exclusions applied."""
@@ -129,7 +130,15 @@ class DependencyReader:
         return dep_names
 
     def read_all(self) -> list[str]:
-        """Read dependency names from the spec file, without exclusions applied."""
+        """Read dependency names from the spec file, without exclusions applied.
+
+        The file is parsed on the first call only.
+        """
+        if self._all_dep_names is None:
+            self._all_dep_names = self._parse()
+        return self._all_dep_names
+
+    def _parse(self) -> list[str]:
         if self.deps_file.endswith(".toml") or self.deps_file.endswith("Pipfile"):
             return self.read_toml(self.deps_file, self.sections)
         elif self.deps_file.endswith(".txt") or self.deps_file.endswith(".in"):

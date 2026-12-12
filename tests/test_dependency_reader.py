@@ -226,3 +226,22 @@ def test_read_with_exclude_deps(
 
     # assert
     assert got == want
+
+
+def test_read_all_parses_once(tmp_path: Path) -> None:
+    # arrange
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text('[project]\ndependencies = ["loguru"]\n')
+    reader = DependencyReader(
+        deps_file=str(deps_file),
+        sections=["project.dependencies"],
+        exclude_deps=[],
+    )
+    _ = reader.read()
+    _ = deps_file.write_text('[project]\ndependencies = ["requests"]\n')
+
+    # act
+    got = reader.read_all()
+
+    # assert
+    assert got == ["loguru"]
