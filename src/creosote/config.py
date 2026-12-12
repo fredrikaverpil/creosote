@@ -1,4 +1,5 @@
 import argparse
+import dataclasses
 import os
 import sys
 import tomllib
@@ -92,10 +93,18 @@ def show_migration_message() -> None:
             sys.exit(1)
 
 
+class UnknownConfigKeysError(Exception):
+    """[tool.creosote] has keys that are not Config fields."""
+
+
 def parse_args(args: Sequence[str] | None) -> Config:
     show_migration_message()
 
-    defaults = load_defaults()
+    config_error = None
+    try:
+        defaults = load_defaults()
+    except UnknownConfigKeysError as e:
+        defaults, config_error = Config(), str(e)
 
     parser = argparse.ArgumentParser(
         description=(
@@ -207,6 +216,8 @@ def parse_args(args: Sequence[str] | None) -> Config:
     )
 
     parsed_args = parser.parse_args(args)
+    if config_error:
+        parser.error(config_error)
     return Config(**vars(parsed_args))  # pyright: ignore[reportAny]
 
 
@@ -222,6 +233,12 @@ def load_defaults(src: str | Path = "pyproject.toml") -> Config:
     except FileNotFoundError:
         project_config = {}
     creosote_config = project_config.get("tool", {}).get("creosote", {})  # pyright: ignore[reportAny]
+    fields = {f.name for f in dataclasses.fields(Config)}
+    unknown = [k for k in creosote_config if k.replace("-", "_") not in fields]  # pyright: ignore[reportAny]
+    if unknown:
+        raise UnknownConfigKeysError(
+            f"unrecognized keys in [tool.creosote] in {src}: {', '.join(unknown)}"
+        )
     # Convert all hyphens to underscores
     creosote_config = {k.replace("-", "_"): v for k, v in creosote_config.items()}  # pyright: ignore[reportAny]
     return Config(**creosote_config)  # pyright: ignore[reportAny]
