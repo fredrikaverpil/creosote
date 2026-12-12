@@ -240,3 +240,50 @@ def test_read_all_parses_once(tmp_path: Path) -> None:
 
     # assert
     assert got == ["loguru"]
+
+
+@pytest.mark.parametrize(
+    ["contents", "sections", "want"],
+    [
+        pytest.param(
+            "[project]\ndependencies = [\n"
+            + "  \"numpy; python_version < '3.14'\",\n"
+            + "  \"numpy; python_version >= '3.14'\",\n"
+            + "]\n",
+            ["project.dependencies"],
+            # BUG: should be ["numpy"]
+            ["numpy", "numpy"],
+            id="once per marker variant",
+        ),
+        pytest.param(
+            '[project]\ndependencies = ["PyYAML", "pyyaml"]\n',
+            ["project.dependencies"],
+            # BUG: should be ["PyYAML"]
+            ["PyYAML", "pyyaml"],
+            id="different spellings",
+        ),
+        pytest.param(
+            '[project]\ndependencies = ["loguru"]\n'
+            + '[project.optional-dependencies]\ndev = ["loguru"]\n',
+            ["project.dependencies", "project.optional-dependencies"],
+            # BUG: should be ["loguru"]
+            ["loguru", "loguru"],
+            id="in several sections",
+        ),
+    ],
+)
+def test_read_declared_more_than_once(
+    tmp_path: Path, contents: str, sections: list[str], want: list[str]
+) -> None:
+    # arrange
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text(contents)
+    reader = DependencyReader(
+        deps_file=str(deps_file), sections=sections, exclude_deps=[]
+    )
+
+    # act
+    got = reader.read()
+
+    # assert
+    assert got == want
