@@ -270,6 +270,7 @@ dependencies = [
     { name = "loguru" },
     { name = "nbconvert" },
     { name = "nbformat" },
+    { name = "packaging" },
     { name = "pip-requirements-parser" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
     { name = "typing-extensions" },
@@ -301,9 +302,10 @@ requires-dist = [
     { name = "loguru", specifier = ">=0.6.0,<0.9" },
     { name = "nbconvert", specifier = ">=7.16.4,<8.0" },
     { name = "nbformat", specifier = ">=5.10.4,<6.0" },
+    { name = "packaging", specifier = ">=22.0" },
     { name = "pip-requirements-parser", specifier = ">=32.0.1,<33.1" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2.1.0,<3.0.0" },
-    { name = "typing-extensions", specifier = ">=4.4.0,<5" },
+    { name = "typing-extensions", specifier = ">=4.4.0,<5.0" },
 ]
 
 [package.metadata.requires-dev]
