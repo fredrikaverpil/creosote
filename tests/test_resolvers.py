@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from loguru import logger
 
 from creosote.models import DependencyInfo, DepName, ImportInfo
 from creosote.resolvers import DepsResolver
@@ -412,3 +413,32 @@ def test_resolve_unused_dependency_names_across_venvs(
 
     # assert
     assert got == []
+
+
+def test_resolve_unused_dependency_names_warns_about_missing_venv(
+    tmp_path: Path,
+) -> None:
+    # arrange
+    existing = tmp_path / "venv"
+    (existing / "site-packages").mkdir(parents=True)
+    missing = tmp_path / "missing"
+    resolver = DepsResolver(
+        imports=[], dependency_names=[], venvs=[str(existing), str(missing)]
+    )
+    warnings: list[str] = []
+    sink_id = logger.add(
+        lambda message: warnings.append(message.record["message"]), level="WARNING"
+    )
+
+    # act
+    try:
+        _ = resolver.resolve_unused_dependency_names()
+    finally:
+        logger.remove(sink_id)
+
+    # assert
+    assert warnings == [
+        # BUG: should name only the missing venv: f"... '{missing}' does not exist, ..."
+        f"Virtual environment(s) '{existing}, {missing}' does not exist, "
+        + "cannot resolve top-level names. This may lead to incorrect results."
+    ]
