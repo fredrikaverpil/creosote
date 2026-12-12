@@ -251,7 +251,7 @@ class DepsResolver:
         for venv in self.venvs:
             if not Path(venv).exists():
                 logger.warning(
-                    f"Virtual environment(s) '{', '.join(self.venvs)}' does not exist, "
+                    f"Virtual environment '{venv}' does not exist, "
                     + "cannot resolve top-level names. "
                     + "This may lead to incorrect results."
                 )

@@ -438,7 +438,6 @@ def test_resolve_unused_dependency_names_warns_about_missing_venv(
 
     # assert
     assert warnings == [
-        # BUG: should name only the missing venv: f"... '{missing}' does not exist, ..."
-        f"Virtual environment(s) '{existing}, {missing}' does not exist, "
+        f"Virtual environment '{missing}' does not exist, "
         + "cannot resolve top-level names. This may lead to incorrect results."
     ]
