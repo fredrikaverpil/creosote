@@ -327,8 +327,7 @@ def test_get_modules_from_django_settings_not_a_list_warning(
         pytest.param(
             {"venv1": ["loguru"]},
             ["yolo", "abc"],
-            # BUG: order varies per run; should be ["yolo", "abc"] (exclusion order)
-            ["abc", "yolo"],
+            ["yolo", "abc"],
             id="several not installed",
         ),
     ],
@@ -354,5 +353,4 @@ def test_get_excluded_deps_which_are_not_installed(
     )
 
     # assert
-    # BUG: sorted, as the order varies per run
-    assert sorted(got) == want
+    assert got == want

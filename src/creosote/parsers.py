@@ -399,7 +399,7 @@ def get_excluded_deps_which_are_not_installed(
             if excluded_dep not in installed:
                 dependency_names.append(excluded_dep.given)
 
-    dependency_names = list(set(dependency_names))
+    dependency_names = list(dict.fromkeys(dependency_names))
 
     if dependency_names:
         log = logger.warning if warn else logger.debug
