@@ -88,7 +88,7 @@ class DepsResolver:
         """
 
         glob_str = "**/*.dist-info/top_level.txt"
-        self.top_level_filepaths = self.gather_filepaths(venv=venv, glob_str=glob_str)
+        self.top_level_filepaths += self.gather_filepaths(venv=venv, glob_str=glob_str)
 
     def gather_record_filepaths(self, venv: str) -> None:
         """Gathers all RECORD filepaths in the venv.
@@ -98,7 +98,7 @@ class DepsResolver:
             dependency name, like e.g. GitPython for gitpython.
         """
         glob_str = "**/*.dist-info/RECORD"
-        self.record_filepaths = self.gather_filepaths(venv=venv, glob_str=glob_str)
+        self.record_filepaths += self.gather_filepaths(venv=venv, glob_str=glob_str)
 
     def map_dep_to_import_via_top_level_txt_file(
         self, dep_info: DependencyInfo

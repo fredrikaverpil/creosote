@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from creosote.models import DependencyInfo, ImportInfo
@@ -381,3 +383,37 @@ def test_resolve_modules_in_namespace_package(
 
     # assert
     assert [d.name for d in resolver.unused_deps] == want_unused
+
+
+@pytest.mark.parametrize(
+    ["metadata_file", "contents_format"],
+    [
+        pytest.param("RECORD", "{}/__init__.py,,", id="RECORD"),
+        pytest.param("top_level.txt", "{}", id="top_level.txt"),
+    ],
+)
+def test_resolve_unused_dependency_names_across_venvs(
+    tmp_path: Path,
+    metadata_file: str,
+    contents_format: str,
+) -> None:
+    # arrange
+    installs = [
+        ("venv1", "PyYAML-6.0.dist-info", "yaml"),
+        ("venv2", "fake_dist-1.0.dist-info", "fake_mod"),
+    ]
+    for venv, dist_info_name, import_name in installs:
+        dist_info = tmp_path / venv / "site-packages" / dist_info_name
+        dist_info.mkdir(parents=True)
+        _ = (dist_info / metadata_file).write_text(contents_format.format(import_name))
+    resolver = DepsResolver(
+        imports=[ImportInfo.from_module_name(name) for _, _, name in installs],
+        dependency_names=["PyYAML", "fake-dist"],
+        venvs=[str(tmp_path / venv) for venv, _, _ in installs],
+    )
+
+    # act
+    got = resolver.resolve_unused_dependency_names()
+
+    # assert
+    assert got == []
