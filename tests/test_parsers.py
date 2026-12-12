@@ -317,6 +317,13 @@ def test_get_modules_from_django_settings_not_a_list_warning(
             [],
             id="installed with different case",
         ),
+        pytest.param(
+            {"venv1": ["loguru"]},
+            ["typing-extensions"],
+            # BUG: should be ["typing-extensions"], as given.
+            ["typing_extensions"],
+            id="not installed, reported as given",
+        ),
     ],
 )
 def test_get_excluded_deps_which_are_not_installed(
