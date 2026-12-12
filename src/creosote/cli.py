@@ -44,8 +44,8 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     if args.features:
         logger.info(f"Feature(s) enabled: {', '.join(args.features)}")
-    fail_not_installed = Features.FAIL_EXCLUDED_AND_NOT_INSTALLED.value in args.features
-    fail_redundant = Features.FAIL_REDUNDANT_EXCLUDES.value in args.features
+    fail_not_installed = Features.FAIL_EXCLUDED_AND_NOT_INSTALLED in args.features
+    fail_redundant = Features.FAIL_REDUNDANT_EXCLUDES in args.features
 
     # Get imports from source code
     imports = parsers.get_module_names_from_code(

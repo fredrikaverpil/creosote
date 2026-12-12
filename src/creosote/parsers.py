@@ -1,25 +1,19 @@
 import ast
-import sys
 import tempfile
+import tomllib
 from collections.abc import Generator
 from pathlib import Path
 from typing import TypeGuard, cast
 
-import nbformat
-from typing_extensions import override
-
-if sys.version_info >= (3, 11):
-    import tomllib  # pyright: ignore[reportUnreachable]
-else:
-    import tomli as tomllib
-
 import dotty_dict  # pyright: ignore[reportMissingTypeStubs]
+import nbformat
 from loguru import logger
 from nbconvert import PythonExporter
 from packaging.requirements import InvalidRequirement, Requirement
 from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
     RequirementsFile,
 )
+from typing_extensions import override
 
 from creosote.models import DepName, ImportInfo
 
