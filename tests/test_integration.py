@@ -39,7 +39,6 @@ def test_creosote_project_success(
         "nbconvert",
         "nbformat",
         "pip-requirements-parser",
-        "tomli",
     ]:
         _ = venv_manager.create_record(
             site_packages_path=site_packages_path,
@@ -56,8 +55,6 @@ def test_creosote_project_success(
         "src",  # use this project's "src" folder
         "--deps-file",
         "pyproject.toml",  # use this project's own pyproject.toml
-        "--exclude-dep",
-        "tomli",  # NOTE: special handling for python < 3.11
         "--format",
         "no-color",
     ]
@@ -69,9 +66,6 @@ def test_creosote_project_success(
 
     # assert
 
-    # On Python 3.11+, tomli is a conditional dep that resolves out of the spec,
-    # so it will be flagged as a redundant exclude (correct behavior).
-    # The feature flag is not enabled here, so exit code is still 0.
     expected_found_line = (
         "Found dependencies in pyproject.toml: "
         + "dotty-dict, loguru, nbconvert, nbformat, packaging, "

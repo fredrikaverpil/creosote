@@ -1,16 +1,12 @@
 import argparse
 import os
 import sys
+import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Literal, get_args
-
-if sys.version_info >= (3, 11):
-    import tomllib  # pyright: ignore[reportUnreachable]
-else:
-    import tomli as tomllib
 
 from loguru import logger
 
