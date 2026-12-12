@@ -1,4 +1,5 @@
 import dataclasses
+from typing import Self
 
 from packaging.utils import canonicalize_name
 from typing_extensions import override
@@ -11,7 +12,7 @@ class ImportInfo:
     alias: str | None = None
 
     @classmethod
-    def from_module_name(cls, module_name: str) -> "ImportInfo":
+    def from_module_name(cls, module_name: str) -> Self:
         """Create ImportInfo from a simple module name (e.g., for Django apps)."""
         return cls(module=(), name=(module_name,), alias=None)
 
