@@ -354,3 +354,38 @@ def test_get_excluded_deps_which_are_not_installed(
 
     # assert
     assert got == want
+
+
+def test_get_excluded_deps_which_are_not_installed_names_venvs(
+    tmp_path: Path,
+) -> None:
+    # arrange
+    venv1 = tmp_path / "venv1"
+    (venv1 / "site-packages" / "loguru-1.2.3.dist-info").mkdir(parents=True)
+    venv2 = tmp_path / "venv2"
+    (venv2 / "site-packages").mkdir(parents=True)
+    warnings: list[str] = []
+    sink_id = logger.add(
+        lambda message: warnings.append(message.record["message"]), level="WARNING"
+    )
+
+    # act
+    try:
+        got = get_excluded_deps_which_are_not_installed(
+            excluded_deps=[DepName("loguru"), DepName("yolo")],
+            venvs=[str(venv1), str(venv2)],
+        )
+    finally:
+        logger.remove(sink_id)
+
+    # assert
+    assert (got, warnings) == (
+        ["loguru", "yolo"],
+        [
+            # BUG: should name the venvs lacking each dep:
+            # "Excluded dependencies not found in virtual environment:\n"
+            # f"  loguru ({venv2})\n"
+            # f"  yolo ({venv1}, {venv2})"
+            "Excluded dependencies not found in virtual environment: loguru, yolo"
+        ],
+    )
