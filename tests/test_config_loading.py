@@ -40,7 +40,7 @@ def test_load_defaults_tool_creosote_section_complex(tmp_path: Path) -> None:
         venvs=[".virtual_environment"]
         paths=["src"]
         deps-file="requirements.txt"
-        suppress-redundant-excludes-warnings=true
+        suppress-exclude-warnings=true
         exclude-deps=[
             "importlib_resources",
             "pydantic",
@@ -52,7 +52,7 @@ def test_load_defaults_tool_creosote_section_complex(tmp_path: Path) -> None:
         venvs=[".virtual_environment"],
         paths=["src"],
         deps_file="requirements.txt",
-        suppress_redundant_excludes_warnings=True,
+        suppress_exclude_warnings=True,
         exclude_deps=[
             "importlib_resources",
             "pydantic",

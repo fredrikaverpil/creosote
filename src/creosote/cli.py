@@ -70,7 +70,10 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     # Warn if excluded dependencies are not installed
     excluded_deps_and_not_installed = parsers.get_excluded_deps_which_are_not_installed(
-        excluded_deps=args.exclude_deps, venvs=args.venvs
+        excluded_deps=args.exclude_deps,
+        venvs=args.venvs,
+        warn=not args.suppress_exclude_warnings
+        or Features.FAIL_EXCLUDED_AND_NOT_INSTALLED.value in args.features,
     )
 
     # Resolve
@@ -92,7 +95,7 @@ def main(args_: Sequence[str] | None = None) -> int:
             unused_dep_names=set(all_unused),
             exclude_deps=args.exclude_deps,
             deps_file=args.deps_file,
-            warn=not args.suppress_redundant_excludes_warnings
+            warn=not args.suppress_exclude_warnings
             or Features.FAIL_REDUNDANT_EXCLUDES.value in args.features,
         )
         if args.exclude_deps

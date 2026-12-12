@@ -400,7 +400,7 @@ def get_installed_dependency_names(venv: str) -> list[str]:
 
 
 def get_excluded_deps_which_are_not_installed(
-    excluded_deps: list[str], venvs: list[str]
+    excluded_deps: list[str], venvs: list[str], *, warn: bool = True
 ) -> list[str]:
     dependency_names: list[str] = []
     if not excluded_deps:
@@ -418,7 +418,8 @@ def get_excluded_deps_which_are_not_installed(
     dependency_names = list(set(dependency_names))
 
     if dependency_names:
-        logger.warning(
+        log = logger.warning if warn else logger.debug
+        log(
             "Excluded dependencies not found in virtual environment: "
             + f"{', '.join(dependency_names)}"
         )

@@ -1065,7 +1065,7 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
     ]
 
     if suppress_warnings:
-        args.append("--suppress-redundant-excludes-warnings")
+        args.append("--suppress-exclude-warnings")
     if use_feature:
         args.extend(["--use-feature", "fail-redundant-excludes"])
 
@@ -1081,7 +1081,7 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
         f"Found dependencies in {deps_filepath}: loguru",
         *(
             []
-            if dep_installed
+            if dep_installed or suppress_warnings
             else ["Excluded dependencies not found in virtual environment: yolo"]
         ),
         *(
@@ -1092,3 +1092,154 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
         "No unused dependencies found! ✨",
     ]
     assert exit_code == (1 if use_feature and want_warning else 0)
+
+
+def test_suppressed_exclude_warnings_shown_with_verbose(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+) -> None:
+    """Suppressed exclusion warnings are logged at debug level."""
+
+    # arrange
+
+    venv_path, site_packages_path = venv_manager.create_venv()
+
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=[
+            "[project]",
+            "dependencies = [",
+            '  "loguru>=0.6.0,<0.8",',
+            '  "yolo>=1.0",',
+            "]",
+        ],
+    )
+
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="loguru",
+        contents=[
+            "loguru/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
+        ],
+    )
+
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/foo.py",
+        contents=["import loguru"],
+    )
+
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--exclude-dep",
+        "loguru",
+        "--exclude-dep",
+        "yolo",
+        "--format",
+        "no-color",
+        "--suppress-exclude-warnings",
+        "--verbose",
+    ]
+
+    # act
+
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+
+    assert "Excluded dependencies not found in virtual environment: yolo" in (
+        actual_output
+    )
+    assert "Redundant exclusion 'loguru': import detected in source code" in (
+        actual_output
+    )
+    assert exit_code == 0
+
+
+@pytest.mark.parametrize("suppress_warnings", [True, False])
+@pytest.mark.parametrize("use_feature", [True, False])
+def test_fail_excluded_and_not_installed(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    use_feature: bool,
+    suppress_warnings: bool,
+) -> None:
+    """Test the fail-excluded-and-not-installed feature.
+
+    The not installed warning is suppressed unless the feature is enabled.
+    Exit code is 1 only when the feature is enabled.
+    """
+
+    # arrange
+
+    venv_path, site_packages_path = venv_manager.create_venv()
+
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=[
+            "[project]",
+            "dependencies = [",
+            '  "loguru>=0.6.0,<0.8",',
+            '  "yolo>=1.0",',
+            "]",
+        ],
+    )
+
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="loguru",
+        contents=[
+            "loguru/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
+        ],
+    )
+
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/foo.py",
+        contents=["import loguru"],
+    )
+
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--exclude-dep",
+        "yolo",
+        "--format",
+        "no-color",
+    ]
+
+    if suppress_warnings:
+        args.append("--suppress-exclude-warnings")
+    if use_feature:
+        args.extend(["--use-feature", "fail-excluded-and-not-installed"])
+
+    # act
+
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+
+    assert actual_output == [
+        *(
+            ["Feature(s) enabled: fail-excluded-and-not-installed"]
+            if use_feature
+            else []
+        ),
+        f"Found dependencies in {deps_filepath}: loguru",
+        *(
+            ["Excluded dependencies not found in virtual environment: yolo"]
+            if not suppress_warnings or use_feature
+            else []
+        ),
+        "No unused dependencies found! ✨",
+    ]
+    assert exit_code == (1 if use_feature else 0)
