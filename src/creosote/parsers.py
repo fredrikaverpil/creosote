@@ -285,9 +285,7 @@ class DependencyReader:
             return None
 
 
-def get_module_info_from_python_file(
-    path: str, *, include_deferred: bool = False
-) -> Generator[ImportInfo, None, None]:
+def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, None]:
     """Get imports, based on given filepath.
 
     Credit:
@@ -324,9 +322,7 @@ def get_module_info_from_python_file(
             logger.warning(f"Syntax error, cannot AST-parse {path}: {e}")
 
     if root:
-        # TODO(v6): always use ast.walk and make --include-deferred flag a no-op
-        iter_nodes = ast.walk if include_deferred else ast.iter_child_nodes
-        for node in iter_nodes(root):
+        for node in ast.walk(root):
             if isinstance(node, ast.Import):
                 module: tuple[str, ...] = ()
             elif isinstance(node, ast.ImportFrom):
@@ -345,9 +341,7 @@ def get_module_info_from_python_file(
         Path(path).unlink()
 
 
-def get_module_names_from_code(
-    paths: list[str], *, include_deferred: bool = False
-) -> list[ImportInfo]:
+def get_module_names_from_code(paths: list[str]) -> list[ImportInfo]:
     resolved_paths: list[Path] = []
     imports: list[ImportInfo] = []
 
@@ -360,9 +354,7 @@ def get_module_names_from_code(
 
     for resolved_path in resolved_paths:
         logger.debug(f"Parsing {resolved_path}")
-        for import_info in get_module_info_from_python_file(
-            path=str(resolved_path), include_deferred=include_deferred
-        ):
+        for import_info in get_module_info_from_python_file(path=str(resolved_path)):
             imports.append(import_info)
 
     imports_with_dupes_removed = list(dict.fromkeys(imports))

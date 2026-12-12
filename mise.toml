@@ -41,7 +41,7 @@ run = "uv build --wheel"
 
 [tasks."py:deps"]
 description = "Run creosote on itself"
-run = "uv run --frozen creosote --venv .venv --include-deferred"
+run = "uv run --frozen creosote --venv .venv"
 
 [tasks."pre-commit:lint"]
 description = "Check that .pre-commit-config.yaml revs have a v prefix"
