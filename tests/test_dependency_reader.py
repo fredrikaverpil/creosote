@@ -145,16 +145,11 @@ def test_read_toml_pipfile(
         ("pip @ git+https://github.com/pypa/pip.git", "pip"),
         ("pip @ git+ssh://git@github.com/pypa/pip.git", "pip"),
         ("pip@https://github.com/pypa/pip.git", "pip"),
-        # BUG: should be "pip"
-        ("pip[ext] @ https://github.com/pypa/pip.git", None),
-        # BUG: should be "requests"
-        (" requests", ""),
-        # BUG: should be None (invalid PEP 508)
-        ("bad thing", "bad"),
-        # BUG: should be None (invalid PEP 508)
-        ("-e .", "-e"),
-        # BUG: should be None (invalid PEP 508)
-        ("", ""),
+        ("pip[ext] @ https://github.com/pypa/pip.git", "pip"),
+        (" requests", "requests"),
+        ("bad thing", None),
+        ("-e .", None),
+        ("", None),
     ],
 )
 def test_parse_dep_string(dependency_string: str, expected_package: str | None) -> None:

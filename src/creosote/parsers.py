@@ -1,5 +1,4 @@
 import ast
-import re
 import sys
 import tempfile
 from collections.abc import Generator
@@ -17,6 +16,7 @@ else:
 import dotty_dict  # pyright: ignore[reportMissingTypeStubs]
 from loguru import logger
 from nbconvert import PythonExporter
+from packaging.requirements import InvalidRequirement, Requirement
 from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
     RequirementsFile,
 )
@@ -284,38 +284,11 @@ class DependencyReader:
 
     @staticmethod
     def parse_dep_string(dep: str) -> str | None:
-        if "@" in dep:
-            return DependencyReader.dependency_without_direct_reference(dep)
-        else:
-            return DependencyReader.dependency_without_version_constraint(dep)
-
-    @staticmethod
-    def dependency_without_version_constraint(
-        dependency_string: str,
-    ) -> str | None:
-        """Return dependency name without version constraint.
-
-        See PEP-404 for variations.
-        """
-        match = re.match(r"([\w\-\_\.]*)[>|=|<|~]*", dependency_string)
-        if match and match.groups():
-            dep_name = match.groups()[0]
-            return dep_name
-        return None
-
-    @staticmethod
-    def dependency_without_direct_reference(
-        dependency_string: str,
-    ) -> str | None:
-        """Return dependency name without direct reference.
-
-        See PEP-508 for variations.
-        """
-        match = re.match(r"([\w\-\_\.]*)\s*@\s*", dependency_string)
-        if match and match.groups():
-            dep_name = match.groups()[0]
-            return dep_name
-        return None
+        """Return the name of a PEP 508 dependency string, or None if invalid."""
+        try:
+            return Requirement(dep).name
+        except InvalidRequirement:
+            return None
 
 
 def get_module_info_from_python_file(
