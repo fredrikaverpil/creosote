@@ -1,4 +1,7 @@
 import dataclasses
+import re
+
+from typing_extensions import override
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -11,6 +14,36 @@ class ImportInfo:
     def from_module_name(cls, module_name: str) -> "ImportInfo":
         """Create ImportInfo from a simple module name (e.g., for Django apps)."""
         return cls(module=(), name=(module_name,), alias=None)
+
+
+@dataclasses.dataclass(frozen=True, slots=True, eq=False)
+class DepName:
+    """A dependency name, e.g. from pyproject.toml, --exclude-dep or a dist-info folder.
+
+    Equal to another when their normalized names are equal: lowercased, with
+    runs of "-", "_" and "." as "-" (PEP 503), so "Typing_Extensions" equals
+    "typing-extensions". https://peps.python.org/pep-0503/#normalized-names
+
+    `normalized` is the form packaging.utils.canonicalize_name returns,
+    computed once since every comparison and hash uses it.
+    """
+
+    given: str  # as written; used in output
+    normalized: str = dataclasses.field(init=False)
+
+    def __post_init__(self) -> None:
+        normalized = re.sub(r"[-_.]+", "-", self.given.strip()).lower()
+        object.__setattr__(self, "normalized", normalized)
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, DepName):
+            return NotImplemented
+        return self.normalized == other.normalized
+
+    @override
+    def __hash__(self) -> int:
+        return hash(self.normalized)
 
 
 @dataclasses.dataclass(slots=True)

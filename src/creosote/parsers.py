@@ -21,7 +21,7 @@ from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
     RequirementsFile,
 )
 
-from creosote.models import ImportInfo
+from creosote.models import DepName, ImportInfo
 
 GroupName = str
 PackageName = str
@@ -105,13 +105,13 @@ class DependencyReader:
         self,
         deps_file: str,
         sections: list[str],
-        exclude_deps: list[str],
+        exclude_deps: list[DepName],
     ) -> None:
-        always_excluded_deps = ["python"]  # occurs in Poetry setup
+        always_excluded_deps = [DepName("python")]  # occurs in Poetry setup
 
         self.deps_file: str = deps_file
         self.sections: list[str] = sections
-        self.exclude_deps: list[str] = exclude_deps + always_excluded_deps
+        self.exclude_deps: list[DepName] = exclude_deps + always_excluded_deps
 
     def read(self) -> list[str]:
         """Read dependency names from the spec file, with exclusions applied."""
@@ -120,7 +120,8 @@ class DependencyReader:
         if not Path(self.deps_file).exists():
             raise Exception(f"File {self.deps_file} does not exist")
 
-        dep_names = [d for d in self.read_all() if d not in self.exclude_deps]
+        excluded = set(self.exclude_deps)
+        dep_names = [d for d in self.read_all() if DepName(d) not in excluded]
 
         found = ", ".join(dep_names)
         logger.info(f"Found dependencies in {self.deps_file}: {found}")
@@ -412,7 +413,8 @@ def get_excluded_deps_which_are_not_installed(
 
     for excluded_dep_name in excluded_deps_canonicalized:
         for venv in venvs:
-            if excluded_dep_name not in get_installed_dependency_names(venv):
+            installed = {DepName(n) for n in get_installed_dependency_names(venv)}
+            if DepName(excluded_dep_name) not in installed:
                 dependency_names.append(excluded_dep_name)
 
     dependency_names = list(set(dependency_names))

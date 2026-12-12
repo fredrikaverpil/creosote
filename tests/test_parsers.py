@@ -314,8 +314,7 @@ def test_get_modules_from_django_settings_not_a_list_warning(
         pytest.param(
             {"venv1": ["PyYAML"]},
             ["pyyaml"],
-            # BUG: want [], package names are case-insensitive.
-            ["pyyaml"],
+            [],
             id="installed with different case",
         ),
     ],

@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from creosote.models import DepName
 from creosote.parsers import DependencyReader
 
 
@@ -201,8 +202,7 @@ def test_all_non_existing_sections_returns_empty_list() -> None:
         ),
         pytest.param(
             ["pyyaml", "typing_extensions"],
-            # BUG: want ["loguru"], package names are compared normalized.
-            ["PyYAML", "loguru", "typing-extensions"],
+            ["loguru"],
             id="different case and separators",
         ),
     ],
@@ -218,7 +218,7 @@ def test_read_with_exclude_deps(
     reader = DependencyReader(
         deps_file=str(deps_file),
         sections=["project.dependencies"],
-        exclude_deps=exclude_deps,
+        exclude_deps=[DepName(d) for d in exclude_deps],
     )
 
     # act

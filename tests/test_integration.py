@@ -1309,19 +1309,9 @@ def test_exclude_dep_with_different_case(
 
     # assert
 
-    # BUG: want only these lines and exit code 0:
-    # "Feature(s) enabled: ...",
-    # f"Found dependencies in {deps_filepath}: loguru",
-    # "No unused dependencies found! ✨",
     assert actual_output == [
         "Feature(s) enabled: fail-excluded-and-not-installed, fail-redundant-excludes",
-        f"Found dependencies in {deps_filepath}: PyYAML, loguru",
-        "Excluded dependencies not found in virtual environment: pyyaml",
-        (
-            f"Redundant exclusion 'pyyaml': not found in {deps_filepath} "
-            "(transitive dependency or typo)"
-        ),
-        "Oh no, bloated venv! 🤢 🪣",
-        "Unused dependencies found: PyYAML",
+        f"Found dependencies in {deps_filepath}: loguru",
+        "No unused dependencies found! ✨",
     ]
-    assert exit_code == 1
+    assert exit_code == 0
