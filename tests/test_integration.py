@@ -74,7 +74,8 @@ def test_creosote_project_success(
     # The feature flag is not enabled here, so exit code is still 0.
     expected_found_line = (
         "Found dependencies in pyproject.toml: "
-        + "dotty-dict, loguru, nbconvert, nbformat, pip-requirements-parser"
+        + "dotty-dict, loguru, nbconvert, nbformat, pip-requirements-parser, "
+        + "typing-extensions"
     )
     assert expected_found_line in actual_output
     assert "No unused dependencies found! ✨" in actual_output
