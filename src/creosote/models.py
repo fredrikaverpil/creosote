@@ -25,7 +25,8 @@ class DepName:
     "typing-extensions". https://peps.python.org/pep-0503/#normalized-names
 
     `normalized` is the form packaging.utils.canonicalize_name returns,
-    computed once since every comparison and hash uses it.
+    computed once since every comparison and hash uses it. `import_name` is
+    not a normalized form but a guess at the module name.
     """
 
     given: str  # as written; used in output
@@ -34,6 +35,11 @@ class DepName:
     def __post_init__(self) -> None:
         normalized = re.sub(r"[-_.]+", "-", self.given.strip()).lower()
         object.__setattr__(self, "normalized", normalized)
+
+    @property
+    def import_name(self) -> str:
+        """Best guess of the import name: given, with "-" and "." as "_"."""
+        return self.given.replace("-", "_").replace(".", "_").strip()
 
     @override
     def __eq__(self, other: object) -> bool:

@@ -22,6 +22,23 @@ def test_dep_name_normalized(given: str, want: str) -> None:
 
 
 @pytest.mark.parametrize(
+    ["given", "want"],
+    [
+        ("PyYAML", "PyYAML"),
+        ("typing-extensions", "typing_extensions"),
+        ("zope.interface", "zope_interface"),
+        (" pyyaml ", "pyyaml"),
+    ],
+)
+def test_dep_name_import_name(given: str, want: str) -> None:
+    # act
+    got = DepName(given).import_name
+
+    # assert
+    assert got == want
+
+
+@pytest.mark.parametrize(
     ["a", "b", "want"],
     [
         ("PyYAML", "pyyaml", True),

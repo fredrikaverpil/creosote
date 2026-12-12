@@ -5,7 +5,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from creosote.models import DependencyInfo, ImportInfo
+from creosote.models import DependencyInfo, DepName, ImportInfo
 
 # Define the PEP 440 compliant version pattern (non-capturing)
 # https://packaging.python.org/en/latest/specifications/version-specifiers/
@@ -56,20 +56,10 @@ class DepsResolver:
             rf"\/([\w\.-]+)-(?:{VERSION_PATTERN_STR})\.dist-info\/RECORD", re.IGNORECASE
         )
 
-        self.top_level_filepaths: list[pathlib.Path] = []
-        self.record_filepaths: list[pathlib.Path] = []
+        # (dependency name from the dist-info folder, file path)
+        self.top_level_files: list[tuple[DepName, pathlib.Path]] = []
+        self.record_files: list[tuple[DepName, pathlib.Path]] = []
         self.unused_deps: list[DependencyInfo] = []
-
-    @staticmethod
-    def canonicalize_module_name(module_name: str) -> str:
-        return module_name.replace("-", "_").replace(".", "_").strip()
-
-    def is_importable(self, module_name: str) -> bool:
-        try:
-            __import__(self.canonicalize_module_name(module_name))
-            return True
-        except ImportError:
-            return False
 
     def gather_filepaths(self, venv: str, glob_str: str) -> list[Path]:
         logger.debug(f"Gathering all top_level.txt files in venv {venv}...")
@@ -88,7 +78,9 @@ class DepsResolver:
         """
 
         glob_str = "**/*.dist-info/top_level.txt"
-        self.top_level_filepaths += self.gather_filepaths(venv=venv, glob_str=glob_str)
+        for filepath in self.gather_filepaths(venv=venv, glob_str=glob_str):
+            matches: list[str] = self.top_level_txt_pattern.findall(filepath.as_posix())
+            self.top_level_files += [(DepName(name), filepath) for name in matches]
 
     def gather_record_filepaths(self, venv: str) -> None:
         """Gathers all RECORD filepaths in the venv.
@@ -98,7 +90,9 @@ class DepsResolver:
             dependency name, like e.g. GitPython for gitpython.
         """
         glob_str = "**/*.dist-info/RECORD"
-        self.record_filepaths += self.gather_filepaths(venv=venv, glob_str=glob_str)
+        for filepath in self.gather_filepaths(venv=venv, glob_str=glob_str):
+            matches: list[str] = self.record_pattern.findall(filepath.as_posix())
+            self.record_files += [(DepName(name), filepath) for name in matches]
 
     def map_dep_to_import_via_top_level_txt_file(
         self, dep_info: DependencyInfo
@@ -109,54 +103,42 @@ class DepsResolver:
         otherwise return False.
         """
 
-        for top_level_filepath in self.top_level_filepaths:
-            normalized_top_level_filepath = top_level_filepath.as_posix()
-            matches: list[str] = self.top_level_txt_pattern.findall(
-                normalized_top_level_filepath
-            )
-            for name_from_top_level in matches:
-                if (
-                    self.canonicalize_module_name(name_from_top_level).lower()
-                    == self.canonicalize_module_name(dep_info.name).lower()
-                ):
-                    with open(
-                        top_level_filepath, encoding="utf-8", errors="replace"
-                    ) as infile:
-                        lines = infile.readlines()
-                    dep_info.top_level_import_names = [line.strip() for line in lines]
-                    import_names = ", ".join(dep_info.top_level_import_names)
-                    logger.debug(
-                        f"[{dep_info.name}] found import name(s) "
-                        + f"via top_level.txt: {import_names} ⭐️"
-                    )
-                    return True
+        dep_name = DepName(dep_info.name)
+        for name_from_top_level, top_level_filepath in self.top_level_files:
+            if name_from_top_level == dep_name:
+                with open(
+                    top_level_filepath, encoding="utf-8", errors="replace"
+                ) as infile:
+                    lines = infile.readlines()
+                dep_info.top_level_import_names = [line.strip() for line in lines]
+                import_names = ", ".join(dep_info.top_level_import_names)
+                logger.debug(
+                    f"[{dep_info.name}] found import name(s) "
+                    + f"via top_level.txt: {import_names} ⭐️"
+                )
+                return True
         logger.debug(f"[{dep_info.name}] did not find dep in a top_level.txt file")
         return False
 
     def map_dep_to_import_via_record_file(self, dep_info: DependencyInfo) -> bool:
-        for record_filepath in self.record_filepaths:
-            normalized_record_filepath = record_filepath.as_posix()
-            matches: list[str] = self.record_pattern.findall(normalized_record_filepath)
-            for name_from_record in matches:
-                if (
-                    self.canonicalize_module_name(name_from_record).lower()
-                    == self.canonicalize_module_name(dep_info.name).lower()
-                ):
-                    with open(
-                        record_filepath, encoding="utf-8", errors="replace"
-                    ) as infile:
-                        lines = infile.readlines()
+        dep_name = DepName(dep_info.name)
+        for name_from_record, record_filepath in self.record_files:
+            if name_from_record == dep_name:
+                with open(
+                    record_filepath, encoding="utf-8", errors="replace"
+                ) as infile:
+                    lines = infile.readlines()
 
-                    import_names_found = self.import_names_from_record_lines(lines)
-                    if import_names_found:
-                        dep_info.record_import_names = import_names_found
+                import_names_found = self.import_names_from_record_lines(lines)
+                if import_names_found:
+                    dep_info.record_import_names = import_names_found
 
-                        import_names = ",".join(dep_info.record_import_names)
-                        logger.debug(
-                            f"[{dep_info.name}] found import name "
-                            + f"via RECORD: {import_names} ⭐️"
-                        )
-                        return True
+                    import_names = ",".join(dep_info.record_import_names)
+                    logger.debug(
+                        f"[{dep_info.name}] found import name "
+                        + f"via RECORD: {import_names} ⭐️"
+                    )
+                    return True
 
         logger.debug(f"[{dep_info.name}] did not find dep in a RECORD file")
         return False
@@ -196,7 +178,7 @@ class DepsResolver:
         return list(import_names_found)
 
     def map_dep_to_canonical_name(self, dep_info: DependencyInfo) -> str:
-        return self.canonicalize_module_name(dep_info.name)
+        return DepName(dep_info.name).import_name
 
     def populate_dependency_info(self) -> None:
         """Populate DependencyInfo object with import naming info.
