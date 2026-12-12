@@ -382,10 +382,8 @@ def test_get_excluded_deps_which_are_not_installed_names_venvs(
     assert (got, warnings) == (
         ["loguru", "yolo"],
         [
-            # BUG: should name the venvs lacking each dep:
-            # "Excluded dependencies not found in virtual environment:\n"
-            # f"  loguru ({venv2})\n"
-            # f"  yolo ({venv1}, {venv2})"
-            "Excluded dependencies not found in virtual environment: loguru, yolo"
+            "Excluded dependencies not found in virtual environment:\n"
+            + f"  loguru ({venv2})\n"
+            + f"  yolo ({venv1}, {venv2})"
         ],
     )

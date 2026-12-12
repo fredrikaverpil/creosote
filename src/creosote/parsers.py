@@ -387,27 +387,39 @@ def get_installed_dependency_names(venv: str) -> list[str]:
 def get_excluded_deps_which_are_not_installed(
     excluded_deps: list[DepName], venvs: list[str], *, warn: bool = True
 ) -> list[str]:
-    dependency_names: list[str] = []
     if not excluded_deps:
-        return dependency_names
+        return []
 
     installed_per_venv = [
         {DepName(n) for n in get_installed_dependency_names(venv)} for venv in venvs
     ]
+    # name as given -> venvs lacking it
+    lacking_venvs: dict[str, list[str]] = {}
     for excluded_dep in excluded_deps:
-        for installed in installed_per_venv:
-            if excluded_dep not in installed:
-                dependency_names.append(excluded_dep.given)
+        lacking = [
+            venv
+            for venv, installed in zip(venvs, installed_per_venv, strict=True)
+            if excluded_dep not in installed
+        ]
+        if lacking:
+            lacking_venvs[excluded_dep.given] = lacking
 
-    dependency_names = list(dict.fromkeys(dependency_names))
-
-    if dependency_names:
+    if lacking_venvs:
         log = logger.warning if warn else logger.debug
-        log(
-            "Excluded dependencies not found in virtual environment: "
-            + f"{', '.join(dependency_names)}"
-        )
-    return dependency_names
+        if len(venvs) == 1:
+            log(
+                f"Excluded dependencies not found in virtual environment '{venvs[0]}': "
+                + ", ".join(lacking_venvs)
+            )
+        else:
+            log(
+                "Excluded dependencies not found in virtual environment:"
+                + "".join(
+                    f"\n  {name} ({', '.join(lacking)})"
+                    for name, lacking in lacking_venvs.items()
+                )
+            )
+    return list(lacking_venvs)
 
 
 def _resolve_expression(node: ast.expr, variables: dict[str, list[str]]) -> list[str]:
