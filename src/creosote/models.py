@@ -54,8 +54,7 @@ class DepName:
 
 @dataclasses.dataclass(slots=True)
 class DependencyInfo:
-    name: str  # as defined in the dependencies specification file
+    name: DepName  # as defined in the dependencies specification file
     top_level_import_names: list[str] | None = None
     record_import_names: list[str] | None = None
-    canonicalized_dep_name: str | None = None
     associated_imports: list[ImportInfo] = dataclasses.field(default_factory=list)

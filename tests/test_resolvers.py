@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from creosote.models import DependencyInfo, ImportInfo
+from creosote.models import DependencyInfo, DepName, ImportInfo
 from creosote.resolvers import DepsResolver
 
 
@@ -264,7 +264,7 @@ def test_associate_dep_with_import(
 ) -> None:
     # arrange
     resolver = DepsResolver(imports=[imp], dependency_names=[], venvs=[])
-    dep_info = DependencyInfo(name="dep")
+    dep_info = DependencyInfo(name=DepName("dep"))
 
     # act
     resolver.associate_dep_with_import(dep_info, import_name)
@@ -273,7 +273,7 @@ def test_associate_dep_with_import(
     assert dep_info.associated_imports == ([imp] if want_match else [])
 
 
-def test_resolve_skips_namespace_parent_in_canonicalized_dep_name() -> None:
+def test_resolve_skips_namespace_parent_in_import_name_guess() -> None:
     # arrange: distribution name equals the PEP 420 namespace root
     resolver = DepsResolver(
         imports=[ImportInfo(module=("acme",), name=("auth",))],
@@ -281,16 +281,14 @@ def test_resolve_skips_namespace_parent_in_canonicalized_dep_name() -> None:
         venvs=[],
     )
     acme = DependencyInfo(
-        name="acme",
+        name=DepName("acme"),
         top_level_import_names=["acme"],
         record_import_names=["acme.core"],
-        canonicalized_dep_name="acme",
     )
     acme_auth = DependencyInfo(
-        name="acme-auth",
+        name=DepName("acme-auth"),
         top_level_import_names=["acme"],
         record_import_names=["acme.auth"],
-        canonicalized_dep_name="acme_auth",
     )
     resolver.dependencies = [acme, acme_auth]
 
@@ -299,7 +297,7 @@ def test_resolve_skips_namespace_parent_in_canonicalized_dep_name() -> None:
     resolver.get_unused_dependencies()
 
     # assert
-    assert [d.name for d in resolver.unused_deps] == ["acme"]
+    assert [d.name.given for d in resolver.unused_deps] == ["acme"]
 
 
 def test_resolve_keeps_non_namespace_top_level_and_dedupes_candidates() -> None:
@@ -312,16 +310,14 @@ def test_resolve_keeps_non_namespace_top_level_and_dedupes_candidates() -> None:
         venvs=[],
     )
     mixed = DependencyInfo(
-        name="mixed-pkg",
+        name=DepName("mixed-pkg"),
         top_level_import_names=["ns", "standalone"],
         record_import_names=["ns.sub"],
-        canonicalized_dep_name="mixed_pkg",
     )
     requests = DependencyInfo(
-        name="requests",
+        name=DepName("requests"),
         top_level_import_names=["requests"],
         record_import_names=["requests"],
-        canonicalized_dep_name="requests",
     )
     resolver.dependencies = [mixed, requests]
 
@@ -367,13 +363,12 @@ def test_resolve_modules_in_namespace_package(
     resolver = DepsResolver(imports=imports, dependency_names=[], venvs=[])
     resolver.dependencies = [
         DependencyInfo(
-            name="opentelemetry-api",
+            name=DepName("opentelemetry-api"),
             top_level_import_names=["opentelemetry"],
             record_import_names=[
                 "opentelemetry.trace",
                 "opentelemetry.propagators.textmap",
             ],
-            canonicalized_dep_name="opentelemetry_api",
         )
     ]
 
@@ -382,7 +377,7 @@ def test_resolve_modules_in_namespace_package(
     resolver.get_unused_dependencies()
 
     # assert
-    assert [d.name for d in resolver.unused_deps] == want_unused
+    assert [d.name.given for d in resolver.unused_deps] == want_unused
 
 
 @pytest.mark.parametrize(

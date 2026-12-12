@@ -40,7 +40,7 @@ class DepsResolver:
             for i in range(1, len(full) + 1):
                 self.imports_by_prefix[full[:i]].append(imp)
         self.dependencies: list[DependencyInfo] = [
-            DependencyInfo(name=dep) for dep in dependency_names
+            DependencyInfo(name=DepName(dep)) for dep in dependency_names
         ]
         self.venvs: list[str] = venvs
 
@@ -103,9 +103,8 @@ class DepsResolver:
         otherwise return False.
         """
 
-        dep_name = DepName(dep_info.name)
         for name_from_top_level, top_level_filepath in self.top_level_files:
-            if name_from_top_level == dep_name:
+            if name_from_top_level == dep_info.name:
                 with open(
                     top_level_filepath, encoding="utf-8", errors="replace"
                 ) as infile:
@@ -113,17 +112,18 @@ class DepsResolver:
                 dep_info.top_level_import_names = [line.strip() for line in lines]
                 import_names = ", ".join(dep_info.top_level_import_names)
                 logger.debug(
-                    f"[{dep_info.name}] found import name(s) "
+                    f"[{dep_info.name.given}] found import name(s) "
                     + f"via top_level.txt: {import_names} ⭐️"
                 )
                 return True
-        logger.debug(f"[{dep_info.name}] did not find dep in a top_level.txt file")
+        logger.debug(
+            f"[{dep_info.name.given}] did not find dep in a top_level.txt file"
+        )
         return False
 
     def map_dep_to_import_via_record_file(self, dep_info: DependencyInfo) -> bool:
-        dep_name = DepName(dep_info.name)
         for name_from_record, record_filepath in self.record_files:
-            if name_from_record == dep_name:
+            if name_from_record == dep_info.name:
                 with open(
                     record_filepath, encoding="utf-8", errors="replace"
                 ) as infile:
@@ -135,12 +135,12 @@ class DepsResolver:
 
                     import_names = ",".join(dep_info.record_import_names)
                     logger.debug(
-                        f"[{dep_info.name}] found import name "
+                        f"[{dep_info.name.given}] found import name "
                         + f"via RECORD: {import_names} ⭐️"
                     )
                     return True
 
-        logger.debug(f"[{dep_info.name}] did not find dep in a RECORD file")
+        logger.debug(f"[{dep_info.name.given}] did not find dep in a RECORD file")
         return False
 
     @staticmethod
@@ -177,9 +177,6 @@ class DepsResolver:
             import_names_found[".".join(topmost)] = None
         return list(import_names_found)
 
-    def map_dep_to_canonical_name(self, dep_info: DependencyInfo) -> str:
-        return DepName(dep_info.name).import_name
-
     def populate_dependency_info(self) -> None:
         """Populate DependencyInfo object with import naming info.
 
@@ -187,7 +184,7 @@ class DepsResolver:
         found:
             1. In the top_level.txt file in the venv.
             2. From the RECORD file in the venv.
-            3. Guess the import name by canonicalizing the dep name.
+            3. Guess the import name from the dep name.
 
         Later, these gathered import names will be compared against the
         imports found in the source code by the AST parser.
@@ -203,13 +200,10 @@ class DepsResolver:
             # find the import name in the RECORD file
             found_via_record = self.map_dep_to_import_via_record_file(dep_info)
 
-            # this is really just guessing, but it's better than nothing
-            dep_info.canonicalized_dep_name = self.map_dep_to_canonical_name(dep_info)
-
             if not found_via_top_level_txt and not found_via_record:
                 logger.debug(
-                    f"[{dep_info.name}] relying on canonicalization "
-                    + f"fallback: {dep_info.canonicalized_dep_name} 🤞"
+                    f"[{dep_info.name.given}] relying on import name "
+                    + f"guess: {dep_info.name.import_name} 🤞"
                 )
 
     def associate_dep_with_import(
@@ -233,8 +227,8 @@ class DepsResolver:
         for dep_info in self.dependencies:
             record_names = dep_info.record_import_names or []
             fallback_names = list(dep_info.top_level_import_names or [])
-            if dep_info.canonicalized_dep_name:
-                fallback_names.append(dep_info.canonicalized_dep_name)
+            # this is really just guessing, but it's better than nothing
+            fallback_names.append(dep_info.name.import_name)
 
             # skip fallbacks that only name the namespace of a RECORD name,
             # e.g. "google" next to "google.cloud.storage"
@@ -276,7 +270,7 @@ class DepsResolver:
             logger.debug(f"- {dep_info}")
 
         unused_dependency_names = sorted(
-            [dep_info.name for dep_info in self.unused_deps]
+            [dep_info.name.given for dep_info in self.unused_deps]
         )
 
         return unused_dependency_names
