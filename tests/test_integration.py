@@ -532,9 +532,9 @@ def test_one_unused_dependency_found(  # noqa: PLR0913
         assert exit_code == 0
     elif exclude_unused_dep and not unused_dep_is_installed:
         assert (
-            "Excluded dependencies not found in virtual environment: yolo"
-            in actual_output
-        )
+            "Excluded dependencies not found in virtual environment "
+            + f"'{venv_path}': yolo"
+        ) in actual_output
         assert "No unused dependencies found! ✨" in actual_output
         assert exit_code == 0
     elif not exclude_unused_dep:
@@ -1083,7 +1083,10 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
         *(
             []
             if dep_installed or suppress_warnings
-            else ["Excluded dependencies not found in virtual environment: yolo"]
+            else [
+                "Excluded dependencies not found in virtual environment "
+                + f"'{venv_path}': yolo"
+            ]
         ),
         *(
             [want_warning.format(deps_filepath=deps_filepath)]
@@ -1153,8 +1156,9 @@ def test_suppressed_exclude_warnings_shown_with_verbose(
 
     # assert
 
-    assert "Excluded dependencies not found in virtual environment: yolo" in (
-        actual_output
+    assert (
+        f"Excluded dependencies not found in virtual environment '{venv_path}': yolo"
+        in actual_output
     )
     assert "Redundant exclusion 'loguru': import detected in source code" in (
         actual_output
@@ -1237,7 +1241,10 @@ def test_fail_excluded_and_not_installed(
         ),
         f"Found dependencies in {deps_filepath}: loguru",
         *(
-            ["Excluded dependencies not found in virtual environment: yolo"]
+            [
+                "Excluded dependencies not found in virtual environment "
+                + f"'{venv_path}': yolo"
+            ]
             if not suppress_warnings or use_feature
             else []
         ),
