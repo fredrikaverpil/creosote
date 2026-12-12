@@ -251,23 +251,20 @@ def test_read_all_parses_once(tmp_path: Path) -> None:
             + "  \"numpy; python_version >= '3.14'\",\n"
             + "]\n",
             ["project.dependencies"],
-            # BUG: should be ["numpy"]
-            ["numpy", "numpy"],
+            ["numpy"],
             id="once per marker variant",
         ),
         pytest.param(
             '[project]\ndependencies = ["PyYAML", "pyyaml"]\n',
             ["project.dependencies"],
-            # BUG: should be ["PyYAML"]
-            ["PyYAML", "pyyaml"],
+            ["PyYAML"],
             id="different spellings",
         ),
         pytest.param(
             '[project]\ndependencies = ["loguru"]\n'
             + '[project.optional-dependencies]\ndev = ["loguru"]\n',
             ["project.dependencies", "project.optional-dependencies"],
-            # BUG: should be ["loguru"]
-            ["loguru", "loguru"],
+            ["loguru"],
             id="in several sections",
         ),
     ],
