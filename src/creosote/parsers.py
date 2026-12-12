@@ -407,9 +407,11 @@ def get_excluded_deps_which_are_not_installed(
     if not excluded_deps:
         return dependency_names
 
+    installed_per_venv = [
+        {DepName(n) for n in get_installed_dependency_names(venv)} for venv in venvs
+    ]
     for excluded_dep in excluded_deps:
-        for venv in venvs:
-            installed = {DepName(n) for n in get_installed_dependency_names(venv)}
+        for installed in installed_per_venv:
             if excluded_dep not in installed:
                 dependency_names.append(excluded_dep.given)
 
