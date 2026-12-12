@@ -4,7 +4,7 @@ import sys
 import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Literal, get_args
 
@@ -36,7 +36,7 @@ class Config:
     suppress_exclude_warnings: bool = False
 
 
-class Features(Enum):
+class Features(StrEnum):
     """Features that can be enabled via the --use-feature flag."""
 
     FAIL_EXCLUDED_AND_NOT_INSTALLED = "fail-excluded-and-not-installed"
