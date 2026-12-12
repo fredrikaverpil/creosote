@@ -6,9 +6,7 @@ from pathlib import Path
 from typing import TypeGuard, cast
 
 import dotty_dict  # pyright: ignore[reportMissingTypeStubs]
-import nbformat
 from loguru import logger
-from nbconvert import PythonExporter
 from packaging.requirements import InvalidRequirement, Requirement
 from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
     RequirementsFile,
@@ -297,6 +295,11 @@ def get_module_info_from_python_file(
     """
     is_notebook = False
     if Path(path).suffix == ".ipynb":
+        # Imported here, as nbconvert is slow to import. With Python 3.15+,
+        # module-level `lazy import` (PEP 810) would do instead.
+        import nbformat  # noqa: PLC0415
+        from nbconvert import PythonExporter  # noqa: PLC0415
+
         with open(path, encoding="utf-8") as f:
             notebook_content = nbformat.read(  # type: ignore[no-untyped-call]  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
                 f,

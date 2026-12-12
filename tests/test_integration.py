@@ -55,6 +55,7 @@ def test_creosote_project_success(
         "src",  # use this project's "src" folder
         "--deps-file",
         "pyproject.toml",  # use this project's own pyproject.toml
+        "--include-deferred",  # nbconvert and nbformat are imported in a function
         "--format",
         "no-color",
     ]
