@@ -76,14 +76,23 @@ def test_load_defaults_set_venv() -> None:
 
 
 def test_parse_args_unknown_config_key(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     # arrange
     _ = (tmp_path / "pyproject.toml").write_text("[tool.creosote]\nnot-a-key = true\n")
     monkeypatch.chdir(tmp_path)
 
-    # act, assert
-    # BUG: should exit 2 with "creosote: error: unrecognized keys in
-    # [tool.creosote] in pyproject.toml: not-a-key", like an unknown CLI arg.
-    with pytest.raises(TypeError, match="unexpected keyword argument 'not_a_key'"):
+    # act
+    with pytest.raises(SystemExit) as exc_info:
         _ = config.parse_args([])
+
+    # assert
+    # "<prog>: error: <message>"; prog depends on how Python was started
+    message = capsys.readouterr().err.splitlines()[-1].split(": error: ", 1)[1]
+    actual = (exc_info.value.code, message)
+    assert actual == (
+        2,
+        "unrecognized keys in [tool.creosote] in pyproject.toml: not-a-key",
+    )
