@@ -60,12 +60,13 @@ You can configure creosote using commandline arguments or in your
 
 #### Optional arguments
 
-| Argument             | Default value | Description                                                               |
-| -------------------- | ------------- | ------------------------------------------------------------------------- |
-| `--exclude-dep`      |               | Dependencies you wish to not scan for.                                    |
-| `--include-deferred` | `false`       | Also scan for imports inside functions, methods, and conditional blocks.   |
-| `--django-settings`  |               | The path to your Django settings file.                                    |
-| `--format`           | `default`     | The output format, valid values are `default`, `no-color` or `porcelain`. |
+| Argument                      | Default value | Description                                                                                  |
+| ----------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
+| `--exclude-dep`               |               | Dependencies you wish to not scan for.                                                       |
+| `--include-deferred`          | `false`       | Also scan for imports inside functions, methods, and conditional blocks.                     |
+| `--suppress-exclude-warnings` | `false`       | Log redundant or not installed exclusions at debug level unless they cause the scan to fail. |
+| `--django-settings`           |               | The path to your Django settings file.                                                       |
+| `--format`                    | `default`     | The output format, valid values are `default`, `no-color` or `porcelain`.                    |
 
 ### Using `pyproject.toml`
 
@@ -81,6 +82,8 @@ exclude-deps =[
 ]
 # Also scan for imports inside functions, methods, and conditional blocks
 include-deferred = true
+# Log redundant or not installed exclusions at debug level unless they cause the scan to fail
+suppress-exclude-warnings = true
 # Django settings file path (relative to pyproject.toml)
 django-settings = "myproject/settings.py"
 ```
@@ -202,6 +205,13 @@ strings and will signal to the ORM which driver to use.
 ```bash
 creosote --exclude-dep pyodbc --exclude-dep pg8000
 ```
+
+If several projects share an exclusion list, use `--suppress-exclude-warnings`
+or set `suppress-exclude-warnings = true` in `[tool.creosote]` to suppress
+warnings about entries that are redundant or not installed. You can still see
+them with `--verbose`. With `--use-feature fail-redundant-excludes` or
+`--use-feature fail-excluded-and-not-installed`, the matching entries are always
+reported as warnings so you can see why the scan failed.
 
 ### Can I run Creosote on Jupyter notebook (\*.ipynb) files?
 
