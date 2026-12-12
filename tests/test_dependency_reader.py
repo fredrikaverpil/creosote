@@ -1,5 +1,8 @@
+from pathlib import Path
+
 import pytest
 
+from creosote.models import DepName
 from creosote.parsers import DependencyReader
 
 
@@ -187,3 +190,58 @@ def test_all_non_existing_sections_returns_empty_list() -> None:
 
     # Should return empty list when no sections exist
     assert dependencies == []
+
+
+@pytest.mark.parametrize(
+    ["exclude_deps", "want"],
+    [
+        pytest.param(
+            ["PyYAML", "typing-extensions"],
+            ["loguru"],
+            id="same spelling",
+        ),
+        pytest.param(
+            ["pyyaml", "typing_extensions"],
+            ["loguru"],
+            id="different case and separators",
+        ),
+    ],
+)
+def test_read_with_exclude_deps(
+    tmp_path: Path, exclude_deps: list[str], want: list[str]
+) -> None:
+    # arrange
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text(
+        '[project]\ndependencies = ["PyYAML", "loguru", "typing-extensions"]\n'
+    )
+    reader = DependencyReader(
+        deps_file=str(deps_file),
+        sections=["project.dependencies"],
+        exclude_deps=[DepName(d) for d in exclude_deps],
+    )
+
+    # act
+    got = reader.read()
+
+    # assert
+    assert got == want
+
+
+def test_read_all_parses_once(tmp_path: Path) -> None:
+    # arrange
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text('[project]\ndependencies = ["loguru"]\n')
+    reader = DependencyReader(
+        deps_file=str(deps_file),
+        sections=["project.dependencies"],
+        exclude_deps=[],
+    )
+    _ = reader.read()
+    _ = deps_file.write_text('[project]\ndependencies = ["requests"]\n')
+
+    # act
+    got = reader.read_all()
+
+    # assert
+    assert got == ["loguru"]

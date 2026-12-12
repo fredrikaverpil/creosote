@@ -74,7 +74,8 @@ def test_creosote_project_success(
     # The feature flag is not enabled here, so exit code is still 0.
     expected_found_line = (
         "Found dependencies in pyproject.toml: "
-        + "dotty-dict, loguru, nbconvert, nbformat, pip-requirements-parser"
+        + "dotty-dict, loguru, nbconvert, nbformat, pip-requirements-parser, "
+        + "typing-extensions"
     )
     assert expected_found_line in actual_output
     assert "No unused dependencies found! ✨" in actual_output
@@ -1243,3 +1244,74 @@ def test_fail_excluded_and_not_installed(
         "No unused dependencies found! ✨",
     ]
     assert exit_code == (1 if use_feature else 0)
+
+
+def test_exclude_dep_with_different_case(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+) -> None:
+    """An exclusion matches a declared dependency regardless of case."""
+
+    # arrange
+
+    venv_path, site_packages_path = venv_manager.create_venv()
+
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=[
+            "[project]",
+            "dependencies = [",
+            '  "loguru>=0.6.0,<0.8",',
+            '  "PyYAML>=6.0",',
+            "]",
+        ],
+    )
+
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="loguru",
+        contents=[
+            "loguru/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
+        ],
+    )
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="PyYAML",
+        contents=["yaml/__init__.py,,"],
+    )
+
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/foo.py",
+        contents=["import loguru"],
+    )
+
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--exclude-dep",
+        "pyyaml",
+        "--format",
+        "no-color",
+        "--use-feature",
+        "fail-excluded-and-not-installed",
+        "--use-feature",
+        "fail-redundant-excludes",
+    ]
+
+    # act
+
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+
+    assert actual_output == [
+        "Feature(s) enabled: fail-excluded-and-not-installed, fail-redundant-excludes",
+        f"Found dependencies in {deps_filepath}: loguru",
+        "No unused dependencies found! ✨",
+    ]
+    assert exit_code == 0
