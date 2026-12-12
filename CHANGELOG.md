@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.3.0](https://github.com/fredrikaverpil/creosote/compare/v5.2.1...v5.3.0) (2026-12-12)
+
+
+### Features
+
+* allow suppressing exclusion warnings ([38cba0b](https://github.com/fredrikaverpil/creosote/commit/38cba0b371b0741f3da4fb0a49b22491846ecccf))
+
+
+### Bug Fixes
+
+* attribute PEP 420 namespace portions to the right dependency ([#422](https://github.com/fredrikaverpil/creosote/issues/422)) ([f982b41](https://github.com/fredrikaverpil/creosote/commit/f982b4181dee35b02cf892676cad7e3a05a66844))
+* **deps:** update all non-major dependencies ([#440](https://github.com/fredrikaverpil/creosote/issues/440)) ([8604929](https://github.com/fredrikaverpil/creosote/commit/860492932419dcaf51657dbc2c2aade0499798fb))
+* evaluate fail-redundant-excludes when excludes are not installed ([#443](https://github.com/fredrikaverpil/creosote/issues/443)) ([bc469e4](https://github.com/fredrikaverpil/creosote/commit/bc469e430754360ecc35daf61b89e70d83cd262d))
+* match import names against the leading import segment only ([#424](https://github.com/fredrikaverpil/creosote/issues/424)) ([bee3499](https://github.com/fredrikaverpil/creosote/commit/bee349956b080220eb7e6a98db3b8910c1afd41c))
+* resolve import names from every venv ([#446](https://github.com/fredrikaverpil/creosote/issues/446)) ([aa8ac22](https://github.com/fredrikaverpil/creosote/commit/aa8ac228a5875c3f3824a6319c715928ac4a842b))
+
 ## [5.2.1](https://github.com/fredrikaverpil/creosote/compare/v5.2.0...v5.2.1) (2026-11-21)
 
 
