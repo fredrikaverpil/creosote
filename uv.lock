@@ -298,14 +298,14 @@ types = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dotty-dict", specifier = ">=1.3.1,<1.4" },
-    { name = "loguru", specifier = ">=0.6.0,<0.9" },
-    { name = "nbconvert", specifier = ">=7.16.4,<8.0" },
-    { name = "nbformat", specifier = ">=5.10.4,<6.0" },
+    { name = "dotty-dict", specifier = ">=1.3.1" },
+    { name = "loguru", specifier = ">=0.6.0" },
+    { name = "nbconvert", specifier = ">=7.16.4" },
+    { name = "nbformat", specifier = ">=5.10.4" },
     { name = "packaging", specifier = ">=22.0" },
-    { name = "pip-requirements-parser", specifier = ">=32.0.1,<33.1" },
-    { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2.1.0,<3.0.0" },
-    { name = "typing-extensions", specifier = ">=4.4.0,<5.0" },
+    { name = "pip-requirements-parser", specifier = ">=32.0.1" },
+    { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2.1.0" },
+    { name = "typing-extensions", specifier = ">=4.4.0" },
 ]
 
 [package.metadata.requires-dev]
