@@ -1,8 +1,6 @@
 import json
-import sys
 from typing import Any
 
-import pytest
 from _pytest.capture import CaptureFixture
 
 from creosote import cli
@@ -44,7 +42,7 @@ def test_jupyter_ok(
         contents=deps_file_contents,
     )
 
-    with open("tests/notebook.ipynb") as notebook:
+    with open("tests/notebook.ipynb", encoding="utf-8") as notebook:
         contents = notebook.readlines()
 
     source_file = venv_manager.create_source_file(
@@ -126,13 +124,6 @@ def test_jupyter_utf8(
         "--format",
         "no-color",
     ]
-
-    if sys.platform == "win32" and sys.version_info < (3, 15):
-        # BUG: notebooks are UTF-8; should report no unused dependencies,
-        # as on other platforms. Reads with the locale encoding (cp1252).
-        with pytest.raises(UnicodeDecodeError):
-            _ = cli.main(args)
-        return
 
     # act
     exit_code = cli.main(args)

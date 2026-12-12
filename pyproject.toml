@@ -91,8 +91,11 @@ select = [
   "PLR", # pylint
   "PLW", # pylint
   "RUF", # ruff-specific rules
+  "PLW1514", # unspecified-encoding (preview)
 ]
 ignore = []
+preview = true
+explicit-preview-rules = true
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = [
