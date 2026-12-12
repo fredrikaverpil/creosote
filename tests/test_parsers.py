@@ -311,6 +311,13 @@ def test_get_modules_from_django_settings_not_a_list_warning(
             ["yolo"],
             id="not installed in any of several venvs",
         ),
+        pytest.param(
+            {"venv1": ["PyYAML"]},
+            ["pyyaml"],
+            # BUG: want [], package names are case-insensitive.
+            ["pyyaml"],
+            id="installed with different case",
+        ),
     ],
 )
 def test_get_excluded_deps_which_are_not_installed(

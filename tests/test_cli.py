@@ -41,6 +41,21 @@ from creosote import cli
             [],
             id="no excludes",
         ),
+        pytest.param(
+            ["PyYAML", "typing-extensions"],
+            {"PyYAML", "typing-extensions"},
+            ["pyyaml", "typing_extensions"],
+            # BUG: want [], package names are compared normalized.
+            ["pyyaml", "typing_extensions"],
+            id="excluded unused deps with different case and separators",
+        ),
+        pytest.param(
+            ["PyYAML"],
+            set(),
+            ["pyyaml"],
+            ["pyyaml"],
+            id="excluded imported dep with different case",
+        ),
     ],
 )
 def test_get_redundant_excludes(
