@@ -303,7 +303,7 @@ def get_module_info_from_python_file(
     """
     is_notebook = False
     if Path(path).suffix == ".ipynb":
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             notebook_content = nbformat.read(  # type: ignore[no-untyped-call]  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
                 f,
                 as_version=4,

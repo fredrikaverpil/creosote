@@ -1,3 +1,4 @@
+import json
 from typing import Any
 
 from _pytest.capture import CaptureFixture
@@ -41,7 +42,7 @@ def test_jupyter_ok(
         contents=deps_file_contents,
     )
 
-    with open("tests/notebook.ipynb") as notebook:
+    with open("tests/notebook.ipynb", encoding="utf-8") as notebook:
         contents = notebook.readlines()
 
     source_file = venv_manager.create_source_file(
@@ -74,6 +75,63 @@ def test_jupyter_ok(
     # assert
     assert actual_output == [
         f"Found dependencies in {deps_filepath}: nbconvert, nbformat",
+        "No unused dependencies found! ✨",
+    ]
+    assert exit_code == 0
+
+
+def test_jupyter_utf8(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+) -> None:
+    # arrange
+    venv_path, site_packages_path = venv_manager.create_venv()
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="nbformat",
+        contents=["nbformat/__init__.py,sha256=x,1"],
+    )
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=["[project]", 'dependencies = ["nbformat"]'],
+    )
+    notebook = {
+        "cells": [
+            # "Á" is C3 81 in UTF-8; 0x81 is undefined in cp1252
+            {"cell_type": "markdown", "metadata": {}, "source": ["# Á"]},
+            {
+                "cell_type": "code",
+                "execution_count": None,
+                "metadata": {},
+                "outputs": [],
+                "source": ["import nbformat"],
+            },
+        ],
+        "metadata": {"language_info": {"name": "python"}},
+        "nbformat": 4,
+        "nbformat_minor": 2,
+    }
+    source_file = venv_manager.temporary_path / "src" / "foo.ipynb"
+    source_file.parent.mkdir(parents=True)
+    _ = source_file.write_bytes(json.dumps(notebook, ensure_ascii=False).encode())
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--format",
+        "no-color",
+    ]
+
+    # act
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+    assert actual_output == [
+        f"Found dependencies in {deps_filepath}: nbformat",
         "No unused dependencies found! ✨",
     ]
     assert exit_code == 0
