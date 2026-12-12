@@ -1,6 +1,6 @@
 import dataclasses
-import re
 
+from packaging.utils import canonicalize_name
 from typing_extensions import override
 
 
@@ -24,8 +24,8 @@ class DepName:
     runs of "-", "_" and "." as "-" (PEP 503), so "Typing_Extensions" equals
     "typing-extensions". https://peps.python.org/pep-0503/#normalized-names
 
-    `normalized` is the form packaging.utils.canonicalize_name returns,
-    computed once since every comparison and hash uses it. `import_name` is
+    `normalized` comes from packaging.utils.canonicalize_name, computed
+    once since every comparison and hash uses it. `import_name` is
     not a normalized form but a guess at the module name.
     """
 
@@ -33,7 +33,7 @@ class DepName:
     normalized: str = dataclasses.field(init=False)
 
     def __post_init__(self) -> None:
-        normalized = re.sub(r"[-_.]+", "-", self.given.strip()).lower()
+        normalized = canonicalize_name(self.given.strip())
         object.__setattr__(self, "normalized", normalized)
 
     @property
