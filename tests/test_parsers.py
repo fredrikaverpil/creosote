@@ -5,6 +5,7 @@ import pytest
 from loguru import logger
 
 from creosote.parsers import (
+    get_excluded_deps_which_are_not_installed,
     get_module_names_from_code,
     get_modules_from_django_settings,
 )
@@ -275,3 +276,62 @@ def test_get_modules_from_django_settings_not_a_list_warning(
         f"Could not find INSTALLED_APPS or MIDDLEWARE in {settings_file}."
         in caplog.text
     )
+
+
+@pytest.mark.parametrize(
+    ["installed", "excluded_deps", "want"],
+    [
+        pytest.param(
+            {"venv1": ["loguru"]},
+            ["loguru"],
+            [],
+            id="installed",
+        ),
+        pytest.param(
+            {"venv1": ["loguru"]},
+            ["yolo"],
+            ["yolo"],
+            id="not installed",
+        ),
+        pytest.param(
+            {"venv1": ["loguru"], "venv2": ["loguru"]},
+            ["loguru"],
+            [],
+            id="installed in all of several venvs",
+        ),
+        pytest.param(
+            {"venv1": ["loguru"], "venv2": []},
+            ["loguru"],
+            ["loguru"],
+            id="not installed in one of several venvs",
+        ),
+        pytest.param(
+            {"venv1": ["loguru"], "venv2": []},
+            ["yolo"],
+            ["yolo"],
+            id="not installed in any of several venvs",
+        ),
+    ],
+)
+def test_get_excluded_deps_which_are_not_installed(
+    tmp_path: Path,
+    installed: dict[str, list[str]],
+    excluded_deps: list[str],
+    want: list[str],
+) -> None:
+    # arrange
+    venvs: list[str] = []
+    for venv, dep_names in installed.items():
+        site_packages = tmp_path / venv / "site-packages"
+        site_packages.mkdir(parents=True)
+        for dep_name in dep_names:
+            (site_packages / f"{dep_name}-1.2.3.dist-info").mkdir()
+        venvs.append(str(tmp_path / venv))
+
+    # act
+    got = get_excluded_deps_which_are_not_installed(
+        excluded_deps=excluded_deps, venvs=venvs
+    )
+
+    # assert
+    assert sorted(got) == want
