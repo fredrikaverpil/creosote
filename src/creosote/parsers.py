@@ -401,21 +401,17 @@ def get_installed_dependency_names(venv: str) -> list[str]:
 
 
 def get_excluded_deps_which_are_not_installed(
-    excluded_deps: list[str], venvs: list[str], *, warn: bool = True
+    excluded_deps: list[DepName], venvs: list[str], *, warn: bool = True
 ) -> list[str]:
     dependency_names: list[str] = []
     if not excluded_deps:
         return dependency_names
 
-    excluded_deps_canonicalized = [
-        canonicalize_module_name(arg) for arg in excluded_deps
-    ]
-
-    for excluded_dep_name in excluded_deps_canonicalized:
+    for excluded_dep in excluded_deps:
         for venv in venvs:
             installed = {DepName(n) for n in get_installed_dependency_names(venv)}
-            if DepName(excluded_dep_name) not in installed:
-                dependency_names.append(excluded_dep_name)
+            if excluded_dep not in installed:
+                dependency_names.append(excluded_dep.given)
 
     dependency_names = list(set(dependency_names))
 
@@ -426,10 +422,6 @@ def get_excluded_deps_which_are_not_installed(
             + f"{', '.join(dependency_names)}"
         )
     return dependency_names
-
-
-def canonicalize_module_name(module_name: str) -> str:
-    return module_name.replace("-", "_").replace(".", "_").strip()
 
 
 def _resolve_expression(node: ast.expr, variables: dict[str, list[str]]) -> list[str]:

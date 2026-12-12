@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
+from creosote.models import DepName
 from creosote.parsers import (
     get_excluded_deps_which_are_not_installed,
     get_module_names_from_code,
@@ -320,8 +321,7 @@ def test_get_modules_from_django_settings_not_a_list_warning(
         pytest.param(
             {"venv1": ["loguru"]},
             ["typing-extensions"],
-            # BUG: should be ["typing-extensions"], as given.
-            ["typing_extensions"],
+            ["typing-extensions"],
             id="not installed, reported as given",
         ),
     ],
@@ -343,7 +343,7 @@ def test_get_excluded_deps_which_are_not_installed(
 
     # act
     got = get_excluded_deps_which_are_not_installed(
-        excluded_deps=excluded_deps, venvs=venvs
+        excluded_deps=[DepName(d) for d in excluded_deps], venvs=venvs
     )
 
     # assert

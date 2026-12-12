@@ -73,7 +73,7 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     # Find excluded dependencies that are not installed
     excluded_deps_and_not_installed = parsers.get_excluded_deps_which_are_not_installed(
-        excluded_deps=args.exclude_deps,
+        excluded_deps=exclude_deps,
         venvs=args.venvs,
         warn=not args.suppress_exclude_warnings or fail_not_installed,
     )
