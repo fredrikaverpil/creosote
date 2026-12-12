@@ -44,6 +44,8 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     if args.features:
         logger.info(f"Feature(s) enabled: {', '.join(args.features)}")
+    fail_not_installed = Features.FAIL_EXCLUDED_AND_NOT_INSTALLED.value in args.features
+    fail_redundant = Features.FAIL_REDUNDANT_EXCLUDES.value in args.features
 
     # Get imports from source code
     imports = parsers.get_module_names_from_code(
@@ -68,12 +70,11 @@ def main(args_: Sequence[str] | None = None) -> int:
     )
     dependency_names = deps_reader.read()
 
-    # Warn if excluded dependencies are not installed
+    # Find excluded dependencies that are not installed
     excluded_deps_and_not_installed = parsers.get_excluded_deps_which_are_not_installed(
         excluded_deps=args.exclude_deps,
         venvs=args.venvs,
-        warn=not args.suppress_exclude_warnings
-        or Features.FAIL_EXCLUDED_AND_NOT_INSTALLED.value in args.features,
+        warn=not args.suppress_exclude_warnings or fail_not_installed,
     )
 
     # Resolve
@@ -95,8 +96,7 @@ def main(args_: Sequence[str] | None = None) -> int:
             unused_dep_names=set(all_unused),
             exclude_deps=args.exclude_deps,
             deps_file=args.deps_file,
-            warn=not args.suppress_exclude_warnings
-            or Features.FAIL_REDUNDANT_EXCLUDES.value in args.features,
+            warn=not args.suppress_exclude_warnings or fail_redundant,
         )
         if args.exclude_deps
         else []
@@ -110,12 +110,9 @@ def main(args_: Sequence[str] | None = None) -> int:
     # Return with exit code
     if unused_dependency_names:
         return 1
-    if (
-        excluded_deps_and_not_installed
-        and Features.FAIL_EXCLUDED_AND_NOT_INSTALLED.value in args.features
-    ):
+    if excluded_deps_and_not_installed and fail_not_installed:
         return 1
-    if redundant_excludes and Features.FAIL_REDUNDANT_EXCLUDES.value in args.features:
+    if redundant_excludes and fail_redundant:
         return 1
     return 0
 
