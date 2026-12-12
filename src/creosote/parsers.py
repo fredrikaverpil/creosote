@@ -410,10 +410,12 @@ def get_excluded_deps_which_are_not_installed(
         canonicalize_module_name(arg) for arg in excluded_deps
     ]
 
+    installed_dep_names = {
+        name for venv in venvs for name in get_installed_dependency_names(venv)
+    }
     for excluded_dep_name in excluded_deps_canonicalized:
-        for venv in venvs:
-            if excluded_dep_name not in get_installed_dependency_names(venv):
-                dependency_names.append(excluded_dep_name)
+        if excluded_dep_name not in installed_dep_names:
+            dependency_names.append(excluded_dep_name)
 
     dependency_names = list(set(dependency_names))
 

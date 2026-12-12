@@ -296,8 +296,7 @@ def test_get_modules_from_django_settings_not_a_list_warning(
         pytest.param(
             {"venv1": ["loguru"], "venv2": []},
             ["loguru"],
-            # BUG: want [], loguru is installed in venv1.
-            ["loguru"],
+            [],
             id="installed in one of several venvs",
         ),
         pytest.param(
