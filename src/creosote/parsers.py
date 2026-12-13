@@ -94,12 +94,6 @@ def is_list_type(var: AllSupportedTypes) -> TypeGuard[PEP621Type1]:
     return isinstance(var, list)
 
 
-def is_dict_of_strings(
-    var: AllSupportedTypes,
-) -> TypeGuard[PoetryType1 | PipfileType1]:
-    return isinstance(var, dict) and all(isinstance(v, str) for v in var.values())
-
-
 def is_dict_of_lists(
     var: AllSupportedTypes,
 ) -> TypeGuard[PEP621Type2 | PEP735Type1 | PEP735Type2 | PoetryType4]:
@@ -115,20 +109,6 @@ def is_pep621_dict_of_lists(
         and all(isinstance(v, list) for v in var.values())
         and all(all(isinstance(item, str) for item in v) for v in var.values())
     )
-
-
-def is_dict_of_dicts(
-    var: AllSupportedTypes,
-) -> TypeGuard[PoetryType2 | PipfileType2]:
-    return isinstance(var, dict) and all(isinstance(v, dict) for v in var.values())
-
-
-def is_dict_of_union(
-    var: AllSupportedTypes,
-) -> TypeGuard[PoetryType3 | PipfileType3]:
-    if not isinstance(var, dict):
-        return False
-    return all(isinstance(v, (str, dict)) for v in var.values())
 
 
 def is_table(value: object) -> TypeGuard[dict[str, object]]:
@@ -170,9 +150,6 @@ class DependencyReader:
     def read(self) -> list[str]:
         """Read dependency names from the spec file, with exclusions applied."""
         logger.debug(f"Parsing {self.deps_file} for dependencies...")
-
-        if not Path(self.deps_file).exists():
-            raise Exception(f"File {self.deps_file} does not exist")
 
         excluded = set(self.exclude_deps)
         dep_names = [d for d in self.read_all() if DepName(d) not in excluded]
@@ -416,13 +393,12 @@ def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, N
             else:
                 continue  # not an import, or a relative one (a local module)
 
-            if hasattr(node, "names"):
-                for n in node.names:
-                    yield ImportInfo(
-                        module=module,
-                        name=tuple(n.name.split(".")),
-                        alias=n.asname,
-                    )
+            for n in node.names:
+                yield ImportInfo(
+                    module=module,
+                    name=tuple(n.name.split(".")),
+                    alias=n.asname,
+                )
 
 
 def read_notebook_as_python(path: str) -> str:
