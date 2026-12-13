@@ -5,7 +5,6 @@ from collections.abc import Generator
 from pathlib import Path
 from typing import TypeGuard, cast
 
-import dotty_dict  # pyright: ignore[reportMissingTypeStubs]
 from loguru import logger
 from packaging.requirements import InvalidRequirement, Requirement
 from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
@@ -130,6 +129,24 @@ def is_dict_of_union(
     if not isinstance(var, dict):
         return False
     return all(isinstance(v, (str, dict)) for v in var.values())
+
+
+def is_table(value: object) -> TypeGuard[dict[str, object]]:
+    """Return whether value is a TOML table."""
+    return isinstance(value, dict)
+
+
+def get_dotted(table: dict[str, object], dotted_key: str) -> object:
+    """Return the value at a dotted key, such as "project.dependencies".
+
+    Raises KeyError if any part of the key is missing.
+    """
+    value: object = table
+    for key in dotted_key.split("."):
+        if not is_table(value) or key not in value:
+            raise KeyError(dotted_key)
+        value = value[key]
+    return value
 
 
 class DependencyReader:
@@ -288,12 +305,13 @@ class DependencyReader:
         with open(deps_file, "rb") as infile:
             contents = tomllib.load(infile)
 
-        dotty_contents = dotty_dict.dotty(contents)  # pyright: ignore[reportUnknownMemberType]
         dep_names: list[str] = []
 
         for section in sections:
             try:
-                section_contents = cast(AllSupportedTypes, dotty_contents[section])
+                section_contents = cast(
+                    AllSupportedTypes, get_dotted(contents, section)
+                )
             except KeyError:
                 logger.warning(f"Ignoring non-existing section: {section}")
                 continue

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from creosote.models import DepName
-from creosote.parsers import DependencyReader
+from creosote.parsers import DependencyReader, get_dotted
 
 
 @pytest.mark.parametrize(
@@ -155,6 +155,41 @@ def test_read_toml_pipfile(
 def test_parse_dep_string(dependency_string: str, expected_package: str | None) -> None:
     got = DependencyReader.parse_dep_string(dependency_string)
     assert (got.name if got else None) == expected_package
+
+
+TABLE: dict[str, object] = {
+    "project": {"dependencies": ["a"], "optional-dependencies": {"x": ["b"]}},
+}
+
+
+@pytest.mark.parametrize(
+    ("dotted_key", "want"),
+    [
+        pytest.param("project.dependencies", ["a"], id="nested key"),
+        pytest.param("project.optional-dependencies.x", ["b"], id="three levels deep"),
+        pytest.param("project", TABLE["project"], id="single key"),
+    ],
+)
+def test_get_dotted(dotted_key: str, want: object) -> None:
+    # act
+    got = get_dotted(TABLE, dotted_key)
+
+    # assert
+    assert got == want
+
+
+@pytest.mark.parametrize(
+    "dotted_key",
+    [
+        pytest.param("tool.poetry", id="missing key"),
+        pytest.param("project.scripts", id="missing nested key"),
+        pytest.param("project.dependencies.a", id="key below a list"),
+    ],
+)
+def test_get_dotted_missing(dotted_key: str) -> None:
+    # act, assert
+    with pytest.raises(KeyError, match=dotted_key):
+        _ = get_dotted(TABLE, dotted_key)
 
 
 def test_non_existing_sections_are_ignored() -> None:
