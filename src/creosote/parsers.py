@@ -1,6 +1,7 @@
 import ast
 import tempfile
 import tomllib
+from collections import deque
 from collections.abc import Generator
 from pathlib import Path
 from typing import TypeGuard, cast
@@ -285,6 +286,22 @@ class DependencyReader:
             return None
 
 
+def iter_statements(root: ast.AST) -> Generator[ast.AST, None, None]:
+    """Yield root and every statement nested in it, in ast.walk order.
+
+    Skips expressions, as they never contain statements.
+    """
+    todo = deque([root])
+    while todo:
+        node = todo.popleft()
+        yield node
+        todo.extend(
+            child
+            for child in ast.iter_child_nodes(node)
+            if isinstance(child, (ast.stmt, ast.excepthandler, ast.match_case))
+        )
+
+
 def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, None]:
     """Get imports, based on given filepath.
 
@@ -322,7 +339,7 @@ def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, N
             logger.warning(f"Syntax error, cannot AST-parse {path}: {e}")
 
     if root:
-        for node in ast.walk(root):
+        for node in iter_statements(root):
             if isinstance(node, ast.Import):
                 module: tuple[str, ...] = ()
             elif isinstance(node, ast.ImportFrom):

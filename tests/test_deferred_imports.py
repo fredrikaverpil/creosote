@@ -81,3 +81,67 @@ def test_conditional_imports(tmp_path: Path) -> None:
         ImportInfo(module=(), name=("mod_a",), alias=None),
         ImportInfo(module=(), name=("mod_b",), alias=None),
     ]
+
+
+def test_compound_statement_imports(tmp_path: Path) -> None:
+    """Imports in every kind of statement body are detected, in ast.walk order."""
+    # arrange
+    content = (
+        "for x in y:\n"
+        "    import in_for\n"
+        "else:\n"
+        "    import in_for_else\n"
+        "while x:\n"
+        "    import in_while\n"
+        "with x:\n"
+        "    import in_with\n"
+        "try:\n"
+        "    import in_try\n"
+        "except ImportError:\n"
+        "    import in_except\n"
+        "else:\n"
+        "    import in_try_else\n"
+        "finally:\n"
+        "    import in_finally\n"
+        "match x:\n"
+        "    case 1:\n"
+        "        import in_case\n"
+        "async def f():\n"
+        "    import in_async_def\n"
+        "    async with x:\n"
+        "        import in_async_with\n"
+        "    async for x in y:\n"
+        "        import in_async_for\n"
+        "class C:\n"
+        "    import in_class\n"
+        "try:\n"
+        "    pass\n"
+        "except* ValueError:\n"
+        "    import in_except_star\n"
+    )
+    path = tmp_path / "example.py"
+    _ = path.write_text(content)
+
+    # act
+    imports = list(get_module_info_from_python_file(str(path)))
+
+    # assert
+    assert imports == [
+        ImportInfo(module=(), name=(name,), alias=None)
+        for name in [
+            "in_for",
+            "in_for_else",
+            "in_while",
+            "in_with",
+            "in_try",
+            "in_try_else",
+            "in_finally",
+            "in_async_def",
+            "in_class",
+            "in_except",
+            "in_case",
+            "in_async_with",
+            "in_async_for",
+            "in_except_star",
+        ]
+    ]
