@@ -48,12 +48,8 @@ class DepsResolver:
         # Package name allows letters, numbers, underscore, dot, hyphen.
         # Version part uses the non-capturing pattern defined above.
         # re.IGNORECASE handles version specifier case (e.g., rc vs RC).
-        self.top_level_txt_pattern: re.Pattern[str] = re.compile(
-            rf"\/([\w\.-]+)-(?:{VERSION_PATTERN_STR})\.dist-info\/top_level\.txt",
-            re.IGNORECASE,
-        )
-        self.record_pattern: re.Pattern[str] = re.compile(
-            rf"\/([\w\.-]+)-(?:{VERSION_PATTERN_STR})\.dist-info\/RECORD", re.IGNORECASE
+        self.dist_info_pattern: re.Pattern[str] = re.compile(
+            rf"\/([\w\.-]+)-(?:{VERSION_PATTERN_STR})\.dist-info$", re.IGNORECASE
         )
 
         # (dependency name from the dist-info folder, file path)
@@ -62,37 +58,30 @@ class DepsResolver:
         self.unused_deps: list[DependencyInfo] = []
 
     def gather_filepaths(self, venv: str, glob_str: str) -> list[Path]:
-        logger.debug(f"Gathering all top_level.txt files in venv {venv}...")
+        logger.debug(f"Gathering all {glob_str} paths in venv {venv}...")
         venv_path = pathlib.Path(venv)
         filepaths = list(venv_path.glob(glob_str))
         for filepath in filepaths:
             logger.debug(f"Found {filepath}")
         return sorted(set(filepaths))
 
-    def gather_top_level_filepaths(self, venv: str) -> None:
-        """Gathers all top_level.txt filepaths in the venv.
+    def gather_dist_info_filepaths(self, venv: str) -> None:
+        """Gathers all RECORD and top_level.txt filepaths in the venv.
 
         Note:
             The path may contain case sensitive variations of the
             dependency name, like e.g. GitPython for gitpython.
         """
-
-        glob_str = "**/*.dist-info/top_level.txt"
-        for filepath in self.gather_filepaths(venv=venv, glob_str=glob_str):
-            matches: list[str] = self.top_level_txt_pattern.findall(filepath.as_posix())
-            self.top_level_files += [(DepName(name), filepath) for name in matches]
-
-    def gather_record_filepaths(self, venv: str) -> None:
-        """Gathers all RECORD filepaths in the venv.
-
-        Note:
-            The path may contain case sensitive variations of the
-            dependency name, like e.g. GitPython for gitpython.
-        """
-        glob_str = "**/*.dist-info/RECORD"
-        for filepath in self.gather_filepaths(venv=venv, glob_str=glob_str):
-            matches: list[str] = self.record_pattern.findall(filepath.as_posix())
-            self.record_files += [(DepName(name), filepath) for name in matches]
+        glob_str = "**/*.dist-info"
+        for dirpath in self.gather_filepaths(venv=venv, glob_str=glob_str):
+            match = self.dist_info_pattern.search(dirpath.as_posix())
+            if not match:
+                continue
+            name = DepName(match.group(1))
+            if (record_filepath := dirpath / "RECORD").is_file():
+                self.record_files.append((name, record_filepath))
+            if (top_level_filepath := dirpath / "top_level.txt").is_file():
+                self.top_level_files.append((name, top_level_filepath))
 
     def map_dep_to_import_via_top_level_txt_file(
         self, dep_info: DependencyInfo
@@ -161,7 +150,14 @@ class DepsResolver:
             # extension modules carry ABI tags, e.g. foo.cpython-312-x86_64-linux-gnu.so
             stem = filename[:-3] if filename.endswith(".py") else filename.split(".")[0]
             if (
-                (path_dirs or stem != "__init__")
+                (
+                    path_dirs
+                    or (
+                        stem != "__init__"
+                        # setuptools editable, e.g. __editable___foo_1_0_finder.py
+                        and not stem.startswith("__editable__")
+                    )
+                )
                 and all(d.isidentifier() for d in path_dirs)
                 and filename.endswith((".py", ".so", ".pyd"))
                 and stem.isidentifier()
@@ -182,9 +178,10 @@ class DepsResolver:
         """Populate DependencyInfo object with import naming info.
 
         There are three strategies from where the import name can be
-        found:
-            1. In the top_level.txt file in the venv.
-            2. From the RECORD file in the venv.
+        found, tried in this order:
+            1. From the RECORD file in the venv.
+            2. In the top_level.txt file in the venv, when RECORD yields
+               no import name, e.g. for setuptools editable installs.
             3. Guess the import name from the dep name.
 
         Later, these gathered import names will be compared against the
@@ -193,19 +190,14 @@ class DepsResolver:
         logger.debug("Attempting to find import names...")
 
         for dep_info in self.dependencies:
-            # find the import name in the top_level.txt file
-            found_via_top_level_txt = self.map_dep_to_import_via_top_level_txt_file(
-                dep_info
+            if self.map_dep_to_import_via_record_file(dep_info):
+                continue
+            if self.map_dep_to_import_via_top_level_txt_file(dep_info):
+                continue
+            logger.debug(
+                f"[{dep_info.name.given}] relying on import name "
+                + f"guess: {dep_info.name.import_name} 🤞"
             )
-
-            # find the import name in the RECORD file
-            found_via_record = self.map_dep_to_import_via_record_file(dep_info)
-
-            if not found_via_top_level_txt and not found_via_record:
-                logger.debug(
-                    f"[{dep_info.name.given}] relying on import name "
-                    + f"guess: {dep_info.name.import_name} 🤞"
-                )
 
     def associate_dep_with_import(
         self, dep_info: DependencyInfo, import_name: str
@@ -222,22 +214,18 @@ class DepsResolver:
 
         The AST has found imports from the source code. This function
         will now attempt to associate these imports with the
-        DependencyInfo data, gathered from the venv's top_level.txt,
-        the RECORD and a best-guess.
+        DependencyInfo data, gathered from the venv's RECORD or
+        top_level.txt, and a best-guess.
         """
         for dep_info in self.dependencies:
             record_names = dep_info.record_import_names or []
-            fallback_names = list(dep_info.top_level_import_names or [])
+            import_names = list(record_names or dep_info.top_level_import_names or [])
             # this is really just guessing, but it's better than nothing
-            fallback_names.append(dep_info.name.import_name)
-
-            # skip fallbacks that only name the namespace of a RECORD name,
+            guess = dep_info.name.import_name
+            # skip a guess that only names the namespace of a RECORD name,
             # e.g. "google" next to "google.cloud.storage"
-            import_names = record_names + [
-                name
-                for name in fallback_names
-                if not any(r.startswith(f"{name}.") for r in record_names)
-            ]
+            if not any(r.startswith(f"{guess}.") for r in record_names):
+                import_names.append(guess)
             for import_name in dict.fromkeys(import_names):
                 self.associate_dep_with_import(dep_info, import_name)
 
@@ -256,8 +244,7 @@ class DepsResolver:
                     + "cannot resolve top-level names. "
                     + "This may lead to incorrect results."
                 )
-            self.gather_top_level_filepaths(venv=venv)
-            self.gather_record_filepaths(venv=venv)
+            self.gather_dist_info_filepaths(venv=venv)
 
         self.populate_dependency_info()
         self.resolve()

@@ -111,6 +111,15 @@ from creosote.resolvers import DepsResolver
         ),
         pytest.param(
             [
+                "__editable__.my_dist-1.0.pth,sha256=x,1",
+                "__editable___my_dist_1_0_finder.py,sha256=x,1",
+                "my_dist-1.0.dist-info/RECORD,,",
+            ],
+            [],
+            id="setuptools editable install",
+        ),
+        pytest.param(
+            [
                 "google/cloud/.hidden.py,sha256=x,1",
                 "google/cloud/my-script.py,sha256=x,1",
                 "google/cloud/foo.bak.py,sha256=x,1",
@@ -293,12 +302,10 @@ def test_resolve_skips_namespace_parent_in_import_name_guess() -> None:
     )
     acme = DependencyInfo(
         name=DepName("acme"),
-        top_level_import_names=["acme"],
         record_import_names=["acme.core"],
     )
     acme_auth = DependencyInfo(
         name=DepName("acme-auth"),
-        top_level_import_names=["acme"],
         record_import_names=["acme.auth"],
     )
     resolver.dependencies = [acme, acme_auth]
@@ -311,7 +318,7 @@ def test_resolve_skips_namespace_parent_in_import_name_guess() -> None:
     assert [d.name.given for d in resolver.unused_deps] == ["acme"]
 
 
-def test_resolve_keeps_non_namespace_top_level_and_dedupes_candidates() -> None:
+def test_resolve_prefers_record_names_and_dedupes_candidates() -> None:
     # arrange
     standalone_imp = ImportInfo(module=(), name=("standalone",))
     requests_imp = ImportInfo(module=(), name=("requests",))
@@ -327,7 +334,6 @@ def test_resolve_keeps_non_namespace_top_level_and_dedupes_candidates() -> None:
     )
     requests = DependencyInfo(
         name=DepName("requests"),
-        top_level_import_names=["requests"],
         record_import_names=["requests"],
     )
     resolver.dependencies = [mixed, requests]
@@ -337,8 +343,7 @@ def test_resolve_keeps_non_namespace_top_level_and_dedupes_candidates() -> None:
     resolver.get_unused_dependencies()
 
     # assert
-    assert resolver.unused_deps == []
-    assert mixed.associated_imports == [standalone_imp]
+    assert resolver.unused_deps == [mixed]
     assert requests.associated_imports == [requests_imp]
 
 
@@ -375,7 +380,6 @@ def test_resolve_modules_in_namespace_package(
     resolver.dependencies = [
         DependencyInfo(
             name=DepName("opentelemetry-api"),
-            top_level_import_names=["opentelemetry"],
             record_import_names=[
                 "opentelemetry.trace",
                 "opentelemetry.propagators.textmap",
@@ -423,6 +427,50 @@ def test_resolve_unused_dependency_names_across_venvs(
 
     # assert
     assert got == []
+
+
+@pytest.mark.parametrize(
+    ["record", "top_level", "want_unused"],
+    [
+        pytest.param(
+            ["foo/__init__.py,,"],
+            ["bar"],
+            ["foo"],
+            id="RECORD names over top_level.txt names",
+        ),
+        pytest.param(
+            [
+                "__editable__.foo-1.0.pth,,",
+                "__editable___foo_1_0_finder.py,,",
+            ],
+            ["bar"],
+            [],
+            id="top_level.txt names when RECORD has none",
+        ),
+    ],
+)
+def test_resolve_unused_dependency_names_record_and_top_level(
+    tmp_path: Path,
+    record: list[str],
+    top_level: list[str],
+    want_unused: list[str],
+) -> None:
+    # arrange
+    dist_info = tmp_path / "site-packages" / "foo-1.0.dist-info"
+    dist_info.mkdir(parents=True)
+    _ = (dist_info / "RECORD").write_text("\n".join(record))
+    _ = (dist_info / "top_level.txt").write_text("\n".join(top_level))
+    resolver = DepsResolver(
+        imports=[ImportInfo.from_module_name("bar")],
+        dependency_names=["foo"],
+        venvs=[str(tmp_path)],
+    )
+
+    # act
+    got = resolver.resolve_unused_dependency_names()
+
+    # assert
+    assert got == want_unused
 
 
 def test_resolve_unused_dependency_names_warns_about_missing_venv(
