@@ -43,12 +43,12 @@ def test_get_module_names_from_code_skips_directories_named_like_sources(
     _ = (tmp_path / "fixture.py" / "nested.py").write_text("import nested\n")
     _ = (tmp_path / "real.py").write_text("import real\n")
 
-    # BUG: should return [
-    #     ImportInfo(module=(), name=("nested",)),
-    #     ImportInfo(module=(), name=("real",)),
-    # ]
-    with pytest.raises((IsADirectoryError, PermissionError)):
-        _ = get_module_names_from_code([str(tmp_path)])
+    result = get_module_names_from_code([str(tmp_path)])
+
+    assert result == [
+        ImportInfo(module=(), name=("nested",)),
+        ImportInfo(module=(), name=("real",)),
+    ]
 
 
 def test_get_module_names_from_code_dedupes_in_first_seen_order(
