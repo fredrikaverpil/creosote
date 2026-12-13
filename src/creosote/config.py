@@ -86,7 +86,7 @@ def parse_args(args: Sequence[str] | None) -> Config:
 
     parser = argparse.ArgumentParser(
         description=(
-            "Prevent bloated virtual environments by identifing installed, "
+            "Prevent bloated virtual environments by identifying installed, "
             "but unused, dependencies"
         ),
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
