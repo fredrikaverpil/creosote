@@ -33,6 +33,24 @@ def test_get_module_names_from_code_scans_directory_in_sorted_order(
     ]
 
 
+def test_get_module_names_from_code_skips_directories_named_like_sources(
+    tmp_path: Path,
+) -> None:
+    for relative_path in ["fixture.py/data.json", "fixture.ipynb/data.json"]:
+        path = tmp_path / relative_path
+        path.parent.mkdir()
+        _ = path.write_text("{}\n")
+    _ = (tmp_path / "fixture.py" / "nested.py").write_text("import nested\n")
+    _ = (tmp_path / "real.py").write_text("import real\n")
+
+    result = get_module_names_from_code([str(tmp_path)])
+
+    assert result == [
+        ImportInfo(module=(), name=("nested",)),
+        ImportInfo(module=(), name=("real",)),
+    ]
+
+
 def test_get_module_names_from_code_dedupes_in_first_seen_order(
     tmp_path: Path,
 ) -> None:
