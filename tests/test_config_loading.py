@@ -1,3 +1,4 @@
+import dataclasses
 import os
 from pathlib import Path
 
@@ -96,3 +97,204 @@ def test_parse_args_unknown_config_key(
         2,
         "unrecognized keys in [tool.creosote] in pyproject.toml: not-a-key",
     )
+
+
+@pytest.mark.parametrize(
+    ["tool_config", "want"],
+    [
+        pytest.param(
+            (
+                '[tool.creosote]\nformat = "porcelain"\n'
+                'features = ["fail-redundant-excludes"]'
+            ),
+            (0, ""),
+            id="valid",
+        ),
+        pytest.param(
+            "[tool.creosote]\n[[[",
+            (
+                2,
+                (
+                    "invalid TOML in pyproject.toml: "
+                    "Invalid initial character for a key part (at line 2, column 3)"
+                ),
+            ),
+            id="invalid toml",
+        ),
+        pytest.param(
+            '[[tool.creosote]]\nformat = "default"',
+            (
+                2,
+                "invalid [tool.creosote] in pyproject.toml: expected a table",
+            ),
+            id="array of tables",
+        ),
+        pytest.param(
+            "[tool]\ncreosote = true",
+            (
+                2,
+                "invalid [tool.creosote] in pyproject.toml: expected a table",
+            ),
+            id="bool instead of table",
+        ),
+        pytest.param(
+            '[tool]\ncreosote = "src"',
+            (
+                2,
+                "invalid [tool.creosote] in pyproject.toml: expected a table",
+            ),
+            id="string instead of table",
+        ),
+        pytest.param(
+            'tool = "foo"',
+            (
+                2,
+                "invalid [tool] in pyproject.toml: expected a table",
+            ),
+            id="string instead of tool table",
+        ),
+        pytest.param(
+            '[tool.creosote]\nformat = "foo"',
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "format = 'foo' (expected one of: default, no-color, porcelain)"
+                ),
+            ),
+            id="unknown format",
+        ),
+        pytest.param(
+            '[tool.creosote]\nfeatures = ["nope"]',
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "features = ['nope'] (expected a list of: "
+                    "fail-excluded-and-not-installed, fail-redundant-excludes)"
+                ),
+            ),
+            id="unknown feature",
+        ),
+        pytest.param(
+            '[tool.creosote]\npaths = "src"',
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "paths = 'src' (expected a list of strings)"
+                ),
+            ),
+            id="string instead of list",
+        ),
+        pytest.param(
+            '[tool.creosote]\nexclude-deps = "x"',
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "exclude-deps = 'x' (expected a list of strings)"
+                ),
+            ),
+            id="string instead of list, hyphenated key",
+        ),
+        pytest.param(
+            "[tool.creosote]\nvenvs = [1]",
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "venvs = [1] (expected a list of strings)"
+                ),
+            ),
+            id="integer in list",
+        ),
+        pytest.param(
+            '[tool.creosote]\nverbose = "yes"',
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "verbose = 'yes' (expected a boolean)"
+                ),
+            ),
+            id="string instead of bool",
+        ),
+        pytest.param(
+            '[tool.creosote]\ndeps-file = ["pyproject.toml"]',
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "deps-file = ['pyproject.toml'] (expected a string)"
+                ),
+            ),
+            id="list instead of string",
+        ),
+        pytest.param(
+            "[tool.creosote]\ndjango-settings = 1",
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "django-settings = 1 (expected a string)"
+                ),
+            ),
+            id="integer instead of string",
+        ),
+        pytest.param(
+            '[tool.creosote]\nfeatures = "fail-redundant-excludes"',
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "features = 'fail-redundant-excludes' (expected a list of: "
+                    "fail-excluded-and-not-installed, fail-redundant-excludes)"
+                ),
+            ),
+            id="string instead of list of features",
+        ),
+    ],
+)
+def test_parse_args_invalid_config_value(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tool_config: str,
+    want: tuple[int | str | None, str],
+) -> None:
+    # arrange
+    _ = (tmp_path / "pyproject.toml").write_text(
+        f"{tool_config}\n\n[project]\ndependencies = []\n"
+    )
+    (tmp_path / "src").mkdir()
+    (tmp_path / ".venv").mkdir()
+    monkeypatch.delenv("VIRTUAL_ENV", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    # act
+    actual: tuple[int | str | None, str]
+    try:
+        _ = config.parse_args([])
+        actual = (0, "")
+    except SystemExit as e:
+        # "<prog>: error: <message>"; prog depends on how Python was started
+        message = capsys.readouterr().err.splitlines()[-1].split(": error: ", 1)[1]
+        actual = (e.code, message)
+
+    # assert
+    assert actual == want
+
+
+def test_find_expected_value_checks_every_field() -> None:
+    # arrange
+    names = [f.name for f in dataclasses.fields(config.Config)]
+
+    # act
+    actual = {
+        name: isinstance(config.find_expected_value(name, object()), str)
+        for name in names
+    }
+
+    # assert
+    assert actual == dict.fromkeys(names, True)

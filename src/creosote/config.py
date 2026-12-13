@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import Literal, get_args
+from typing import Literal, get_args, get_origin, get_type_hints
 
 from creosote import parsers
 from creosote.__about__ import __version__
@@ -75,15 +75,15 @@ class CustomAppendAction(argparse.Action):
         self.called_times += 1
 
 
-class UnknownConfigKeysError(Exception):
-    """[tool.creosote] has keys that are not Config fields."""
+class ConfigError(Exception):
+    """[tool.creosote] in pyproject.toml cannot be used."""
 
 
 def parse_args(args: Sequence[str] | None) -> Config:
     config_error = None
     try:
         defaults = load_defaults()
-    except UnknownConfigKeysError as e:
+    except ConfigError as e:
         defaults, config_error = Config(), str(e)
 
     parser = argparse.ArgumentParser(
@@ -208,16 +208,54 @@ def load_defaults(src: str | Path = "pyproject.toml") -> Config:
             project_config = tomllib.load(f)
     except FileNotFoundError:
         project_config = {}
-    creosote_config = project_config.get("tool", {}).get("creosote", {})  # pyright: ignore[reportAny]
+    except tomllib.TOMLDecodeError as e:
+        raise ConfigError(f"invalid TOML in {src}: {e}") from e
+    tool = project_config.get("tool", {})  # pyright: ignore[reportAny]
+    if not is_table(tool):  # pyright: ignore[reportAny]
+        raise ConfigError(f"invalid [tool] in {src}: expected a table")
+    creosote_config = tool.get("creosote", {})  # pyright: ignore[reportAny]
+    if not is_table(creosote_config):  # pyright: ignore[reportAny]
+        raise ConfigError(f"invalid [tool.creosote] in {src}: expected a table")
     fields = {f.name for f in dataclasses.fields(Config)}
     unknown = [k for k in creosote_config if k.replace("-", "_") not in fields]  # pyright: ignore[reportAny]
     if unknown:
-        raise UnknownConfigKeysError(
+        raise ConfigError(
             f"unrecognized keys in [tool.creosote] in {src}: {', '.join(unknown)}"
         )
+    for key, value in creosote_config.items():  # pyright: ignore[reportAny]
+        if expected := find_expected_value(key.replace("-", "_"), value):  # pyright: ignore[reportAny]
+            message = f"{key} = {value!r} ({expected})"
+            raise ConfigError(f"invalid value in [tool.creosote] in {src}: {message}")
     # Convert all hyphens to underscores
     creosote_config = {k.replace("-", "_"): v for k, v in creosote_config.items()}  # pyright: ignore[reportAny]
     return Config(**creosote_config)  # pyright: ignore[reportAny]
+
+
+def is_table(value: object) -> bool:
+    """Return whether value is a TOML table."""
+    return isinstance(value, dict)
+
+
+def find_expected_value(name: str, value: object) -> str | None:
+    """Return what the Config field expects, if value does not fit it."""
+    hint: object = get_type_hints(Config)[name]  # pyright: ignore[reportAny]
+    if name == "features":
+        features = [feature.value for feature in Features]
+        valid = isinstance(value, list) and all(v in features for v in value)  # pyright: ignore[reportUnknownVariableType]
+        expected = f"a list of: {', '.join(features)}"
+    elif hint is bool:
+        valid, expected = isinstance(value, bool), "a boolean"
+    elif hint in (str, str | None):
+        valid, expected = isinstance(value, str), "a string"
+    elif hint == list[str]:
+        valid = isinstance(value, list) and all(isinstance(v, str) for v in value)  # pyright: ignore[reportUnknownVariableType]
+        expected = "a list of strings"
+    elif get_origin(hint) is Literal:
+        choices = get_args(hint)
+        valid, expected = value in choices, f"one of: {', '.join(choices)}"
+    else:
+        raise TypeError(f"no check for Config.{name}: {hint}")
+    return None if valid else f"expected {expected}"
 
 
 def find_deps_file_error(config: Config) -> str | None:
