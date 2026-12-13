@@ -1147,6 +1147,11 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
             else []
         ),
         "No unused dependencies found! ✨",
+        *(
+            ["Failed fail-redundant-excludes: redundant exclusions found"]
+            if use_feature and want_warning
+            else []
+        ),
     ]
     assert exit_code == (1 if use_feature and want_warning else 0)
 
@@ -1302,6 +1307,14 @@ def test_fail_excluded_and_not_installed(
             else []
         ),
         "No unused dependencies found! ✨",
+        *(
+            [
+                "Failed fail-excluded-and-not-installed: "
+                + "excluded dependencies not installed"
+            ]
+            if use_feature
+            else []
+        ),
     ]
     assert exit_code == (1 if use_feature else 0)
 
