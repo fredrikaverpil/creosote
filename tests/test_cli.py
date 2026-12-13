@@ -81,35 +81,35 @@ def test_get_redundant_excludes(
 @pytest.mark.parametrize(
     ["args", "want"],
     [
-        pytest.param([], 0, id="valid"),
+        pytest.param([], (0, []), id="valid"),
         pytest.param(
             ["--deps-file", "missing.toml"],
-            1,  # BUG: want 2
+            (2, ["deps file not found: missing.toml"]),
             id="missing deps file",
         ),
         pytest.param(
             ["--deps-file", "deps.cfg"],
-            "NotImplementedError",  # BUG: want 2
+            (2, ["unsupported deps file: deps.cfg"]),
             id="unsupported deps file",
         ),
         pytest.param(
             ["--section", "tool.foo"],
-            "TypeError",  # BUG: want 2
+            (2, ["unsupported section: tool.foo"]),
             id="unsupported section",
         ),
         pytest.param(
             ["--path", "missing"],
-            "FileNotFoundError",  # BUG: want 2
+            (2, ["path not found: missing"]),
             id="missing path",
         ),
         pytest.param(
             ["--venv", "missing"],
-            0,  # BUG: want 2
+            (2, ["virtual environment not found: missing"]),
             id="missing venv",
         ),
         pytest.param(
             ["--django-settings", "missing.py"],
-            0,  # BUG: want 2
+            (2, ["django settings not found: missing.py"]),
             id="missing django settings",
         ),
     ],
@@ -117,8 +117,9 @@ def test_get_redundant_excludes(
 def test_main_invalid_configuration(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
     args: list[str],
-    want: int | str,
+    want: tuple[int, list[str]],
 ) -> None:
     # arrange
     _ = (tmp_path / "pyproject.toml").write_text(
@@ -130,13 +131,17 @@ def test_main_invalid_configuration(
     monkeypatch.chdir(tmp_path)
 
     # act
-    got: int | str | None
+    code: int | str | None
     try:
-        got = cli.main(["--venv", ".venv", "--path", "src", *args])
+        code = cli.main(["--venv", ".venv", "--path", "src", *args])
     except SystemExit as e:
-        got = e.code
-    except (NotImplementedError, TypeError, FileNotFoundError) as e:
-        got = type(e).__name__
+        code = e.code
+    # "<prog>: error: <message>"; prog depends on how Python was started
+    errors = [
+        line.split(": error: ", 1)[1]
+        for line in capsys.readouterr().err.splitlines()
+        if ": error: " in line
+    ]
 
     # assert
-    assert got == want
+    assert (code, errors) == want

@@ -238,12 +238,6 @@ class DepsResolver:
 
     def resolve_unused_dependency_names(self) -> list[str]:
         for venv in self.venvs:
-            if not Path(venv).exists():
-                logger.warning(
-                    f"Virtual environment '{venv}' does not exist, "
-                    + "cannot resolve top-level names. "
-                    + "This may lead to incorrect results."
-                )
             self.gather_dist_info_filepaths(venv=venv)
 
         self.populate_dependency_info()
