@@ -1368,3 +1368,106 @@ def test_exclude_dep_with_different_case(
         "No unused dependencies found! ✨",
     ]
     assert exit_code == 0
+
+
+@pytest.mark.parametrize("appnope_installed", [False, True])
+@pytest.mark.parametrize("exclude", [False, True])
+def test_dependencies_with_marker_not_installed(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    appnope_installed: bool,
+    exclude: bool,
+) -> None:
+    """Test that dependencies with a marker that aren't installed are skipped.
+
+    Their excludes are neither redundant nor excluded and not installed. An
+    installed dependency is scanned, whatever its marker.
+    """
+
+    # arrange
+
+    venv_path, site_packages_path = venv_manager.create_venv()
+
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=[
+            "[project]",
+            "dependencies = [",
+            "  \"appnope; sys_platform == 'plan9'\",",
+            '  "loguru",',
+            "  \"pyobjc-core; sys_platform == 'plan9'\",",
+            "  \"tomli; python_version < '3.11'\",",
+            "]",
+        ],
+    )
+
+    for dependency_name in ["loguru", *(["appnope"] if appnope_installed else [])]:
+        _ = venv_manager.create_record(
+            site_packages_path=site_packages_path,
+            dependency_name=dependency_name,
+            contents=[f"{dependency_name}/__init__.py,sha256=x,1"],
+        )
+
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/foo.py",
+        contents=["import loguru"],
+    )
+
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--format",
+        "no-color",
+    ]
+    if exclude:
+        args.extend(
+            [
+                "--exclude-dep",
+                "pyobjc-core",
+                "--exclude-dep",
+                "tomli",
+                "--use-feature",
+                "fail-excluded-and-not-installed",
+                "--use-feature",
+                "fail-redundant-excludes",
+            ]
+        )
+
+    # act
+
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+
+    assert (exit_code, actual_output) == (
+        1 if appnope_installed else 0,
+        [
+            *(
+                [
+                    "Feature(s) enabled: fail-excluded-and-not-installed, "
+                    + "fail-redundant-excludes"
+                ]
+                if exclude
+                else []
+            ),
+            f"Found dependencies in {deps_filepath}: appnope, loguru"
+            + ("" if exclude else ", pyobjc-core, tomli"),
+            *(
+                []
+                if appnope_installed
+                else ["Skipping appnope: declared with a marker, not installed"]
+            ),
+            "Skipping pyobjc-core: declared with a marker, not installed",
+            "Skipping tomli: declared with a marker, not installed",
+            *(
+                ["Oh no, bloated venv! 🤢 🪣", "Unused dependencies found: appnope"]
+                if appnope_installed
+                else ["No unused dependencies found! ✨"]
+            ),
+        ],
+    )

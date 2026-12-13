@@ -106,6 +106,8 @@ class DependencyReader:
         self.sections: list[str] = sections
         self.exclude_deps: list[DepName] = exclude_deps + always_excluded_deps
         self._all_dep_names: list[str] | None = None
+        # (name, has a marker) per PEP 508 declaration
+        self._declarations: list[tuple[str, bool]] = []
 
     def read(self) -> list[str]:
         """Read dependency names from the spec file, with exclusions applied."""
@@ -132,6 +134,19 @@ class DependencyReader:
             unique = dict.fromkeys(DepName(d) for d in self._parse())
             self._all_dep_names = [d.given for d in unique]
         return self._all_dep_names
+
+    def read_marked(self) -> list[str]:
+        """Read names of dependencies declared only with an environment marker.
+
+        Only PEP 508 dependency strings count: PEP 621, PEP 735, PDM and
+        requirements files.
+        """
+        _ = self.read_all()
+        unmarked = {
+            DepName(n) for n, has_marker in self._declarations if not has_marker
+        }
+        marked = dict.fromkeys(DepName(n) for n, _ in self._declarations)
+        return [d.given for d in marked if d not in unmarked]
 
     def _parse(self) -> list[str]:
         if self.deps_file.endswith(".toml") or self.deps_file.endswith("Pipfile"):
@@ -162,15 +177,7 @@ class DependencyReader:
         else:
             raise TypeError("Unexpected dependency format, list expected.")
 
-        section_deps: list[PackageName] = []
-        for dep_string in dep_strings:
-            parsed_dep = self.parse_dep_string(dep_string)
-            if parsed_dep:
-                section_deps.append(parsed_dep)
-            else:
-                logger.warning(f"Could not parse dependency string: {dep_string}")
-
-        return section_deps
+        return self.get_deps_from_dep_strings(dep_strings)
 
     def get_deps_from_pep735_toml(
         self, section_contents: PEP735Types
@@ -197,11 +204,18 @@ class DependencyReader:
         else:
             raise TypeError("Unexpected dependency format, list expected.")
 
+        return self.get_deps_from_dep_strings(dep_strings)
+
+    def get_deps_from_dep_strings(self, dep_strings: list[str]) -> list[PackageName]:
+        """Get dependency names from PEP 508 dependency strings."""
         section_deps: list[PackageName] = []
         for dep_string in dep_strings:
-            parsed_dep = self.parse_dep_string(dep_string)
-            if parsed_dep:
-                section_deps.append(parsed_dep)
+            requirement = self.parse_dep_string(dep_string)
+            if requirement:
+                section_deps.append(requirement.name)
+                self._declarations.append(
+                    (requirement.name, requirement.marker is not None)
+                )
             else:
                 logger.warning(f"Could not parse dependency string: {dep_string}")
 
@@ -275,13 +289,18 @@ class DependencyReader:
     def read_requirements(self, deps_file: str) -> list[str]:
         """Read dependency names from requirements.txt-format file."""
         dep_from_req = RequirementsFile.from_file(deps_file).requirements
+        self._declarations.extend(
+            (dep.name, dep.marker is not None)
+            for dep in dep_from_req
+            if dep.name is not None
+        )
         return sorted([dep.name for dep in dep_from_req if dep.name is not None])
 
     @staticmethod
-    def parse_dep_string(dep: str) -> str | None:
-        """Return the name of a PEP 508 dependency string, or None if invalid."""
+    def parse_dep_string(dep: str) -> Requirement | None:
+        """Return the requirement of a PEP 508 dependency string, or None if invalid."""
         try:
-            return Requirement(dep).name
+            return Requirement(dep)
         except InvalidRequirement:
             return None
 
@@ -388,6 +407,24 @@ def get_installed_dependency_names(venv: str) -> list[str]:
     for path in Path(venv).glob("**/*.dist-info"):
         dep_names.append(path.name.split("-")[0])
     return dep_names
+
+
+def get_marked_deps_which_are_not_installed(
+    marked_deps: list[str], venvs: list[str]
+) -> list[str]:
+    """Return dependencies declared with a marker, installed in none of the venvs.
+
+    Their marker likely doesn't hold, and their import names are unknown.
+    """
+    if not marked_deps:
+        return []
+    installed = {
+        DepName(n) for venv in venvs for n in get_installed_dependency_names(venv)
+    }
+    not_installed = [d for d in marked_deps if DepName(d) not in installed]
+    for dep in not_installed:
+        logger.info(f"Skipping {dep}: declared with a marker, not installed")
+    return not_installed
 
 
 def get_excluded_deps_which_are_not_installed(

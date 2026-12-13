@@ -153,7 +153,8 @@ def test_read_toml_pipfile(
     ],
 )
 def test_parse_dep_string(dependency_string: str, expected_package: str | None) -> None:
-    assert DependencyReader.parse_dep_string(dependency_string) == expected_package
+    got = DependencyReader.parse_dep_string(dependency_string)
+    assert (got.name if got else None) == expected_package
 
 
 def test_non_existing_sections_are_ignored() -> None:
@@ -281,6 +282,73 @@ def test_read_declared_more_than_once(
 
     # act
     got = reader.read()
+
+    # assert
+    assert got == want
+
+
+@pytest.mark.parametrize(
+    ["filename", "contents", "sections", "want"],
+    [
+        pytest.param(
+            "pyproject.toml",
+            "[project]\ndependencies = [\n"
+            + "  \"a; sys_platform == 'win32'\",\n"
+            + '  "b",\n'
+            + "  \"numpy; python_version < '3.14'\",\n"
+            + "  \"numpy; python_version >= '3.14'\",\n"
+            + "  \"c; sys_platform == 'win32'\",\n"
+            + '  "C",\n'
+            + "]\n",
+            ["project.dependencies"],
+            ["a", "numpy"],
+            id="pep 621",
+        ),
+        pytest.param(
+            "pyproject.toml",
+            "[dependency-groups]\n"
+            + "dev = [\"a; sys_platform == 'win32'\", \"b\", {include-group = 'x'}]\n",
+            ["dependency-groups"],
+            ["a"],
+            id="pep 735",
+        ),
+        pytest.param(
+            "pyproject.toml",
+            "[tool.pdm.dev-dependencies]\n"
+            + 'dev = ["a; sys_platform == \'win32\'", "b"]\n',
+            ["tool.pdm.dev-dependencies"],
+            ["a"],
+            id="pdm",
+        ),
+        pytest.param(
+            "requirements.txt",
+            "a; sys_platform == 'win32'\nb\n",
+            [],
+            ["a"],
+            id="requirements file",
+        ),
+        pytest.param(
+            "pyproject.toml",
+            "[tool.poetry.dependencies]\n"
+            + "a = { version = '*', markers = \"sys_platform == 'win32'\" }\n",
+            ["tool.poetry.dependencies"],
+            [],
+            id="poetry markers not read",
+        ),
+    ],
+)
+def test_read_marked(
+    tmp_path: Path, filename: str, contents: str, sections: list[str], want: list[str]
+) -> None:
+    # arrange
+    deps_file = tmp_path / filename
+    _ = deps_file.write_text(contents)
+    reader = DependencyReader(
+        deps_file=str(deps_file), sections=sections, exclude_deps=[]
+    )
+
+    # act
+    got = reader.read_marked()
 
     # assert
     assert got == want

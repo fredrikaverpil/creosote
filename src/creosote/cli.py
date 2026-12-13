@@ -69,9 +69,20 @@ def main(args_: Sequence[str] | None = None) -> int:
     )
     dependency_names = deps_reader.read()
 
+    # Skip dependencies whose marker likely doesn't hold, also in exclude checks:
+    # their excludes may be needed elsewhere
+    skipped = {
+        models.DepName(d)
+        for d in parsers.get_marked_deps_which_are_not_installed(
+            marked_deps=deps_reader.read_marked(), venvs=args.venvs
+        )
+    }
+    dependency_names = [d for d in dependency_names if models.DepName(d) not in skipped]
+    checked_exclude_deps = [d for d in exclude_deps if d not in skipped]
+
     # Find excluded dependencies that are not installed
     excluded_deps_and_not_installed = parsers.get_excluded_deps_which_are_not_installed(
-        excluded_deps=exclude_deps,
+        excluded_deps=checked_exclude_deps,
         venvs=args.venvs,
         warn=not args.suppress_exclude_warnings or fail_not_installed,
     )
@@ -96,7 +107,7 @@ def main(args_: Sequence[str] | None = None) -> int:
         get_redundant_excludes(
             all_dep_names=set(declared),
             unused_dep_names=set(unused),
-            exclude_deps=exclude_deps,
+            exclude_deps=checked_exclude_deps,
             deps_file=args.deps_file,
             warn=not args.suppress_exclude_warnings or fail_redundant,
         )
