@@ -7,6 +7,7 @@ from loguru import logger
 from creosote.models import DepName, ImportInfo
 from creosote.parsers import (
     get_excluded_deps_which_are_not_installed,
+    get_marked_deps_which_are_not_installed,
     get_module_info_from_python_file,
     get_module_names_from_code,
     get_modules_from_django_settings,
@@ -472,6 +473,13 @@ def test_get_modules_from_django_settings_not_a_list_warning(
             ["yolo", "abc"],
             id="several not installed",
         ),
+        pytest.param(
+            {"venv1": ["typing-extensions"]},
+            ["typing-extensions"],
+            # BUG: want [], the dist-info folder name has a hyphen
+            ["typing-extensions"],
+            id="installed with hyphenated folder name",
+        ),
     ],
 )
 def test_get_excluded_deps_which_are_not_installed(
@@ -529,3 +537,40 @@ def test_get_excluded_deps_which_are_not_installed_names_venvs(
             + f"  yolo ({venv1}, {venv2})"
         ],
     )
+
+
+@pytest.mark.parametrize(
+    ["installed", "marked_deps", "want"],
+    [
+        pytest.param([], [], [], id="no marked deps"),
+        pytest.param(
+            ["pywin32"], ["pywin32", "pyobjc"], ["pyobjc"], id="one not installed"
+        ),
+        pytest.param(
+            ["typing-extensions"],
+            ["typing-extensions"],
+            # BUG: want [], the dist-info folder name has a hyphen
+            ["typing-extensions"],
+            id="installed with hyphenated folder name",
+        ),
+    ],
+)
+def test_get_marked_deps_which_are_not_installed(
+    tmp_path: Path,
+    installed: list[str],
+    marked_deps: list[str],
+    want: list[str],
+) -> None:
+    # arrange
+    site_packages = tmp_path / "venv" / "site-packages"
+    site_packages.mkdir(parents=True)
+    for dep_name in installed:
+        (site_packages / f"{dep_name}-1.2.3.dist-info").mkdir()
+
+    # act
+    got = get_marked_deps_which_are_not_installed(
+        marked_deps=marked_deps, venvs=[str(tmp_path / "venv")]
+    )
+
+    # assert
+    assert got == want
