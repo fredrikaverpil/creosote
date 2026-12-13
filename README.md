@@ -59,7 +59,7 @@ You can configure creosote using commandline arguments or in your
 | Argument      | Default value                                    | Description                                                                                            |
 | ------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `--venv`      | Path to activated virtual environment or `.venv` | The path(s) to your virtual environment or site-packages folder.                                       |
-| `--path`      | `src`                                            | The path(s) to your source code, one or more files/folders.                                            |
+| `--path`      | `src`                                            | The path(s) to your source code, one or more files/folders (`.py`, `.pyi` and `.ipynb` files).         |
 | `--deps-file` | `pyproject.toml`                                 | The path to the file specifying your dependencies, like `pyproject.toml`, `requirements_*.txt \| .in`. |
 | `--section`   | `project.dependencies`                           | The toml section(s) to parse, e.g. `project.dependencies`.                                             |
 

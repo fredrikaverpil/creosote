@@ -33,10 +33,28 @@ def test_get_module_names_from_code_scans_directory_in_sorted_order(
     ]
 
 
+def test_get_module_names_from_code_scans_stub_files(tmp_path: Path) -> None:
+    _ = (tmp_path / "module.py").write_text("import a\n")
+    (tmp_path / "sub").mkdir()
+    _ = (tmp_path / "sub" / "module.pyi").write_text("import b\nfrom c import d\n")
+
+    result = get_module_names_from_code([str(tmp_path)])
+
+    assert result == [
+        ImportInfo(module=(), name=("a",)),
+        ImportInfo(module=(), name=("b",)),
+        ImportInfo(module=("c",), name=("d",)),
+    ]
+
+
 def test_get_module_names_from_code_skips_directories_named_like_sources(
     tmp_path: Path,
 ) -> None:
-    for relative_path in ["fixture.py/data.json", "fixture.ipynb/data.json"]:
+    for relative_path in [
+        "fixture.py/data.json",
+        "fixture.pyi/data.json",
+        "fixture.ipynb/data.json",
+    ]:
         path = tmp_path / relative_path
         path.parent.mkdir()
         _ = path.write_text("{}\n")
