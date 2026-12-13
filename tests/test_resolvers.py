@@ -473,6 +473,38 @@ def test_resolve_unused_dependency_names_record_and_top_level(
     assert got == want_unused
 
 
+@pytest.mark.parametrize(
+    ["cwd", "venv", "want_unused"],
+    [
+        pytest.param(".", "site-packages", [], id="site-packages below cwd"),
+        pytest.param("site-packages", ".", [], id="site-packages as cwd"),
+    ],
+)
+def test_resolve_unused_dependency_names_relative_venv(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    cwd: str,
+    venv: str,
+    want_unused: list[str],
+) -> None:
+    # arrange
+    dist_info = tmp_path / "site-packages" / "foo-1.0.dist-info"
+    dist_info.mkdir(parents=True)
+    _ = (dist_info / "RECORD").write_text("bar/__init__.py,,")
+    monkeypatch.chdir(tmp_path / cwd)
+    resolver = DepsResolver(
+        imports=[ImportInfo.from_module_name("bar")],
+        dependency_names=["foo"],
+        venvs=[venv],
+    )
+
+    # act
+    got = resolver.resolve_unused_dependency_names()
+
+    # assert
+    assert got == want_unused
+
+
 def test_resolve_unused_dependency_names_warns_about_missing_venv(
     tmp_path: Path,
 ) -> None:
