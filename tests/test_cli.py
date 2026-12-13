@@ -99,9 +99,7 @@ def test_get_redundant_excludes(
         ),
         pytest.param(
             ["--section", "dependency-groups"],
-            # BUG: should exit 2 with
-            # "section not found in pyproject.toml: dependency-groups"
-            (0, []),
+            (2, ["section not found in pyproject.toml: dependency-groups"]),
             id="missing section",
         ),
         pytest.param(

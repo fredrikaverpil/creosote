@@ -264,8 +264,21 @@ def find_deps_file_error(config: Config) -> str | None:
         for section in config.sections:
             if not parsers.is_supported_section(section):
                 return f"unsupported section: {section}"
+        return find_section_error(config.deps_file, config.sections)
     elif not parsers.is_requirements_deps_file(config.deps_file):
         return f"unsupported deps file: {config.deps_file}"
+    return None
+
+
+def find_section_error(deps_file: str, sections: list[str]) -> str | None:
+    """Return the first section not found in the TOML deps file."""
+    with open(deps_file, "rb") as f:
+        contents = tomllib.load(f)
+    for section in sections:
+        try:
+            _ = parsers.get_dotted(contents, section)
+        except KeyError:
+            return f"section not found in {deps_file}: {section}"
     return None
 
 

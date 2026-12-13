@@ -312,6 +312,9 @@ Release PR: [#459](https://github.com/fredrikaverpil/creosote/pull/459)
   deps file or section, unknown keys or invalid values in `[tool.creosote]`, a
   `[tool]` or `[tool.creosote]` that is not a table, and invalid TOML in
   `pyproject.toml`.
+- A section missing from a TOML deps file is a configuration error, not a
+  warning. A Poetry project or a `Pipfile` checked with the default
+  `project.dependencies` fails until its sections are passed with `--section`.
 - `get_module_info_from_python_file` and `get_module_names_from_code` no longer
   take `include_deferred`.
 
