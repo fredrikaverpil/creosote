@@ -2,6 +2,11 @@
 
 Identify unused dependencies and avoid a bloated virtual environment.
 
+> [!IMPORTANT]
+>
+> Creosote 6.0 has breaking changes. See the
+> [migration guides](https://github.com/fredrikaverpil/creosote#-migration-guides).
+
 ## ⚡️ Quickstart
 
 Install creosote in separate virtual environment, using e.g.
@@ -65,7 +70,9 @@ You can configure creosote using commandline arguments or in your
 | `--exclude-dep`               |               | Dependencies you wish to not scan for.                                                       |
 | `--suppress-exclude-warnings` | `false`       | Log redundant or not installed exclusions at debug level unless they cause the scan to fail. |
 | `--django-settings`           |               | The path to your Django settings file.                                                       |
+| `--use-feature`               |               | Enable an optional feature, see Features below.                                              |
 | `--format`                    | `default`     | The output format, valid values are `default`, `no-color` or `porcelain`.                    |
+| `--verbose`                   | `false`       | Log debug messages.                                                                          |
 
 ### Using `pyproject.toml`
 
@@ -116,7 +123,7 @@ Enable using `--use-feature <FEATURE>`. Use at your own risk!
 
 | Feature                           | Description                                                                                                                                                                                 | Target version |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `fail-excluded-and-not-installed` | When excluding a dependency from the scan (using `--exclude-dep`) and if the dependency is removed from the dependency specification file (e.g. `pyproject.toml`), return with exit code 1. | N/A            |
+| `fail-excluded-and-not-installed` | When a dependency excluded from the scan (using `--exclude-dep`) is not installed in a given virtual environment, return with exit code 1. | N/A            |
 | `fail-redundant-excludes` | When excluding a dependency from the scan (using `--exclude-dep`) and if the exclusion is redundant — either because an import was detected (the dep would have been found as used anyway) or because the dep is a transitive dependency (not in the dependency spec at all) — return with exit code 1. | experimental |
 
 ### 😤 Known limitations
@@ -144,16 +151,16 @@ depending on your objectives.
 
 ### Which dependency specification tooling/standards are supported?
 
-| Tool/standard                                                                                                               | Supported | `--deps-file` value | Example `--section` values                                                                                          |
-| --------------------------------------------------------------------------------------------------------------------------- | :-------: | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [PDM](https://pdm.fming.dev/latest/) and [PEP-582](https://peps.python.org/pep-0582/)                                       |    ✅     | `pyproject.toml`    | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`tool.pdm.dev-dependencies`                  |
-| [Pipenv](https://pipenv.pypa.io/en/latest/)                                                                                 |    ✅     | `pyproject.toml`    | `packages`,<br>`dev-packages`                                                                                       |
-| [Poetry](https://python-poetry.org/)                                                                                        |    ✅     | `pyproject.toml`    | `tool.poetry.dependencies`,<br>`tool.poetry.dev-dependencies` (legacy),<br>`tool.poetry.group.<GROUP>.dependencies` |
-| [uv](https://docs.astral.sh/uv/)                                                                                            |    ✅     | `pyproject.toml`    | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`dependency-groups`                          |
-| Legacy Setuptools (`setup.py`)                                                                                              |    ❌     |                     |                                                                                                                     |
-| [PEP-508](https://peps.python.org/pep-0508/) (`requirements.txt`, [pip-tools](https://pip-tools.readthedocs.io/en/latest/)) |    ✅     | `*.[txt\|in]`       | N/A                                                                                                                 |
-| [PEP-621](https://peps.python.org/pep-0621/)                                                                                |    ✅     | `pyproject.toml`    | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`                                                  |
-| [PEP-735](https://peps.python.org/pep-0735/)                                                                                |    ✅     | `pyproject.toml`    | `dependency-groups`                                                                                                 |
+| Tool/standard                                                                                                               | Supported | `--deps-file` value           | Example `--section` values                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------- | :-------: | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [PDM](https://pdm.fming.dev/latest/) and [PEP-582](https://peps.python.org/pep-0582/)                                       |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`tool.pdm.dev-dependencies`                  |
+| [Pipenv](https://pipenv.pypa.io/en/latest/)                                                                                 |    ✅     | `Pipfile`<br>`pyproject.toml` | `packages`, `dev-packages`<br>`project.dependencies`, `project.optional-dependencies.<GROUP>`, `dependency-groups`  |
+| [Poetry](https://python-poetry.org/)                                                                                        |    ✅     | `pyproject.toml`              | `tool.poetry.dependencies`,<br>`tool.poetry.dev-dependencies` (legacy),<br>`tool.poetry.group.<GROUP>.dependencies` |
+| [uv](https://docs.astral.sh/uv/)                                                                                            |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`dependency-groups`                          |
+| Legacy Setuptools (`setup.py`)                                                                                              |    ❌     |                               |                                                                                                                     |
+| [PEP-508](https://peps.python.org/pep-0508/) (`requirements.txt`, [pip-tools](https://pip-tools.readthedocs.io/en/latest/)) |    ✅     | `*.[txt\|in]`                 | N/A                                                                                                                 |
+| [PEP-621](https://peps.python.org/pep-0621/)                                                                                |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`                                                  |
+| [PEP-735](https://peps.python.org/pep-0735/)                                                                                |    ✅     | `pyproject.toml`              | `dependency-groups`                                                                                                 |
 
 #### Why are my Django dependencies reported as unused?
 
@@ -224,8 +231,11 @@ imports.
 
 ### Can I run Creosote in a GitHub Action workflow?
 
-Yes, please see the `action` job example in
-[`.github/workflows/test.yml`](https://github.com/fredrikaverpil/creosote/blob/main/.github/workflows/test.yml).
+Yes, run it in a step after your virtual environment is set up, e.g.
+`uvx creosote --venv .venv`. Creosote runs on itself in
+[`.github/workflows/ci.yml`](https://github.com/fredrikaverpil/creosote/blob/main/.github/workflows/ci.yml)
+(the `py:deps` task in
+[`mise.toml`](https://github.com/fredrikaverpil/creosote/blob/main/mise.toml)).
 
 ### Can I run Creosote with [pre-commit](https://pre-commit.com)?
 
@@ -258,19 +268,61 @@ repos:
 This tool has borrowed its name from the
 [Monty Python scene about Mr. Creosote](https://www.youtube.com/watch?v=aczPDGC3f8U).
 
-## 📰 Creosote in the "news"
+## 🌀 Migration guides
 
-Because it makes me happy to see this tool can help others! 🥰
-
-- [Creosote - Identify unused dependencies and avoid a bloated virtual environment](https://www.reddit.com/r/Python/comments/11n717z/creosote_identify_unused_dependencies_and_avoid_a/)
-  — Reddit
-
-## 🌀 Migration guide: creosote 2.x to 3.x
+See the
+[changelog](https://github.com/fredrikaverpil/creosote/blob/main/CHANGELOG.md)
+for all changes.
 
 <details>
-<summary>Expand me to read the guide.</summary>
+<summary>creosote 5.x to 6.0</summary>
 
-<br>Creosote was updated to 3.0.0 because the way arguments were supplied has
+Release PR: [#459](https://github.com/fredrikaverpil/creosote/pull/459)
+
+- Python 3.11 or later is required.
+- `--include-deferred` and `include-deferred` in `[tool.creosote]` are removed:
+  imports anywhere in a file are always scanned. Remove them.
+- The 2.x arguments `--exclude-deps`, `--paths` and `--sections` fail as
+  unrecognized arguments. Use `--exclude-dep`, `--path` and `--section`, once
+  per value.
+- `--exclude-dep` and `--use-feature` replace the `exclude-deps` and `features`
+  lists in `[tool.creosote]` instead of adding to them. Repeat the configured
+  values on the command line to keep them.
+- Configuration errors exit with code 2 and an error message: a missing
+  `--deps-file`, `--path`, `--venv` or `--django-settings` path, an unsupported
+  deps file or section, unknown keys or invalid values in `[tool.creosote]`, a
+  `[tool]` or `[tool.creosote]` that is not a table, and invalid TOML in
+  `pyproject.toml`.
+- `get_module_info_from_python_file` and `get_module_names_from_code` no longer
+  take `include_deferred`.
+
+</details>
+
+<details>
+<summary>creosote 4.x to 5.x</summary>
+
+Release PR: [#363](https://github.com/fredrikaverpil/creosote/pull/363)
+
+- Python 3.10 or later is required.
+
+</details>
+
+<details>
+<summary>creosote 3.x to 4.x</summary>
+
+Release PR: [#265](https://github.com/fredrikaverpil/creosote/pull/265)
+
+- Python 3.9 or later is required.
+
+</details>
+
+<details>
+<summary>creosote 2.x to 3.x</summary>
+
+Release:
+[v3.0.0](https://github.com/fredrikaverpil/creosote/releases/tag/v3.0.0)
+
+Creosote was updated to 3.0.0 because the way arguments were supplied has
 now changed. This also brings `pyproject.toml` configuration support.
 
 ### Argument name change
@@ -375,10 +427,18 @@ creosote --venv .venv
 
 ### 🚀 Releasing
 
-After merging, release-please will open a PR. However, this PR requires changes:
+After merging to `main`, release-please opens or updates a release PR, which
+also bumps the version in `.pre-commit-config.yaml`.
 
-1. Review version string changes made by release-please.
-2. Manually bump version in `.pre-commit-config.yaml`.
-3. GitHub Action will run automatically on creating
-   [a release](https://github.com/fredrikaverpil/creosote/releases) and deploy
-   the release onto PyPi.
+1. Review the version and changelog changes made by release-please.
+2. Merge the release PR. release-please then creates
+   [a release](https://github.com/fredrikaverpil/creosote/releases), which
+   triggers the `publish` workflow.
+3. Approve the `publish` workflow run to deploy the release onto PyPI.
+
+## 📰 Creosote in the "news"
+
+Because it makes me happy to see this tool can help others! 🥰
+
+- [Creosote - Identify unused dependencies and avoid a bloated virtual environment](https://www.reddit.com/r/Python/comments/11n717z/creosote_identify_unused_dependencies_and_avoid_a/)
+  — Reddit
