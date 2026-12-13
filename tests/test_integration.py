@@ -923,6 +923,107 @@ def test_top_level_module_named_unlike_dependency(
     assert exit_code == 0
 
 
+@pytest.mark.parametrize(
+    (
+        "local_files",
+        "source",
+        "dependency_name",
+        "record",
+        "expected_tail",
+        "expected_exit_code",
+    ),
+    [
+        pytest.param(
+            ["tests/__init__.py", "tests/conftest.py"],
+            ("tests/test_app.py", "from tests.conftest import fixture"),
+            "e3nn-jax",
+            ["e3nn_jax/__init__.py,sha256=x,1", "tests/conftest.py,sha256=x,1"],
+            # BUG: e3nn-jax is unused: the local tests package shadows its tests
+            ["No unused dependencies found! ✨"],
+            0,  # BUG: 1
+            id="local package",
+        ),
+        pytest.param(
+            ["yaml.py"],
+            ("app.py", "import yaml"),
+            "pyyaml",
+            ["yaml/__init__.py,sha256=x,1"],
+            # BUG: pyyaml is unused: the local yaml.py shadows it
+            ["No unused dependencies found! ✨"],
+            0,  # BUG: 1
+            id="local module",
+        ),
+        pytest.param(
+            ["google/genai/__init__.py"],
+            ("google/genai/client.py", "import google.auth"),
+            "google-auth",
+            ["google/auth/__init__.py,sha256=x,1"],
+            ["No unused dependencies found! ✨"],
+            0,
+            id="local namespace package",
+        ),
+        pytest.param(
+            ["celery/app.py"],
+            ("worker.py", "from celery import app"),
+            "celery",
+            ["celery/__init__.py,sha256=x,1", "celery/app.py,sha256=x,1"],
+            ["No unused dependencies found! ✨"],
+            0,
+            id="local directory without __init__.py",
+        ),
+    ],
+)
+def test_local_modules_shadow_dependencies(  # noqa: PLR0913
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    local_files: list[str],
+    source: tuple[str, str],
+    dependency_name: str,
+    record: list[str],
+    expected_tail: list[str],
+    expected_exit_code: int,
+) -> None:
+    """Tests that imports of the project's own modules credit no dependency."""
+
+    # arrange
+    venv_path, site_packages_path = venv_manager.create_venv()
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name=dependency_name,
+        contents=record,
+    )
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=["[project]", f'dependencies = ["{dependency_name}"]'],
+    )
+    for local_file in local_files:
+        _ = venv_manager.create_source_file(relative_filepath=local_file, contents=[])
+    source_file = venv_manager.create_source_file(
+        relative_filepath=source[0], contents=[source[1]]
+    )
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--format",
+        "no-color",
+    ]
+
+    # act
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+    assert actual_output == [
+        f"Found dependencies in {deps_filepath}: {dependency_name}",
+        *expected_tail,
+    ]
+    assert exit_code == expected_exit_code
+
+
 @pytest.mark.parametrize("use_django_settings_arg", [True, False])
 def test_django_feature_finds_no_unused_deps(
     venv_manager: VenvManager,
