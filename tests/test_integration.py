@@ -865,6 +865,60 @@ def test_namespace_packages_sharing_a_namespace(
     assert exit_code == 1
 
 
+def test_top_level_module_named_unlike_dependency(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+) -> None:
+    """Tests that a top-level module in RECORD is used as import name."""
+
+    # arrange
+    venv_path, site_packages_path = venv_manager.create_venv()
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="lru_dict",
+        contents=[
+            "lru.cpython-312-x86_64-linux-gnu.so,sha256=x,1",
+            "lru_dict-1.2.3.dist-info/RECORD,,",
+        ],
+    )
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=[
+            "[project]",
+            'dependencies = ["lru-dict"]',
+        ],
+    )
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/main.py",
+        contents=["from lru import LRU"],
+    )
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--section",
+        "project.dependencies",
+        "--format",
+        "no-color",
+    ]
+
+    # act
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+    # BUG: want "No unused dependencies found! ✨" and exit code 0
+    assert actual_output == [
+        f"Found dependencies in {deps_filepath}: lru-dict",
+        "Oh no, bloated venv! 🤢 🪣",
+        "Unused dependencies found: lru-dict",
+    ]
+    assert exit_code == 1
+
+
 @pytest.mark.parametrize("use_django_settings_arg", [True, False])
 def test_django_feature_finds_no_unused_deps(
     venv_manager: VenvManager,
