@@ -1,0 +1,98 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "httpx"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [
+      "anyio"
+    ],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "anyio",
+        "normalized": "anyio"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "anyio"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "certifi",
+        "normalized": "certifi"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "certifi"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "certifi"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "httpcore",
+        "normalized": "httpcore"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "httpcore"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "httpcore"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "idna",
+        "normalized": "idna"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "idna"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "idna"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [],
+  "failed_features": [],
+  "exit_code": 0
+}
