@@ -298,3 +298,58 @@ def test_find_expected_value_checks_every_field() -> None:
 
     # assert
     assert actual == dict.fromkeys(names, True)
+
+
+@pytest.mark.parametrize(
+    ["args", "want_exclude_deps", "want_features"],
+    [
+        pytest.param(
+            [],
+            ["a"],
+            ["fail-redundant-excludes"],
+            id="from config",
+        ),
+        pytest.param(
+            ["--exclude-dep", "b", "--exclude-dep", "c"],
+            ["b", "c"],
+            ["fail-redundant-excludes"],
+            id="exclude deps from cli",
+        ),
+        pytest.param(
+            ["--use-feature", "fail-excluded-and-not-installed"],
+            ["a"],
+            ["fail-excluded-and-not-installed"],
+            id="features from cli",
+        ),
+    ],
+)
+def test_parse_args_cli_lists_and_config(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    args: list[str],
+    want_exclude_deps: list[str],
+    want_features: list[str],
+) -> None:
+    # arrange
+    _ = (tmp_path / "pyproject.toml").write_text(
+        """\
+[project]
+dependencies = []
+
+[tool.creosote]
+exclude-deps = ["a"]
+features = ["fail-redundant-excludes"]
+"""
+    )
+    (tmp_path / "src").mkdir()
+    (tmp_path / ".venv").mkdir()
+    monkeypatch.delenv("VIRTUAL_ENV", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    # act
+    actual = config.parse_args(args)
+
+    # assert
+    assert actual == config.Config(
+        exclude_deps=want_exclude_deps, features=want_features
+    )

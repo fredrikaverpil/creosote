@@ -138,7 +138,7 @@ def parse_args(args: Sequence[str] | None) -> Config:
         "--exclude-dep",
         dest="exclude_deps",
         metavar="DEPENDENCY",
-        action="append",
+        action=CustomAppendAction,
         default=defaults.exclude_deps,
         help="dependency(ies) to exclude from the scan",
     )
@@ -163,7 +163,7 @@ def parse_args(args: Sequence[str] | None) -> Config:
         "--use-feature",
         dest="features",
         metavar="FEATURE",
-        action="append",
+        action=CustomAppendAction,
         choices=[v.value for v in Features.__members__.values()],
         default=defaults.features,
         help=(
