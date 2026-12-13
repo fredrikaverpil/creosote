@@ -477,8 +477,7 @@ def test_resolve_unused_dependency_names_record_and_top_level(
     ["cwd", "venv", "want_unused"],
     [
         pytest.param(".", "site-packages", [], id="site-packages below cwd"),
-        # BUG: want [], the dist-info folder is found
-        pytest.param("site-packages", ".", ["foo"], id="site-packages as cwd"),
+        pytest.param("site-packages", ".", [], id="site-packages as cwd"),
     ],
 )
 def test_resolve_unused_dependency_names_relative_venv(

@@ -49,7 +49,7 @@ class DepsResolver:
         # Version part uses the non-capturing pattern defined above.
         # re.IGNORECASE handles version specifier case (e.g., rc vs RC).
         self.dist_info_pattern: re.Pattern[str] = re.compile(
-            rf"\/([\w\.-]+)-(?:{VERSION_PATTERN_STR})\.dist-info$", re.IGNORECASE
+            rf"([\w\.-]+)-(?:{VERSION_PATTERN_STR})\.dist-info", re.IGNORECASE
         )
 
         # (dependency name from the dist-info folder, file path)
@@ -74,7 +74,7 @@ class DepsResolver:
         """
         glob_str = "**/*.dist-info"
         for dirpath in self.gather_filepaths(venv=venv, glob_str=glob_str):
-            match = self.dist_info_pattern.search(dirpath.as_posix())
+            match = self.dist_info_pattern.fullmatch(dirpath.name)
             if not match:
                 continue
             name = DepName(match.group(1))
