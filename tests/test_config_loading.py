@@ -311,16 +311,14 @@ def test_find_expected_value_checks_every_field() -> None:
         ),
         pytest.param(
             ["--exclude-dep", "b", "--exclude-dep", "c"],
-            # BUG: ["b", "c"]
-            ["a", "b", "c"],
+            ["b", "c"],
             ["fail-redundant-excludes"],
             id="exclude deps from cli",
         ),
         pytest.param(
             ["--use-feature", "fail-excluded-and-not-installed"],
             ["a"],
-            # BUG: ["fail-excluded-and-not-installed"]
-            ["fail-redundant-excludes", "fail-excluded-and-not-installed"],
+            ["fail-excluded-and-not-installed"],
             id="features from cli",
         ),
     ],

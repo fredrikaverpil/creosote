@@ -85,6 +85,9 @@ suppress-exclude-warnings = true
 django-settings = "myproject/settings.py"
 ```
 
+Command-line arguments take precedence: a list argument such as `--path` or
+`--exclude-dep` replaces the list set here, it does not add to it.
+
 ## 🤔 How this works
 
 The creosote tool will first scan the given python file(s) for all its imports.
