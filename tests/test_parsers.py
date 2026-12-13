@@ -192,12 +192,7 @@ def test_relative_imports(tmp_path: Path) -> None:
     imports = list(get_module_info_from_python_file(str(path)))
 
     # assert
-    # BUG: only the last two (absolute) imports are expected.
     assert imports == [
-        ImportInfo(module=(), name=("sibling",), alias=None),
-        ImportInfo(module=("local",), name=("thing",), alias=None),
-        ImportInfo(module=(), name=("parent",), alias=None),
-        ImportInfo(module=("pkg", "sub"), name=("other",), alias=None),
         ImportInfo(module=(), name=("absolute",), alias=None),
         ImportInfo(module=("absolute_pkg",), name=("name",), alias=None),
     ]

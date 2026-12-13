@@ -412,10 +412,10 @@ def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, N
         for node in iter_statements(root):
             if isinstance(node, ast.Import):
                 module: tuple[str, ...] = ()
-            elif isinstance(node, ast.ImportFrom):
+            elif isinstance(node, ast.ImportFrom) and node.level == 0:
                 module = tuple(node.module.split(".")) if node.module else ()
             else:
-                continue
+                continue  # not an import, or a relative one (a local module)
 
             if hasattr(node, "names"):
                 for n in node.names:

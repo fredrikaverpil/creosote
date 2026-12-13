@@ -148,12 +148,6 @@ def test_import_names_from_record_lines(lines: list[str], want: list[str]) -> No
             id="import module",
         ),
         pytest.param(
-            ImportInfo(module=(), name=("utils",)),
-            "utils",
-            True,
-            id="relative import",
-        ),
-        pytest.param(
             ImportInfo(module=("requests", "auth"), name=("HTTPBasicAuth",)),
             "auth",
             False,
@@ -268,7 +262,7 @@ def test_import_names_from_record_lines(lines: list[str], want: list[str]) -> No
             ImportInfo(module=(), name=("*",)),
             "google.cloud.storage",
             False,
-            id="relative star import does not match",
+            id="bare star import does not match",
         ),
         pytest.param(
             ImportInfo(module=(), name=()),
