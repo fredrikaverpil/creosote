@@ -86,7 +86,8 @@ django-settings = "myproject/settings.py"
 ```
 
 Command-line arguments take precedence: a list argument such as `--path` or
-`--exclude-dep` replaces the list set here, it does not add to it.
+`--exclude-dep` replaces the list set here, it does not add to it, and
+`--no-verbose` or `--no-suppress-exclude-warnings` turns off a boolean set here.
 
 ## 🤔 How this works
 

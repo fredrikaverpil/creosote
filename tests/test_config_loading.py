@@ -353,3 +353,47 @@ features = ["fail-redundant-excludes"]
     assert actual == config.Config(
         exclude_deps=want_exclude_deps, features=want_features
     )
+
+
+@pytest.mark.parametrize(
+    ("config_value", "args", "want"),
+    [
+        pytest.param("false", [], False, id="config false"),
+        pytest.param("true", [], True, id="config true"),
+        pytest.param("false", ["--{flag}"], True, id="flag overrides false"),
+        pytest.param("true", ["--no-{flag}"], False, id="negated flag overrides true"),
+    ],
+)
+@pytest.mark.parametrize("flag", ["verbose", "suppress-exclude-warnings"])
+def test_parse_args_boolean_flags_and_config(  # noqa: PLR0913
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    flag: str,
+    config_value: str,
+    args: list[str],
+    want: bool,
+) -> None:
+    # arrange
+    _ = (tmp_path / "pyproject.toml").write_text(
+        f"""\
+[project]
+dependencies = []
+
+[tool.creosote]
+{flag} = {config_value}
+"""
+    )
+    (tmp_path / "src").mkdir()
+    (tmp_path / ".venv").mkdir()
+    monkeypatch.delenv("VIRTUAL_ENV", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    # act
+    actual = config.parse_args([a.format(flag=flag) for a in args])
+
+    # assert
+    want_config = {
+        "verbose": config.Config(verbose=want),
+        "suppress-exclude-warnings": config.Config(suppress_exclude_warnings=want),
+    }[flag]
+    assert actual == want_config
