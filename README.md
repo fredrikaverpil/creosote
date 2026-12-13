@@ -118,6 +118,12 @@ Enable using `--use-feature <FEATURE>`. Use at your own risk!
 - `importlib` imports are not detected by the AST parser (a great first
   contribution for anyone inclined 😄, reach out or start looking at
   `parsers.py:get_module_info_from_python_file`.
+- A dependency whose environment marker doesn't hold for the virtual
+  environment, e.g. `pyobjc-core; sys_platform == 'darwin'` on Linux, isn't
+  installed, so its import name is guessed from its name. If it's imported
+  under another name (here `objc`), it's reported unused
+  ([#451](https://github.com/fredrikaverpil/creosote/issues/451)). Work around
+  it with `--exclude-dep`.
 
 ## 🥧 History and ambition
 
