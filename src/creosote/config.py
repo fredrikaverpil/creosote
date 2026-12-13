@@ -216,8 +216,8 @@ def load_defaults(src: str | Path = "pyproject.toml") -> Config:
     creosote_config = tool.get("creosote", {})  # pyright: ignore[reportAny]
     if not is_table(creosote_config):  # pyright: ignore[reportAny]
         raise ConfigError(f"invalid [tool.creosote] in {src}: expected a table")
-    fields = {f.name for f in dataclasses.fields(Config)}
-    unknown = [k for k in creosote_config if k.replace("-", "_") not in fields]  # pyright: ignore[reportAny]
+    keys = {f.name.replace("_", "-") for f in dataclasses.fields(Config)}
+    unknown = [k for k in creosote_config if k not in keys]  # pyright: ignore[reportAny]
     if unknown:
         raise ConfigError(
             f"unrecognized keys in [tool.creosote] in {src}: {', '.join(unknown)}"

@@ -123,8 +123,10 @@ def test_parse_args_unknown_config_key(
         ),
         pytest.param(
             '[tool.creosote]\nexclude_deps = ["a"]',
-            # BUG: exit 2, unrecognized key exclude_deps
-            (0, ""),
+            (
+                2,
+                "unrecognized keys in [tool.creosote] in pyproject.toml: exclude_deps",
+            ),
             id="underscore key",
         ),
         pytest.param(
