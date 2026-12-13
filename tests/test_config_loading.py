@@ -1,3 +1,4 @@
+import dataclasses
 import os
 from pathlib import Path
 
@@ -111,89 +112,146 @@ def test_parse_args_unknown_config_key(
         ),
         pytest.param(
             "[tool.creosote]\n[[[",
-            # BUG: exit 2, invalid TOML
             (
-                "TOMLDecodeError",
-                "Invalid initial character for a key part (at line 2, column 3)",
+                2,
+                (
+                    "invalid TOML in pyproject.toml: "
+                    "Invalid initial character for a key part (at line 2, column 3)"
+                ),
             ),
             id="invalid toml",
         ),
         pytest.param(
             '[[tool.creosote]]\nformat = "default"',
-            # BUG: exit 2, expected a table
-            ("AttributeError", "'dict' object has no attribute 'replace'"),
+            (
+                2,
+                "invalid [tool.creosote] in pyproject.toml: expected a table",
+            ),
             id="array of tables",
         ),
         pytest.param(
             "[tool]\ncreosote = true",
-            # BUG: exit 2, expected a table
-            ("TypeError", "'bool' object is not iterable"),
+            (
+                2,
+                "invalid [tool.creosote] in pyproject.toml: expected a table",
+            ),
             id="bool instead of table",
         ),
         pytest.param(
             '[tool]\ncreosote = "src"',
-            # BUG: exit 2, expected a table
-            (2, "unrecognized keys in [tool.creosote] in pyproject.toml: s, r, c"),
+            (
+                2,
+                "invalid [tool.creosote] in pyproject.toml: expected a table",
+            ),
             id="string instead of table",
         ),
         pytest.param(
             'tool = "foo"',
-            # BUG: exit 2, expected a table
-            ("AttributeError", "'str' object has no attribute 'get'"),
+            (
+                2,
+                "invalid [tool] in pyproject.toml: expected a table",
+            ),
             id="string instead of tool table",
         ),
         pytest.param(
             '[tool.creosote]\nformat = "foo"',
-            # BUG: exit 2, expected one of the formats
-            (0, ""),
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "format = 'foo' (expected one of: default, no-color, porcelain)"
+                ),
+            ),
             id="unknown format",
         ),
         pytest.param(
             '[tool.creosote]\nfeatures = ["nope"]',
-            # BUG: exit 2, expected a list of features
-            (0, ""),
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "features = ['nope'] (expected a list of: "
+                    "fail-excluded-and-not-installed, fail-redundant-excludes)"
+                ),
+            ),
             id="unknown feature",
         ),
         pytest.param(
             '[tool.creosote]\npaths = "src"',
-            # BUG: exit 2, expected a list of strings
-            (2, "path not found: s"),
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "paths = 'src' (expected a list of strings)"
+                ),
+            ),
             id="string instead of list",
         ),
         pytest.param(
             '[tool.creosote]\nexclude-deps = "x"',
-            # BUG: exit 2, expected a list of strings
-            (0, ""),
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "exclude-deps = 'x' (expected a list of strings)"
+                ),
+            ),
             id="string instead of list, hyphenated key",
         ),
         pytest.param(
             "[tool.creosote]\nvenvs = [1]",
-            # BUG: exit 2, expected a list of strings
-            ("TypeError", "expected str, bytes or os.PathLike object, not int"),
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "venvs = [1] (expected a list of strings)"
+                ),
+            ),
             id="integer in list",
         ),
         pytest.param(
             '[tool.creosote]\nverbose = "yes"',
-            # BUG: exit 2, expected a boolean
-            (0, ""),
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "verbose = 'yes' (expected a boolean)"
+                ),
+            ),
             id="string instead of bool",
         ),
         pytest.param(
             '[tool.creosote]\ndeps-file = ["pyproject.toml"]',
-            # BUG: exit 2, expected a string
-            ("TypeError", "expected str, bytes or os.PathLike object, not list"),
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "deps-file = ['pyproject.toml'] (expected a string)"
+                ),
+            ),
             id="list instead of string",
         ),
         pytest.param(
             "[tool.creosote]\ndjango-settings = 1",
-            # BUG: exit 2, expected a string
-            ("TypeError", "expected str, bytes or os.PathLike object, not int"),
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "django-settings = 1 (expected a string)"
+                ),
+            ),
             id="integer instead of string",
         ),
         pytest.param(
             '[tool.creosote]\nfeatures = "fail-redundant-excludes"',
-            # BUG: exit 2, expected a list of features
-            (0, ""),
+            (
+                2,
+                (
+                    "invalid value in [tool.creosote] in pyproject.toml: "
+                    "features = 'fail-redundant-excludes' (expected a list of: "
+                    "fail-excluded-and-not-installed, fail-redundant-excludes)"
+                ),
+            ),
             id="string instead of list of features",
         ),
     ],
@@ -223,8 +281,20 @@ def test_parse_args_invalid_config_value(
         # "<prog>: error: <message>"; prog depends on how Python was started
         message = capsys.readouterr().err.splitlines()[-1].split(": error: ", 1)[1]
         actual = (e.code, message)
-    except Exception as e:  # noqa: BLE001
-        actual = (type(e).__name__, str(e))
 
     # assert
     assert actual == want
+
+
+def test_find_expected_value_checks_every_field() -> None:
+    # arrange
+    names = [f.name for f in dataclasses.fields(config.Config)]
+
+    # act
+    actual = {
+        name: isinstance(config.find_expected_value(name, object()), str)
+        for name in names
+    }
+
+    # assert
+    assert actual == dict.fromkeys(names, True)
