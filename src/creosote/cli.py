@@ -121,12 +121,22 @@ def main(args_: Sequence[str] | None = None) -> int:
         unused_dependency_names=unused_dependency_names, format_=args.format
     )
 
-    # Return with exit code
-    if unused_dependency_names:
-        return 1
+    # Name the features that fail the run
+    failed_features: list[str] = []
     if excluded_deps_and_not_installed and fail_not_installed:
-        return 1
+        failed_features.append(
+            f"{Features.FAIL_EXCLUDED_AND_NOT_INSTALLED}: "
+            + "excluded dependencies not installed"
+        )
     if redundant_excludes and fail_redundant:
+        failed_features.append(
+            f"{Features.FAIL_REDUNDANT_EXCLUDES}: redundant exclusions found"
+        )
+    for failed_feature in failed_features:
+        logger.error(f"Failing due to {failed_feature}")
+
+    # Return with exit code
+    if unused_dependency_names or failed_features:
         return 1
     return 0
 
