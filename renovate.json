@@ -10,7 +10,6 @@
     "**/.mise/locks/**",
     "**/tests/deps_files/**"
   ],
-  "postUpdateOptions": ["gomodTidy"],
   "pep621": {
     "lockFileMaintenance": {
       "enabled": true,
@@ -33,12 +32,6 @@
       "matchManagers": ["pep621"],
       "matchDepTypes": ["project.dependencies"],
       "rangeStrategy": "widen"
-    },
-    {
-      "description": "cmd/govulncheck is not a module; look up the module, whose releases have the timestamps minimumReleaseAge needs",
-      "matchManagers": ["mise"],
-      "matchDepNames": ["go:golang.org/x/vuln/cmd/govulncheck"],
-      "overridePackageName": "golang.org/x/vuln"
     }
   ],
   "customManagers": [
