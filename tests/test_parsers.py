@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 from loguru import logger
-from nbformat.reader import NotJSONError
 
 from creosote.models import DepName, ImportInfo
 from creosote.parsers import (
@@ -334,14 +333,19 @@ def test_notebook_ipython_syntax(tmp_path: Path) -> None:
     imports = list(get_module_info_from_python_file(str(path)))
 
     # assert
-    # BUG: should be mod_a to mod_j: without IPython, nbconvert leaves magics
-    # and indented cells as they are, so the notebook is a syntax error.
-    assert imports == []
+    assert imports == [
+        ImportInfo(module=(), name=(f"mod_{letter}",), alias=None)
+        for letter in "abcdefghij"
+    ]
 
 
-def test_notebook_syntax_error_cell(tmp_path: Path) -> None:
+def test_notebook_syntax_error_cell(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
     """A cell that is not Python does not hide the other cells' imports."""
     # arrange
+    logger.remove()
+    _ = logger.add(caplog.handler, format="{message}")
     path = tmp_path / "example.ipynb"
     write_notebook(
         path,
@@ -356,58 +360,61 @@ def test_notebook_syntax_error_cell(tmp_path: Path) -> None:
     imports = list(get_module_info_from_python_file(str(path)))
 
     # assert
-    # BUG: should be mod_a and mod_b, with a warning about cell 2.
-    assert imports == []
+    assert imports == [
+        ImportInfo(module=(), name=("mod_a",), alias=None),
+        ImportInfo(module=(), name=("mod_b",), alias=None),
+    ]
+    assert caplog.messages == [
+        f"Syntax error, cannot AST-parse {path} (cell 2): "
+        + "invalid syntax (example.ipynb, line 2)"
+    ]
 
 
 @pytest.mark.parametrize(
-    ("cells", "encoding", "error"),
+    ("cells", "encoding"),
     [
+        pytest.param([code_cell("import mod_a")], "utf-8-sig", id="utf8_bom"),
         pytest.param(
-            [code_cell("import mod_a")], "utf-8-sig", NotJSONError, id="utf8_bom"
-        ),
-        pytest.param(
-            [code_cell([123, "import mod_a"])],
-            "utf-8",
-            TypeError,
-            id="non_string_source_line",
+            [code_cell([123, "import mod_a"])], "utf-8", id="non_string_source_line"
         ),
     ],
 )
 def test_notebook_quirks(
-    tmp_path: Path,
-    cells: list[dict[str, object]],
-    encoding: str,
-    error: type[Exception],
+    tmp_path: Path, cells: list[dict[str, object]], encoding: str
 ) -> None:
     # arrange
     path = tmp_path / "example.ipynb"
     write_notebook(path, cells, encoding)
 
-    # act, assert
-    # BUG: should yield mod_a, not raise.
-    with pytest.raises(error):
-        _ = list(get_module_info_from_python_file(str(path)))
+    # act
+    imports = list(get_module_info_from_python_file(str(path)))
+
+    # assert
+    assert imports == [ImportInfo(module=(), name=("mod_a",), alias=None)]
 
 
 @pytest.mark.parametrize(
-    ("content", "error"),
+    ("content", "reason"),
     [
-        pytest.param("foo", NotJSONError, id="not_json"),
-        pytest.param("[]", AttributeError, id="not_a_notebook"),
+        pytest.param("foo", "Expecting value: line 1 column 1 (char 0)", id="not_json"),
+        pytest.param("[]", "not a JSON object", id="not_a_notebook"),
     ],
 )
 def test_notebook_unreadable(
-    tmp_path: Path, content: str, error: type[Exception]
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, content: str, reason: str
 ) -> None:
     # arrange
+    logger.remove()
+    _ = logger.add(caplog.handler, format="{message}")
     path = tmp_path / "example.ipynb"
     _ = path.write_text(content, encoding="utf-8")
 
-    # act, assert
-    # BUG: should warn and yield no imports, not raise.
-    with pytest.raises(error):
-        _ = list(get_module_info_from_python_file(str(path)))
+    # act
+    imports = list(get_module_info_from_python_file(str(path)))
+
+    # assert
+    assert imports == []
+    assert caplog.messages == [f"Cannot read notebook {path}: {reason}"]
 
 
 @pytest.mark.parametrize(

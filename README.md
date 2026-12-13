@@ -225,9 +225,8 @@ reported as warnings so you can see why the scan failed.
 
 ### Can I run Creosote on Jupyter notebook (\*.ipynb) files?
 
-Yes, the code cells of any Jupyter notebook are exported as Python source using
-[nbconvert](https://github.com/jupyter/nbconvert), and Creosote scans that for
-imports.
+Yes, Creosote scans the code cells of any Jupyter notebook for imports. IPython
+magics (`%time`, `%%time`) and shell commands (`!pip install ...`) are skipped.
 
 ### Can I use Creosote's output in a script?
 
