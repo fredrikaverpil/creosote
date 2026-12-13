@@ -1,5 +1,4 @@
 import dataclasses
-import os
 from pathlib import Path
 
 import pytest
@@ -63,15 +62,14 @@ def test_load_defaults_tool_creosote_section_complex(tmp_path: Path) -> None:
     )
 
 
-def test_load_defaults_no_venv() -> None:
-    # Unset VIRTUAL_ENV environment variable
-    _ = os.environ.pop("VIRTUAL_ENV", None)
+def test_load_defaults_no_venv(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("VIRTUAL_ENV", raising=False)
     configuration = config.Config()
     assert configuration.venvs == [".venv"]
 
 
-def test_load_defaults_set_venv() -> None:
-    os.environ["VIRTUAL_ENV"] = "foo"
+def test_load_defaults_set_venv(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VIRTUAL_ENV", "foo")
     configuration = config.Config()
     assert configuration.venvs == ["foo"]
 
