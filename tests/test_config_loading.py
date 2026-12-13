@@ -122,6 +122,12 @@ def test_parse_args_unknown_config_key(
             id="invalid toml",
         ),
         pytest.param(
+            '[tool.creosote]\nexclude_deps = ["a"]',
+            # BUG: exit 2, unrecognized key exclude_deps
+            (0, ""),
+            id="underscore key",
+        ),
+        pytest.param(
             '[[tool.creosote]]\nformat = "default"',
             (
                 2,
