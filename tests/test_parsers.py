@@ -12,6 +12,7 @@ from creosote.parsers import (
     get_module_names_from_code,
     get_modules_from_django_settings,
 )
+from creosote.resolvers import find_dist_infos
 
 
 def test_get_module_names_from_code_dedupes_in_first_seen_order(
@@ -498,7 +499,8 @@ def test_get_excluded_deps_which_are_not_installed(
 
     # act
     got = get_excluded_deps_which_are_not_installed(
-        excluded_deps=[DepName(d) for d in excluded_deps], venvs=venvs
+        excluded_deps=[DepName(d) for d in excluded_deps],
+        dist_infos={venv: find_dist_infos(venv) for venv in venvs},
     )
 
     # assert
@@ -522,7 +524,7 @@ def test_get_excluded_deps_which_are_not_installed_names_venvs(
     try:
         got = get_excluded_deps_which_are_not_installed(
             excluded_deps=[DepName("loguru"), DepName("yolo")],
-            venvs=[str(venv1), str(venv2)],
+            dist_infos={str(v): find_dist_infos(str(v)) for v in [venv1, venv2]},
         )
     finally:
         logger.remove(sink_id)
@@ -567,7 +569,8 @@ def test_get_marked_deps_which_are_not_installed(
 
     # act
     got = get_marked_deps_which_are_not_installed(
-        marked_deps=marked_deps, venvs=[str(tmp_path / "venv")]
+        marked_deps=marked_deps,
+        dist_infos={"venv": find_dist_infos(str(tmp_path / "venv"))},
     )
 
     # assert

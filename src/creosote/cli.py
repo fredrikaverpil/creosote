@@ -67,12 +67,15 @@ def main(args_: Sequence[str] | None = None) -> int:
     )
     dependency_names = deps_reader.read()
 
+    # dist-info folders per venv
+    dist_infos = {venv: resolvers.find_dist_infos(venv) for venv in args.venvs}
+
     # Skip dependencies whose marker likely doesn't hold, also in exclude checks:
     # their excludes may be needed elsewhere
     skipped = {
         models.DepName(d)
         for d in parsers.get_marked_deps_which_are_not_installed(
-            marked_deps=deps_reader.read_marked(), venvs=args.venvs
+            marked_deps=deps_reader.read_marked(), dist_infos=dist_infos
         )
     }
     dependency_names = [d for d in dependency_names if models.DepName(d) not in skipped]
@@ -81,7 +84,7 @@ def main(args_: Sequence[str] | None = None) -> int:
     # Find excluded dependencies that are not installed
     excluded_deps_and_not_installed = parsers.get_excluded_deps_which_are_not_installed(
         excluded_deps=checked_exclude_deps,
-        venvs=args.venvs,
+        dist_infos=dist_infos,
         warn=not args.suppress_exclude_warnings or fail_not_installed,
     )
 
@@ -94,7 +97,7 @@ def main(args_: Sequence[str] | None = None) -> int:
     deps_resolver = resolvers.DepsResolver(
         imports=imports,
         dependency_names=deps_to_scan_for,
-        venvs=args.venvs,
+        dist_infos=[d for infos in dist_infos.values() for d in infos],
     )
     all_unused = deps_resolver.resolve_unused_dependency_names()
     unused = [models.DepName(d) for d in all_unused]

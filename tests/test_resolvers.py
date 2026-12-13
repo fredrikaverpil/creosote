@@ -282,7 +282,7 @@ def test_associate_dep_with_import(
     imp: ImportInfo, import_name: str, want_match: bool
 ) -> None:
     # arrange
-    resolver = DepsResolver(imports=[imp], dependency_names=[], venvs=[])
+    resolver = DepsResolver(imports=[imp], dependency_names=[], dist_infos=[])
     dep_info = DependencyInfo(name=DepName("dep"))
 
     # act
@@ -297,7 +297,7 @@ def test_resolve_skips_namespace_parent_in_import_name_guess() -> None:
     resolver = DepsResolver(
         imports=[ImportInfo(module=("acme",), name=("auth",))],
         dependency_names=[],
-        venvs=[],
+        dist_infos=[],
     )
     acme = DependencyInfo(
         name=DepName("acme"),
@@ -324,7 +324,7 @@ def test_resolve_prefers_record_names_and_dedupes_candidates() -> None:
     resolver = DepsResolver(
         imports=[standalone_imp, requests_imp],
         dependency_names=[],
-        venvs=[],
+        dist_infos=[],
     )
     mixed = DependencyInfo(
         name=DepName("mixed-pkg"),
@@ -375,7 +375,7 @@ def test_resolve_modules_in_namespace_package(
     imports: list[ImportInfo], want_unused: list[str]
 ) -> None:
     # arrange
-    resolver = DepsResolver(imports=imports, dependency_names=[], venvs=[])
+    resolver = DepsResolver(imports=imports, dependency_names=[], dist_infos=[])
     resolver.dependencies = [
         DependencyInfo(
             name=DepName("opentelemetry-api"),
@@ -418,7 +418,9 @@ def test_resolve_unused_dependency_names_across_venvs(
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name(name) for _, _, name in installs],
         dependency_names=["PyYAML", "fake-dist"],
-        venvs=[str(tmp_path / venv) for venv, _, _ in installs],
+        dist_infos=[
+            d for venv, _, _ in installs for d in find_dist_infos(str(tmp_path / venv))
+        ],
     )
 
     # act
@@ -462,7 +464,7 @@ def test_resolve_unused_dependency_names_record_and_top_level(
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name("bar")],
         dependency_names=["foo"],
-        venvs=[str(tmp_path)],
+        dist_infos=find_dist_infos(str(tmp_path)),
     )
 
     # act
@@ -494,7 +496,7 @@ def test_resolve_unused_dependency_names_relative_venv(
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name("bar")],
         dependency_names=["foo"],
-        venvs=[venv],
+        dist_infos=find_dist_infos(venv),
     )
 
     # act
