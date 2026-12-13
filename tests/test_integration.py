@@ -521,7 +521,15 @@ def test_one_unused_dependency_found(  # noqa: PLR0913
 
     # assert
 
-    if exclude_unused_dep and unused_dep_is_installed:
+    # every declaration of yolo has a marker: skipped when not installed
+    yolo_is_skipped = not unused_dep_is_installed and "markers" in "".join(
+        deps_file_contents
+    )
+    assert (
+        "Skipping yolo: declared with a marker, not installed" in actual_output
+    ) == yolo_is_skipped
+
+    if (exclude_unused_dep and unused_dep_is_installed) or yolo_is_skipped:
         assert "No unused dependencies found! ✨" in actual_output
         assert exit_code == 0
     elif exclude_unused_dep and not unused_dep_is_installed:

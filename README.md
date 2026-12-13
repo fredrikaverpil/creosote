@@ -121,8 +121,6 @@ Enable using `--use-feature <FEATURE>`. Use at your own risk!
 - `importlib` imports are not detected by the AST parser (a great first
   contribution for anyone inclined 😄, reach out or start looking at
   `parsers.py:get_module_info_from_python_file`.
-- Environment markers in Poetry and Pipfile keys (e.g. `markers`, `python`)
-  aren't read.
 
 ## 🥧 History and ambition
 

@@ -330,10 +330,31 @@ def test_read_declared_more_than_once(
         pytest.param(
             "pyproject.toml",
             "[tool.poetry.dependencies]\n"
-            + "a = { version = '*', markers = \"sys_platform == 'win32'\" }\n",
+            + "python = '^3.11'\n"
+            + "a = { version = '*', markers = \"sys_platform == 'win32'\" }\n"
+            + "b = '*'\n"
+            + "c = { version = '*', python = '<3.12' }\n"
+            + "d = { version = '*', platform = 'darwin' }\n"
+            + "e = [\n"
+            + "  { version = '<2', python = '<3.12' },\n"
+            + "  { version = '>=2', python = '>=3.12' },\n"
+            + "]\n"
+            + "f = [{ version = '<2', python = '<3.12' }, { version = '>=2' }]\n"
+            + "g = { version = '*', optional = true }\n",
             ["tool.poetry.dependencies"],
-            [],
-            id="poetry markers not read",
+            ["a", "c", "d", "e"],
+            id="poetry",
+        ),
+        pytest.param(
+            "Pipfile",
+            "[packages]\n"
+            + "a = { version = '*', markers = \"sys_platform == 'win32'\" }\n"
+            + "b = '*'\n"
+            + "c = { version = '*', sys_platform = \"== 'win32'\" }\n"
+            + "d = { version = '*', index = 'pypi' }\n",
+            ["packages"],
+            ["a", "c"],
+            id="pipfile",
         ),
     ],
 )

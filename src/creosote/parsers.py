@@ -34,6 +34,26 @@ PipfileType1 = dict[PackageName, str]
 PipfileType2 = dict[PackageName, dict[str, str]]
 PipfileType3 = dict[PackageName, str | dict[str, str]]
 PipfileTypes = PipfileType1 | PipfileType2 | PipfileType3
+# Keys of a Poetry dependency table that make it conditional
+POETRY_MARKER_KEYS = frozenset({"markers", "python", "platform"})
+# Keys of a Pipfile dependency table that make it conditional: `markers` and
+# the PEP 508 marker variables
+PIPFILE_MARKER_KEYS = frozenset(
+    {
+        "markers",
+        "implementation_name",
+        "implementation_version",
+        "os_name",
+        "platform_machine",
+        "platform_python_implementation",
+        "platform_release",
+        "platform_system",
+        "platform_version",
+        "python_full_version",
+        "python_version",
+        "sys_platform",
+    }
+)
 AllSupportedTypes = (
     PEP621Type1
     | PEP621Type2
@@ -106,7 +126,7 @@ class DependencyReader:
         self.sections: list[str] = sections
         self.exclude_deps: list[DepName] = exclude_deps + always_excluded_deps
         self._all_dep_names: list[str] | None = None
-        # (name, has a marker) per PEP 508 declaration
+        # (name, has a marker) per declaration
         self._declarations: list[tuple[str, bool]] = []
 
     def read(self) -> list[str]:
@@ -136,11 +156,7 @@ class DependencyReader:
         return self._all_dep_names
 
     def read_marked(self) -> list[str]:
-        """Read names of dependencies declared only with an environment marker.
-
-        Only PEP 508 dependency strings count: PEP 621, PEP 735, PDM and
-        requirements files.
-        """
+        """Read names of dependencies declared only with an environment marker."""
         _ = self.read_all()
         unmarked = {
             DepName(n) for n, has_marker in self._declarations if not has_marker
@@ -228,10 +244,23 @@ class DependencyReader:
     def get_deps_from_toml_section_keys(
         self,
         section_contents: PoetryTypes | PipfileTypes,
+        marker_keys: frozenset[str],
     ) -> list[PackageName]:
         """Get dependency names from toml section's dict keys."""
         self.assert_is_dict(section_contents)
+        for name, spec in section_contents.items():
+            self._declarations.append((name, self.has_marker_key(spec, marker_keys)))
         return list(section_contents.keys())
+
+    @staticmethod
+    def has_marker_key(
+        spec: str | dict[str, str] | list[dict[str, str]], marker_keys: frozenset[str]
+    ) -> bool:
+        """Return whether every table of a dependency has a marker key."""
+        specs = spec if isinstance(spec, list) else [spec]
+        return bool(specs) and all(
+            isinstance(s, dict) and not marker_keys.isdisjoint(s) for s in specs
+        )
 
     def read_toml(self, deps_file: str, sections: list[str]) -> list[str]:
         """Read dependency names from toml spec file."""
@@ -269,12 +298,12 @@ class DependencyReader:
             elif section.startswith("tool.poetry"):
                 logger.debug(f"Detected Poetry toml section in {deps_file}")
                 section_dep_names = self.get_deps_from_toml_section_keys(
-                    cast(PoetryTypes, section_contents)
+                    cast(PoetryTypes, section_contents), POETRY_MARKER_KEYS
                 )
             elif section.startswith("packages") or section.startswith("dev-packages"):
                 logger.debug(f"Detected pipenv/Pipfile toml section in {deps_file}")
                 section_dep_names = self.get_deps_from_toml_section_keys(
-                    cast(PipfileType1, section_contents)
+                    cast(PipfileType1, section_contents), PIPFILE_MARKER_KEYS
                 )
             else:
                 raise TypeError("Unsupported dependency format.")
