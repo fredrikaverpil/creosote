@@ -15,6 +15,7 @@ from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
 from typing_extensions import override
 
 from creosote.models import DepName, ImportInfo
+from creosote.resolvers import find_dist_infos
 
 GroupName = str
 PackageName = str
@@ -454,10 +455,7 @@ def get_module_names_from_code(paths: list[str]) -> list[ImportInfo]:
 
 
 def get_installed_dependency_names(venv: str) -> list[str]:
-    dep_names: list[str] = []
-    for path in Path(venv).glob("**/*.dist-info"):
-        dep_names.append(path.name.split("-")[0])
-    return dep_names
+    return [name.given for name, _ in find_dist_infos(venv)]
 
 
 def get_marked_deps_which_are_not_installed(

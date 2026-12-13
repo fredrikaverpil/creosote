@@ -476,8 +476,7 @@ def test_get_modules_from_django_settings_not_a_list_warning(
         pytest.param(
             {"venv1": ["typing-extensions"]},
             ["typing-extensions"],
-            # BUG: want [], the dist-info folder name has a hyphen
-            ["typing-extensions"],
+            [],
             id="installed with hyphenated folder name",
         ),
     ],
@@ -549,8 +548,7 @@ def test_get_excluded_deps_which_are_not_installed_names_venvs(
         pytest.param(
             ["typing-extensions"],
             ["typing-extensions"],
-            # BUG: want [], the dist-info folder name has a hyphen
-            ["typing-extensions"],
+            [],
             id="installed with hyphenated folder name",
         ),
     ],
