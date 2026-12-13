@@ -98,6 +98,13 @@ def test_get_redundant_excludes(
             id="unsupported section",
         ),
         pytest.param(
+            ["--section", "dependency-groups"],
+            # BUG: should exit 2 with
+            # "section not found in pyproject.toml: dependency-groups"
+            (0, []),
+            id="missing section",
+        ),
+        pytest.param(
             ["--path", "missing"],
             (2, ["path not found: missing"]),
             id="missing path",
