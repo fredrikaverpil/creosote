@@ -1037,9 +1037,8 @@ def test_local_modules_shadow_dependencies(  # noqa: PLR0913
             ["hcl2/__init__.py,sha256=x,1", "test/__init__.py,sha256=x,1"],
             None,
             "from test.support import os_helper",
-            # BUG: bc-python-hcl2 is unused: Python imports the stdlib's test first
-            ["No unused dependencies found! ✨"],
-            0,  # BUG: 1
+            ["Oh no, bloated venv! 🤢 🪣", "Unused dependencies found: bc-python-hcl2"],
+            1,
             id="stray test package",
         ),
         pytest.param(
@@ -1047,9 +1046,8 @@ def test_local_modules_shadow_dependencies(  # noqa: PLR0913
             ["foo/__init__.py,sha256=x,1", "json/__init__.py,sha256=x,1"],
             None,
             "import json",
-            # BUG: foo is unused: Python imports the stdlib's json first
-            ["No unused dependencies found! ✨"],
-            0,  # BUG: 1
+            ["Oh no, bloated venv! 🤢 🪣", "Unused dependencies found: foo"],
+            1,
             id="stray stdlib name",
         ),
         pytest.param(
