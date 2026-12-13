@@ -425,8 +425,8 @@ def get_module_names_from_code(paths: list[str]) -> list[ImportInfo]:
 
     for path in paths:
         if Path(path).is_dir():
-            resolved_paths.extend(list(Path(path).glob("**/*.py")))
-            resolved_paths.extend(list(Path(path).glob("**/*.ipynb")))
+            resolved_paths.extend(sorted(Path(path).glob("**/*.py")))
+            resolved_paths.extend(sorted(Path(path).glob("**/*.ipynb")))
         else:
             resolved_paths.append(Path(path).resolve())
 
