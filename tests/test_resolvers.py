@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from creosote.models import DependencyInfo, DepName, ImportInfo
-from creosote.resolvers import DepsResolver
+from creosote.resolvers import DepsResolver, find_dist_infos
 
 
 @pytest.mark.parametrize(
@@ -502,3 +502,64 @@ def test_resolve_unused_dependency_names_relative_venv(
 
     # assert
     assert got == want_unused
+
+
+@pytest.mark.parametrize(
+    ["dirs", "files", "want"],
+    [
+        pytest.param(
+            ["foo-1.0.dist-info", "typing_extensions-4.0.dist-info"],
+            [],
+            [
+                ("foo", "foo-1.0.dist-info"),
+                ("typing_extensions", "typing_extensions-4.0.dist-info"),
+            ],
+            id="dist-info folders",
+        ),
+        pytest.param(
+            ["foo.dist-info", "foo-bar.dist-info"],
+            [],
+            [],
+            id="no version",
+        ),
+        pytest.param(
+            ["bleach-6.4.0.dist-info/licenses/bleach/_vendor/html5lib-1.1.dist-info"],
+            [],
+            # BUG: want only bleach, a dist-info folder inside another one is vendored
+            [
+                ("bleach", "bleach-6.4.0.dist-info"),
+                (
+                    "html5lib",
+                    "bleach-6.4.0.dist-info/licenses/bleach/_vendor/html5lib-1.1.dist-info",
+                ),
+            ],
+            id="dist-info folder inside another one",
+        ),
+        pytest.param(
+            [],
+            ["foo-1.0.dist-info"],
+            # BUG: want [], a file is not a dist-info folder
+            [("foo", "foo-1.0.dist-info")],
+            id="file named like a dist-info folder",
+        ),
+    ],
+)
+def test_find_dist_infos(
+    tmp_path: Path,
+    dirs: list[str],
+    files: list[str],
+    want: list[tuple[str, str]],
+) -> None:
+    # arrange
+    site_packages = tmp_path / "lib" / "site-packages"
+    site_packages.mkdir(parents=True)
+    for d in dirs:
+        (site_packages / d).mkdir(parents=True)
+    for f in files:
+        _ = (site_packages / f).write_text("")
+
+    # act
+    got = find_dist_infos(str(tmp_path))
+
+    # assert
+    assert got == [(DepName(name), site_packages / path) for name, path in want]
