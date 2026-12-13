@@ -96,7 +96,7 @@ from creosote.resolvers import DepsResolver
                 "six-1.17.0.data/scripts/tool.py,sha256=x,1",
                 "six-1.17.0.dist-info/RECORD,,",
             ],
-            [],  # BUG: want ["six"]
+            ["six"],
             id="top-level modules and non-package paths",
         ),
         pytest.param(
@@ -106,7 +106,7 @@ from creosote.resolvers import DepsResolver
                 "_brotli.cp312-win_amd64.pyd,sha256=x,1",
                 "brotli-1.2.1.dist-info/RECORD,,",
             ],
-            [],  # BUG: want ["brotli", "_brotli"]
+            ["brotli", "_brotli"],
             id="top-level extension modules",
         ),
         pytest.param(

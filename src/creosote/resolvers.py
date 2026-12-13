@@ -145,14 +145,15 @@ class DepsResolver:
 
     @staticmethod
     def import_names_from_record_lines(lines: list[str]) -> list[str]:
-        """Return the topmost regular packages listed in a RECORD file.
+        """Return the topmost regular packages and modules listed in a RECORD file.
 
         Directories without an __init__ module are treated as PEP 420
         namespace packages, so e.g. google/cloud/storage/__init__.py
         yields "google.cloud.storage" rather than "google". Modules
         directly inside a namespace package yield their own path, e.g.
         opentelemetry/propagators/textmap.py yields
-        "opentelemetry.propagators.textmap".
+        "opentelemetry.propagators.textmap". Top-level modules, e.g.
+        six.py, yield their own name.
         """
         modules: list[tuple[tuple[str, ...], str]] = []
         for line in lines:
@@ -160,7 +161,7 @@ class DepsResolver:
             # extension modules carry ABI tags, e.g. foo.cpython-312-x86_64-linux-gnu.so
             stem = filename[:-3] if filename.endswith(".py") else filename.split(".")[0]
             if (
-                path_dirs
+                (path_dirs or stem != "__init__")
                 and all(d.isidentifier() for d in path_dirs)
                 and filename.endswith((".py", ".so", ".pyd"))
                 and stem.isidentifier()

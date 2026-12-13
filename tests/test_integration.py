@@ -910,13 +910,11 @@ def test_top_level_module_named_unlike_dependency(
     actual_output = capsys.readouterr().err.splitlines()
 
     # assert
-    # BUG: want "No unused dependencies found! ✨" and exit code 0
     assert actual_output == [
         f"Found dependencies in {deps_filepath}: lru-dict",
-        "Oh no, bloated venv! 🤢 🪣",
-        "Unused dependencies found: lru-dict",
+        "No unused dependencies found! ✨",
     ]
-    assert exit_code == 1
+    assert exit_code == 0
 
 
 @pytest.mark.parametrize("use_django_settings_arg", [True, False])
