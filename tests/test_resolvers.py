@@ -434,6 +434,50 @@ def test_resolve_unused_dependency_names_across_venvs(
     assert got == []
 
 
+@pytest.mark.parametrize(
+    ["record", "top_level", "want_unused"],
+    [
+        pytest.param(
+            ["foo/__init__.py,,"],
+            ["bar"],
+            [],
+            id="RECORD and top_level.txt names",
+        ),
+        pytest.param(
+            [
+                "__editable__.foo-1.0.pth,,",
+                "__editable___foo_1_0_finder.py,,",
+            ],
+            ["bar"],
+            [],
+            id="top_level.txt names when RECORD has none",
+        ),
+    ],
+)
+def test_resolve_unused_dependency_names_record_and_top_level(
+    tmp_path: Path,
+    record: list[str],
+    top_level: list[str],
+    want_unused: list[str],
+) -> None:
+    # arrange
+    dist_info = tmp_path / "site-packages" / "foo-1.0.dist-info"
+    dist_info.mkdir(parents=True)
+    _ = (dist_info / "RECORD").write_text("\n".join(record))
+    _ = (dist_info / "top_level.txt").write_text("\n".join(top_level))
+    resolver = DepsResolver(
+        imports=[ImportInfo.from_module_name("bar")],
+        dependency_names=["foo"],
+        venvs=[str(tmp_path)],
+    )
+
+    # act
+    got = resolver.resolve_unused_dependency_names()
+
+    # assert
+    assert got == want_unused
+
+
 def test_resolve_unused_dependency_names_warns_about_missing_venv(
     tmp_path: Path,
 ) -> None:
