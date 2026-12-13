@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from creosote import cli
@@ -71,6 +73,70 @@ def test_get_redundant_excludes(
         exclude_deps=[DepName(n) for n in exclude_deps],
         deps_file="pyproject.toml",
     )
+
+    # assert
+    assert got == want
+
+
+@pytest.mark.parametrize(
+    ["args", "want"],
+    [
+        pytest.param([], 0, id="valid"),
+        pytest.param(
+            ["--deps-file", "missing.toml"],
+            1,  # BUG: want 2
+            id="missing deps file",
+        ),
+        pytest.param(
+            ["--deps-file", "deps.cfg"],
+            "NotImplementedError",  # BUG: want 2
+            id="unsupported deps file",
+        ),
+        pytest.param(
+            ["--section", "tool.foo"],
+            "TypeError",  # BUG: want 2
+            id="unsupported section",
+        ),
+        pytest.param(
+            ["--path", "missing"],
+            "FileNotFoundError",  # BUG: want 2
+            id="missing path",
+        ),
+        pytest.param(
+            ["--venv", "missing"],
+            0,  # BUG: want 2
+            id="missing venv",
+        ),
+        pytest.param(
+            ["--django-settings", "missing.py"],
+            0,  # BUG: want 2
+            id="missing django settings",
+        ),
+    ],
+)
+def test_main_invalid_configuration(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    args: list[str],
+    want: int | str,
+) -> None:
+    # arrange
+    _ = (tmp_path / "pyproject.toml").write_text(
+        "[project]\ndependencies = []\n\n[tool.foo]\nx = 1\n"
+    )
+    _ = (tmp_path / "deps.cfg").write_text("")
+    (tmp_path / "src").mkdir()
+    (tmp_path / ".venv").mkdir()
+    monkeypatch.chdir(tmp_path)
+
+    # act
+    got: int | str | None
+    try:
+        got = cli.main(["--venv", ".venv", "--path", "src", *args])
+    except SystemExit as e:
+        got = e.code
+    except (NotImplementedError, TypeError, FileNotFoundError) as e:
+        got = type(e).__name__
 
     # assert
     assert got == want
