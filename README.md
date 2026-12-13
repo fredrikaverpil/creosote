@@ -218,9 +218,9 @@ reported as warnings so you can see why the scan failed.
 
 ### Can I run Creosote on Jupyter notebook (\*.ipynb) files?
 
-Yes, any Jupyter notebook files will be temporarily converted to python files
-using [nbconvert](https://github.com/jupyter/nbconvert) and then Creosote will
-run on those.
+Yes, the code cells of any Jupyter notebook are exported as Python source using
+[nbconvert](https://github.com/jupyter/nbconvert), and Creosote scans that for
+imports.
 
 ### Can I run Creosote in a GitHub Action workflow?
 
