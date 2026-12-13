@@ -531,12 +531,14 @@ def test_resolve_unused_dependency_names_relative_venv(
         pytest.param(
             ["bleach-6.4.0.dist-info", "bleach/_vendor/html5lib-1.1.dist-info"],
             ["bleach/__init__.py", "bleach/_vendor/__init__.py"],
-            # BUG: want only bleach, a dist-info folder inside a package is vendored
-            [
-                ("html5lib", "bleach/_vendor/html5lib-1.1.dist-info"),
-                ("bleach", "bleach-6.4.0.dist-info"),
-            ],
+            [("bleach", "bleach-6.4.0.dist-info")],
             id="dist-info folder inside a package",
+        ),
+        pytest.param(
+            ["foo-1.0.dist-info"],
+            ["__init__.py"],
+            [("foo", "foo-1.0.dist-info")],
+            id="stray __init__.py in site-packages",
         ),
         pytest.param(
             ["google/foo-1.0.dist-info"],
