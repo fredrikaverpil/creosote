@@ -8,6 +8,8 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Literal, get_args, get_origin, get_type_hints
 
+from typing_extensions import override
+
 from creosote import parsers
 from creosote.__about__ import __version__
 
@@ -52,25 +54,21 @@ class CustomAppendAction(argparse.Action):
     value when the argument is specified for the first time.
     """
 
-    def __init__(  # type: ignore[no-untyped-def]
+    called_times: int = 0
+
+    @override
+    def __call__(
         self,
-        option_strings: list[str],
-        dest: str,
-        nargs: list[str] | None = None,
-        **kwargs,  # pyright: ignore[reportUnknownParameterType, reportMissingParameterType]
-    ):
-        """Initialize the action."""
-        self.called_times: int = 0
-        super().__init__(option_strings, dest, **kwargs)  # pyright: ignore[reportUnknownArgumentType]
-
-    def __call__(self, parser, namespace, values, option_string=None):  # type: ignore[no-untyped-def]  # pyright: ignore[reportMissingParameterType, reportImplicitOverride]
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: object,
+        option_string: str | None = None,
+    ) -> None:
         """When the argument is specified on the commandline."""
-        current_values = getattr(namespace, self.dest)  # pyright: ignore[reportAny]
-
-        if self.called_times == 0:
-            current_values = []
-
-        _ = current_values.append(values)  # pyright: ignore[reportUnknownMemberType]
+        current_values: list[object] = (
+            getattr(namespace, self.dest) if self.called_times else []
+        )
+        current_values.append(values)
         setattr(namespace, self.dest, current_values)
         self.called_times += 1
 
