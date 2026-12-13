@@ -229,6 +229,20 @@ Yes, the code cells of any Jupyter notebook are exported as Python source using
 [nbconvert](https://github.com/jupyter/nbconvert), and Creosote scans that for
 imports.
 
+### Can I use Creosote's output in a script?
+
+Yes, use `--format porcelain`. It prints only the unused dependencies to
+stdout, one per line, and nothing else. The exit code tells the outcome:
+
+| Exit code | Meaning                                                              |
+| --------- | -------------------------------------------------------------------- |
+| `0`       | No unused dependencies found.                                        |
+| `1`       | Unused dependencies found, or a `--use-feature fail-*` check failed. |
+| `2`       | Invalid configuration, with an error message on stderr.              |
+
+The `default` and `no-color` formats are meant for humans: their messages go to
+stderr and may change in any release.
+
 ### Can I run Creosote in a GitHub Action workflow?
 
 Yes, run it in a step after your virtual environment is set up, e.g.
