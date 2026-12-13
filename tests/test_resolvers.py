@@ -525,21 +525,13 @@ def test_resolve_unused_dependency_names_relative_venv(
         pytest.param(
             ["bleach-6.4.0.dist-info/licenses/bleach/_vendor/html5lib-1.1.dist-info"],
             [],
-            # BUG: want only bleach, a dist-info folder inside another one is vendored
-            [
-                ("bleach", "bleach-6.4.0.dist-info"),
-                (
-                    "html5lib",
-                    "bleach-6.4.0.dist-info/licenses/bleach/_vendor/html5lib-1.1.dist-info",
-                ),
-            ],
+            [("bleach", "bleach-6.4.0.dist-info")],
             id="dist-info folder inside another one",
         ),
         pytest.param(
             [],
             ["foo-1.0.dist-info"],
-            # BUG: want [], a file is not a dist-info folder
-            [("foo", "foo-1.0.dist-info")],
+            [],
             id="file named like a dist-info folder",
         ),
     ],

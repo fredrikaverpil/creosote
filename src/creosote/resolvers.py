@@ -1,3 +1,4 @@
+import os
 import pathlib
 import re
 from collections import defaultdict
@@ -34,14 +35,17 @@ def find_dist_infos(venv: str) -> list[tuple[DepName, Path]]:
         The folder name may contain case sensitive variations of the
         dependency name, like e.g. GitPython for gitpython.
     """
-    glob_str = "**/*.dist-info"
-    logger.debug(f"Gathering all {glob_str} paths in venv {venv}...")
+    logger.debug(f"Gathering all *.dist-info folders in venv {venv}...")
     dist_infos: list[tuple[DepName, Path]] = []
-    for dirpath in sorted(set(Path(venv).glob(glob_str))):
-        logger.debug(f"Found {dirpath}")
-        if match := DIST_INFO_PATTERN.fullmatch(dirpath.name):
-            dist_infos.append((DepName(match.group(1)), dirpath))
-    return dist_infos
+    for root, dirnames, _ in os.walk(Path(venv)):
+        for dirname in [d for d in dirnames if d.endswith(".dist-info")]:
+            # dist-info folders inside one are vendored, not installed
+            dirnames.remove(dirname)
+            dirpath = Path(root, dirname)
+            logger.debug(f"Found {dirpath}")
+            if match := DIST_INFO_PATTERN.fullmatch(dirname):
+                dist_infos.append((DepName(match.group(1)), dirpath))
+    return sorted(dist_infos, key=lambda dist_info: dist_info[1])
 
 
 class DepsResolver:
