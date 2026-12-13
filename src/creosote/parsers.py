@@ -482,6 +482,17 @@ def cell_as_python(source: str) -> str:
     return "\n".join(lines)
 
 
+def get_local_module_names(root: Path) -> set[str]:
+    """Return the names of the top-level modules and regular packages in root.
+
+    They come first on sys.path, so they shadow installed ones. A directory
+    without __init__.py does not: a regular package found later wins.
+    """
+    modules = {p.stem for p in root.glob("*.py") if p.is_file()}
+    packages = {p.parent.name for p in root.glob("*/__init__.py") if p.is_file()}
+    return modules | packages
+
+
 def get_module_names_from_code(paths: list[str]) -> list[ImportInfo]:
     resolved_paths: list[Path] = []
     imports: list[ImportInfo] = []
