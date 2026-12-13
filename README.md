@@ -71,7 +71,7 @@ You can configure creosote using commandline arguments or in your
 | `--suppress-exclude-warnings` | `false`       | Log redundant or not installed exclusions at debug level unless they cause the scan to fail. |
 | `--django-settings`           |               | The path to your Django settings file.                                                       |
 | `--use-feature`               |               | Enable an optional feature, see Features below.                                              |
-| `--format`                    | `default`     | The output format, valid values are `default`, `no-color` or `porcelain`.                    |
+| `--format`                    | `default`     | The output format, valid values are `default`, `no-color`, `porcelain` or `json` (unstable). |
 | `--verbose`                   | `false`       | Log debug messages.                                                                          |
 
 ### Using `pyproject.toml`
@@ -121,10 +121,10 @@ backward incompatible and may be removed/changed at any time. Some features may
 become mandatory for a target release version e.g. the next major release.
 Enable using `--use-feature <FEATURE>`. Use at your own risk!
 
-| Feature                           | Description                                                                                                                                                                                 | Target version |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `fail-excluded-and-not-installed` | When a dependency excluded from the scan (using `--exclude-dep`) is not installed in a given virtual environment, return with exit code 1. | N/A            |
-| `fail-redundant-excludes` | When excluding a dependency from the scan (using `--exclude-dep`) and if the exclusion is redundant — either because an import was detected (the dep would have been found as used anyway) or because the dep is a transitive dependency (not in the dependency spec at all) — return with exit code 1. | experimental |
+| Feature                           | Description                                                                                                                                                                                                                                                                                             | Target version |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `fail-excluded-and-not-installed` | When a dependency excluded from the scan (using `--exclude-dep`) is not installed in a given virtual environment, return with exit code 1.                                                                                                                                                              | N/A            |
+| `fail-redundant-excludes`         | When excluding a dependency from the scan (using `--exclude-dep`) and if the exclusion is redundant — either because an import was detected (the dep would have been found as used anyway) or because the dep is a transitive dependency (not in the dependency spec at all) — return with exit code 1. | experimental   |
 
 ### 😤 Known limitations
 
@@ -242,6 +242,11 @@ stdout, one per line, and nothing else. The exit code tells the outcome:
 
 The `default` and `no-color` formats are meant for humans: their messages go to
 stderr and may change in any release.
+
+`--format json` (unstable) prints the whole run as JSON on stdout: the
+configuration, each dependency with the import names found for it and the
+imports that matched, and the results. Its shape follows Creosote's internal
+data structures and may change in any release.
 
 ### Can I run Creosote in a GitHub Action workflow?
 

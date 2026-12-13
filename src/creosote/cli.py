@@ -1,3 +1,4 @@
+import dataclasses
 import sys
 from collections.abc import Sequence
 
@@ -72,12 +73,10 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     # Skip dependencies whose marker likely doesn't hold, also in exclude checks:
     # their excludes may be needed elsewhere
-    skipped = {
-        models.DepName(d)
-        for d in parsers.get_marked_deps_which_are_not_installed(
-            marked_deps=deps_reader.read_marked(), dist_infos=dist_infos
-        )
-    }
+    skipped_dep_names = parsers.get_marked_deps_which_are_not_installed(
+        marked_deps=deps_reader.read_marked(), dist_infos=dist_infos
+    )
+    skipped = {models.DepName(d) for d in skipped_dep_names}
     dependency_names = [d for d in dependency_names if models.DepName(d) not in skipped]
     checked_exclude_deps = [d for d in exclude_deps if d not in skipped]
 
@@ -136,10 +135,25 @@ def main(args_: Sequence[str] | None = None) -> int:
     for failed_feature in failed_features:
         logger.error(f"Failing due to {failed_feature}")
 
-    # Return with exit code
-    if unused_dependency_names or failed_features:
-        return 1
-    return 0
+    exit_code = 1 if unused_dependency_names or failed_features else 0
+
+    if args.format == "json":
+        formatters.print_json(
+            {
+                "config": dataclasses.asdict(args),
+                "dependencies": [
+                    dataclasses.asdict(d) for d in deps_resolver.dependencies
+                ],
+                "skipped": skipped_dep_names,
+                "excluded_and_not_installed": excluded_deps_and_not_installed,
+                "redundant_excludes": redundant_excludes,
+                "unused": unused_dependency_names,
+                "failed_features": failed_features,
+                "exit_code": exit_code,
+            }
+        )
+
+    return exit_code
 
 
 if __name__ == "__main__":

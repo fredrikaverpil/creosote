@@ -1,3 +1,4 @@
+import json
 import sys
 
 from loguru import logger
@@ -6,7 +7,7 @@ from loguru import logger
 def configure_logger(verbose: bool, format_: str) -> None:
     logger.remove()
 
-    if format_ == "porcelain":
+    if format_ in {"porcelain", "json"}:
         _ = logger.add(sys.stderr, level="CRITICAL")
         return
     if format_ == "no-color":
@@ -37,3 +38,7 @@ def print_results(unused_dependency_names: list[str], format_: str) -> None:
             )
     else:
         logger.info("No unused dependencies found! ✨")
+
+
+def print_json(result: dict[str, object]) -> None:
+    print(json.dumps(result, indent=2))

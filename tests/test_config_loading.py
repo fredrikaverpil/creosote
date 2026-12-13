@@ -157,7 +157,8 @@ def test_parse_args_unknown_config_key(
                 2,
                 (
                     "invalid value in [tool.creosote] in pyproject.toml: "
-                    "format = 'foo' (expected one of: default, no-color, porcelain)"
+                    "format = 'foo' "
+                    "(expected one of: default, no-color, porcelain, json)"
                 ),
             ),
             id="unknown format",

@@ -13,6 +13,7 @@ The general idea:
 
 """
 
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -1490,4 +1491,127 @@ def test_dependencies_with_marker_not_installed(
                 else ["No unused dependencies found! ✨"]
             ),
         ],
+    )
+
+
+def test_format_json(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+) -> None:
+    """Print config, dependencies and results as JSON on stdout only."""
+
+    # arrange
+
+    venv_path, site_packages_path = venv_manager.create_venv()
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="loguru",
+        contents=["loguru/__init__.py,sha256=abc,240"],
+    )
+    _ = venv_manager.create_top_level_txt(
+        site_packages_path=site_packages_path,
+        dependency_name="dotty_dict",
+        contents=["dotty_dict"],
+    )
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="yolo",
+        contents=["yolo/__init__.py,sha256=abc,240"],
+    )
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=[
+            "[project]",
+            "dependencies = [",
+            '"loguru",',
+            '"Dotty-Dict",',
+            '"toml",',
+            '"yolo",',
+            "\"appnope; sys_platform == 'darwin'\",",
+            "]",
+        ],
+    )
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/foo.py",
+        contents=[
+            "from loguru import logger",
+            "import dotty_dict as dd",
+            "import toml",
+        ],
+    )
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--exclude-dep",
+        "foo",
+        "--format",
+        "json",
+    ]
+
+    # act
+
+    exit_code = cli.main(args)
+    captured = capsys.readouterr()
+
+    # assert
+
+    assert (exit_code, json.loads(captured.out), captured.err) == (
+        1,
+        {
+            "config": {
+                "verbose": False,
+                "format": "json",
+                "paths": [str(source_file)],
+                "sections": ["project.dependencies"],
+                "exclude_deps": ["foo"],
+                "deps_file": str(deps_filepath),
+                "venvs": [str(venv_path)],
+                "features": [],
+                "django_settings": None,
+                "suppress_exclude_warnings": False,
+            },
+            "dependencies": [
+                {
+                    "name": {"given": "Dotty-Dict", "normalized": "dotty-dict"},
+                    "top_level_import_names": ["dotty_dict"],
+                    "record_import_names": None,
+                    "associated_imports": [
+                        {"module": [], "name": ["dotty_dict"], "alias": "dd"}
+                    ],
+                },
+                {
+                    "name": {"given": "loguru", "normalized": "loguru"},
+                    "top_level_import_names": None,
+                    "record_import_names": ["loguru"],
+                    "associated_imports": [
+                        {"module": ["loguru"], "name": ["logger"], "alias": None}
+                    ],
+                },
+                {
+                    "name": {"given": "toml", "normalized": "toml"},
+                    "top_level_import_names": None,
+                    "record_import_names": None,
+                    "associated_imports": [
+                        {"module": [], "name": ["toml"], "alias": None}
+                    ],
+                },
+                {
+                    "name": {"given": "yolo", "normalized": "yolo"},
+                    "top_level_import_names": None,
+                    "record_import_names": ["yolo"],
+                    "associated_imports": [],
+                },
+            ],
+            "skipped": ["appnope"],
+            "excluded_and_not_installed": ["foo"],
+            "redundant_excludes": ["foo"],
+            "unused": ["yolo"],
+            "failed_features": [],
+            "exit_code": 1,
+        },
+        "",
     )
