@@ -1368,3 +1368,92 @@ def test_exclude_dep_with_different_case(
         "No unused dependencies found! ✨",
     ]
     assert exit_code == 0
+
+
+@pytest.mark.parametrize("exclude", [False, True])
+def test_dependencies_whose_marker_does_not_hold(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    exclude: bool,
+) -> None:
+    """Test that dependencies whose marker doesn't hold are skipped.
+
+    Their excludes are neither redundant nor excluded and not installed.
+    """
+
+    # arrange
+
+    venv_path, site_packages_path = venv_manager.create_venv()
+    _ = venv_manager.create_pyvenv_cfg(venv_path, ["version = 3.11.4"])
+
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=[
+            "[project]",
+            "dependencies = [",
+            '  "loguru",',
+            "  \"pyobjc-core; sys_platform == 'plan9'\",",
+            "  \"tomli; python_version < '3.11'\",",
+            "]",
+        ],
+    )
+
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="loguru",
+        contents=["loguru/__init__.py,sha256=x,1"],
+    )
+
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/foo.py",
+        contents=["import loguru"],
+    )
+
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--format",
+        "no-color",
+    ]
+    if exclude:
+        args.extend(
+            [
+                "--exclude-dep",
+                "pyobjc-core",
+                "--exclude-dep",
+                "tomli",
+                "--use-feature",
+                "fail-excluded-and-not-installed",
+                "--use-feature",
+                "fail-redundant-excludes",
+            ]
+        )
+
+    # act
+
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+
+    assert (exit_code, actual_output) == (
+        0,
+        [
+            *(
+                [
+                    "Feature(s) enabled: fail-excluded-and-not-installed, "
+                    + "fail-redundant-excludes"
+                ]
+                if exclude
+                else []
+            ),
+            'Skipping pyobjc-core: marker doesn\'t hold: sys_platform == "plan9"',
+            'Skipping tomli: marker doesn\'t hold: python_version < "3.11"',
+            f"Found dependencies in {deps_filepath}: loguru",
+            "No unused dependencies found! ✨",
+        ],
+    )

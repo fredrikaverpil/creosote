@@ -54,22 +54,12 @@ else:
 
 # (exit code, unused dependencies) per platform.
 #
-# BUG: every platform should give (0, []): no venv is bloated, as each
-# dependency installed on a platform is imported there. Each gives (1, ...)
-# instead, reporting the other platforms' dependencies whose import name
-# differs from their name. They aren't installed, so their import name is
-# guessed from their name, and the guess misses:
-#
-#   win32:  pyobjc-core (objc), python-xlib (Xlib)
-#   darwin: python-xlib (Xlib), pywin32-ctypes (win32ctypes)
-#   linux:  pyobjc-core (objc), pywin32-ctypes (win32ctypes)
-#
 # python-dateutil counts as used on every platform, as the `if` isn't
 # evaluated, though only win32 imports it.
-WANT = {
-    "win32": (1, ["pyobjc-core", "python-xlib"]),
-    "darwin": (1, ["python-xlib", "pywin32-ctypes"]),
-    "linux": (1, ["pyobjc-core", "pywin32-ctypes"]),
+WANT: dict[str, tuple[int, list[str]]] = {
+    "win32": (0, []),
+    "darwin": (0, []),
+    "linux": (0, []),
 }
 
 

@@ -3,7 +3,7 @@ from collections.abc import Sequence
 
 from loguru import logger
 
-from creosote import formatters, models, parsers, resolvers
+from creosote import formatters, markers, models, parsers, resolvers
 from creosote.__about__ import __version__
 from creosote.config import Features, fail_fast, parse_args
 
@@ -66,12 +66,17 @@ def main(args_: Sequence[str] | None = None) -> int:
         deps_file=args.deps_file,
         sections=args.sections,
         exclude_deps=exclude_deps,
+        environments=markers.marker_environments(args.venvs),
     )
     dependency_names = deps_reader.read()
 
+    # Excludes of dependencies dropped by their marker may be needed elsewhere
+    dropped = {models.DepName(d) for d in deps_reader.read_dropped()}
+    checked_exclude_deps = [d for d in exclude_deps if d not in dropped]
+
     # Find excluded dependencies that are not installed
     excluded_deps_and_not_installed = parsers.get_excluded_deps_which_are_not_installed(
-        excluded_deps=exclude_deps,
+        excluded_deps=checked_exclude_deps,
         venvs=args.venvs,
         warn=not args.suppress_exclude_warnings or fail_not_installed,
     )
@@ -96,7 +101,7 @@ def main(args_: Sequence[str] | None = None) -> int:
         get_redundant_excludes(
             all_dep_names=set(declared),
             unused_dep_names=set(unused),
-            exclude_deps=exclude_deps,
+            exclude_deps=checked_exclude_deps,
             deps_file=args.deps_file,
             warn=not args.suppress_exclude_warnings or fail_redundant,
         )

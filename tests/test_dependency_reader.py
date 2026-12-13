@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from packaging.markers import default_environment
 
 from creosote.models import DepName
 from creosote.parsers import DependencyReader
@@ -281,6 +282,138 @@ def test_read_declared_more_than_once(
 
     # act
     got = reader.read()
+
+    # assert
+    assert got == want
+
+
+def environment(sys_platform: str, python_full_version: str) -> dict[str, str]:
+    """Return a marker environment, host values aside from the given ones."""
+    host = {key: str(value) for key, value in default_environment().items()}
+    major, minor, _ = python_full_version.split(".")
+    return host | {
+        "sys_platform": sys_platform,
+        "python_version": f"{major}.{minor}",
+        "python_full_version": python_full_version,
+    }
+
+
+LINUX_311 = environment("linux", "3.11.17")
+
+
+@pytest.mark.parametrize(
+    ["contents", "sections", "environments", "want"],
+    [
+        pytest.param(
+            "[project]\ndependencies = [\"a; sys_platform == 'win32'\"]\n",
+            ["project.dependencies"],
+            None,
+            (["a"], []),
+            id="without environments",
+        ),
+        pytest.param(
+            "[project]\ndependencies = [\n"
+            + "  \"a; sys_platform == 'win32'\",\n"
+            + "  \"b; sys_platform == 'linux'\",\n"
+            + '  "c",\n'
+            + "]\n",
+            ["project.dependencies"],
+            [LINUX_311],
+            (["b", "c"], ["a"]),
+            id="platform",
+        ),
+        pytest.param(
+            "[project]\ndependencies = [\n"
+            + "  \"a; python_version >= '3.13'\",\n"
+            + "  \"b; python_version < '3.10'\",\n"
+            + "]\n",
+            ["project.dependencies"],
+            [LINUX_311, environment("linux", "3.13.1")],
+            (["a"], ["b"]),
+            id="holds in any environment",
+        ),
+        pytest.param(
+            "[project]\ndependencies = [\"a; python_full_version >= '3.11.5'\"]\n",
+            ["project.dependencies"],
+            [environment("linux", "3.11.0"), environment("linux", "3.11.99")],
+            (["a"], []),
+            id="X.Y only",
+        ),
+        pytest.param(
+            "[project]\ndependencies = [\n"
+            + "  \"numpy; python_version < '3.14'\",\n"
+            + "  \"numpy; python_version >= '3.14'\",\n"
+            + "]\n",
+            ["project.dependencies"],
+            [LINUX_311],
+            (["numpy"], []),
+            id="also declared with a marker that holds",
+        ),
+        pytest.param(
+            "[project]\ndependencies = [\n"
+            + "  \"a; extra == 'cli'\",\n"
+            + "  \"b; extra == 'cli' and sys_platform == 'win32'\",\n"
+            + "  \"c; 'cli' in extras\",\n"
+            + "  \"d; 'dev' in dependency_groups\",\n"
+            + "]\n",
+            ["project.dependencies"],
+            [LINUX_311],
+            (["a", "b", "c", "d"], []),
+            id="install request markers",
+        ),
+        pytest.param(
+            "[project.optional-dependencies]\n"
+            + 'cli = ["a; sys_platform == \'win32\'", "b"]\n',
+            ["project.optional-dependencies"],
+            [LINUX_311],
+            (["b"], ["a"]),
+            id="pep 621 optional dependencies",
+        ),
+        pytest.param(
+            "[dependency-groups]\n"
+            + "dev = [\"a; sys_platform == 'win32'\", \"b\", {include-group = 'x'}]\n",
+            ["dependency-groups"],
+            [LINUX_311],
+            (["b"], ["a"]),
+            id="pep 735",
+        ),
+        pytest.param(
+            "[tool.pdm.dev-dependencies]\n"
+            + 'dev = ["a; sys_platform == \'win32\'", "b"]\n',
+            ["tool.pdm.dev-dependencies"],
+            [LINUX_311],
+            (["b"], ["a"]),
+            id="pdm",
+        ),
+        pytest.param(
+            "[tool.poetry.dependencies]\n"
+            + "a = { version = '*', markers = \"sys_platform == 'win32'\" }\n",
+            ["tool.poetry.dependencies"],
+            [LINUX_311],
+            (["a"], []),
+            id="poetry markers not evaluated",
+        ),
+    ],
+)
+def test_read_with_environments(
+    tmp_path: Path,
+    contents: str,
+    sections: list[str],
+    environments: list[dict[str, str]] | None,
+    want: tuple[list[str], list[str]],
+) -> None:
+    # arrange
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text(contents)
+    reader = DependencyReader(
+        deps_file=str(deps_file),
+        sections=sections,
+        exclude_deps=[],
+        environments=environments,
+    )
+
+    # act
+    got = (reader.read(), reader.read_dropped())
 
     # assert
     assert got == want

@@ -88,11 +88,17 @@ django-settings = "myproject/settings.py"
 ## 🤔 How this works
 
 The creosote tool will first scan the given python file(s) for all its imports.
-Then it fetches all dependency names (from the dependencies spec file). Finally,
-all imports are associated with their corresponding dependency name (requires
-the virtual environment for resolving and the ability to read the dependency's
-`RECORD` or `top_level.txt` file). If a dependency does not have any imports
-associated, it is considered unused.
+Then it fetches all dependency names (from the dependencies spec file).
+Dependencies whose
+[environment marker](https://packaging.python.org/en/latest/specifications/dependency-specifiers/#environment-markers)
+doesn't hold for the virtual environment are skipped, e.g.
+`pyobjc-core; sys_platform == 'darwin'` on Linux: the platform comes from the
+running machine, the Python version from the venv's `pyvenv.cfg`. Only markers
+in `pyproject.toml` (PEP 621, PEP 735, PDM) are evaluated. Finally, all imports
+are associated with their corresponding dependency name (requires the virtual
+environment for resolving and the ability to read the dependency's `RECORD` or
+`top_level.txt` file). If a dependency does not have any imports associated, it
+is considered unused.
 
 Creosote also scans the Django settings `INSTALLED_APPS` and `MIDDLEWARE` lists
 when the option `--django-settings` argument is used.
@@ -118,12 +124,6 @@ Enable using `--use-feature <FEATURE>`. Use at your own risk!
 - `importlib` imports are not detected by the AST parser (a great first
   contribution for anyone inclined 😄, reach out or start looking at
   `parsers.py:get_module_info_from_python_file`.
-- A dependency whose environment marker doesn't hold for the virtual
-  environment, e.g. `pyobjc-core; sys_platform == 'darwin'` on Linux, isn't
-  installed, so its import name is guessed from its name. If it's imported
-  under another name (here `objc`), it's reported unused
-  ([#451](https://github.com/fredrikaverpil/creosote/issues/451)). Work around
-  it with `--exclude-dep`.
 
 ## 🥧 History and ambition
 

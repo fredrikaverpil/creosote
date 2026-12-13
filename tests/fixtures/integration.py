@@ -16,6 +16,12 @@ class VenvManager:
         site_packages_path.mkdir(parents=True)
         return venv_path, site_packages_path
 
+    def create_pyvenv_cfg(self, venv_path: Path, contents: list[str]) -> Path:
+        """Create the pyvenv.cfg file of a virtual environment."""
+        pyvenv_cfg_path = venv_path / "pyvenv.cfg"
+        _ = pyvenv_cfg_path.write_text("\n".join(contents))
+        return pyvenv_cfg_path
+
     def create_deps_file(
         self,
         relative_filepath: str,

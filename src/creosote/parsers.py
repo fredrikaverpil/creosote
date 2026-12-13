@@ -1,4 +1,5 @@
 import ast
+import re
 import tempfile
 import tomllib
 from collections import deque
@@ -91,6 +92,10 @@ def is_dict_of_union(
     return all(isinstance(v, (str, dict)) for v in var.values())
 
 
+# Marker variables set by what was requested at install.
+INSTALL_REQUEST_MARKER = re.compile(r"\b(extra|extras|dependency_groups)\b")
+
+
 class DependencyReader:
     """Read dependencies from various dependency file formats."""
 
@@ -99,13 +104,21 @@ class DependencyReader:
         deps_file: str,
         sections: list[str],
         exclude_deps: list[DepName],
+        environments: list[dict[str, str]] | None = None,
     ) -> None:
+        """Read dependencies from deps_file.
+
+        With environments, PEP 508 dependency strings whose marker holds in
+        none of them are dropped.
+        """
         always_excluded_deps = [DepName("python")]  # occurs in Poetry setup
 
         self.deps_file: str = deps_file
         self.sections: list[str] = sections
         self.exclude_deps: list[DepName] = exclude_deps + always_excluded_deps
+        self.environments: list[dict[str, str]] | None = environments
         self._all_dep_names: list[str] | None = None
+        self._dropped_dep_names: list[str] = []
 
     def read(self) -> list[str]:
         """Read dependency names from the spec file, with exclusions applied."""
@@ -132,6 +145,15 @@ class DependencyReader:
             unique = dict.fromkeys(DepName(d) for d in self._parse())
             self._all_dep_names = [d.given for d in unique]
         return self._all_dep_names
+
+    def read_dropped(self) -> list[str]:
+        """Read names of dependencies dropped as their marker holds nowhere.
+
+        A dependency also declared with a marker that holds is not dropped.
+        """
+        kept = {DepName(d) for d in self.read_all()}
+        unique = dict.fromkeys(DepName(d) for d in self._dropped_dep_names)
+        return [d.given for d in unique if d not in kept]
 
     def _parse(self) -> list[str]:
         if self.deps_file.endswith(".toml") or self.deps_file.endswith("Pipfile"):
@@ -162,15 +184,7 @@ class DependencyReader:
         else:
             raise TypeError("Unexpected dependency format, list expected.")
 
-        section_deps: list[PackageName] = []
-        for dep_string in dep_strings:
-            parsed_dep = self.parse_dep_string(dep_string)
-            if parsed_dep:
-                section_deps.append(parsed_dep)
-            else:
-                logger.warning(f"Could not parse dependency string: {dep_string}")
-
-        return section_deps
+        return self.get_deps_from_dep_strings(dep_strings)
 
     def get_deps_from_pep735_toml(
         self, section_contents: PEP735Types
@@ -197,13 +211,17 @@ class DependencyReader:
         else:
             raise TypeError("Unexpected dependency format, list expected.")
 
+        return self.get_deps_from_dep_strings(dep_strings)
+
+    def get_deps_from_dep_strings(self, dep_strings: list[str]) -> list[PackageName]:
+        """Get dependency names from PEP 508 dependency strings."""
         section_deps: list[PackageName] = []
         for dep_string in dep_strings:
             parsed_dep = self.parse_dep_string(dep_string)
-            if parsed_dep:
-                section_deps.append(parsed_dep)
-            else:
+            if not parsed_dep:
                 logger.warning(f"Could not parse dependency string: {dep_string}")
+            elif self.marker_holds(dep_string):
+                section_deps.append(parsed_dep)
 
         return section_deps
 
@@ -276,6 +294,25 @@ class DependencyReader:
         """Read dependency names from requirements.txt-format file."""
         dep_from_req = RequirementsFile.from_file(deps_file).requirements
         return sorted([dep.name for dep in dep_from_req if dep.name is not None])
+
+    def marker_holds(self, dep: str) -> bool:
+        """Return whether the marker of PEP 508 dependency string dep holds.
+
+        True without environments or marker, if the marker holds in any
+        environment, or if it uses extra, extras or dependency_groups, as what
+        was requested at install is unknown.
+        """
+        if self.environments is None:
+            return True
+        requirement = Requirement(dep)
+        marker = requirement.marker
+        if marker is None or INSTALL_REQUEST_MARKER.search(str(marker)):
+            return True
+        if any(marker.evaluate(env) for env in self.environments):
+            return True
+        logger.info(f"Skipping {requirement.name}: marker doesn't hold: {marker}")
+        self._dropped_dep_names.append(requirement.name)
+        return False
 
     @staticmethod
     def parse_dep_string(dep: str) -> str | None:
