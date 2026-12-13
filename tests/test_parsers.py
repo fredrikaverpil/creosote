@@ -15,6 +15,23 @@ from creosote.parsers import (
 from creosote.resolvers import find_dist_infos
 
 
+def test_get_module_names_from_code_scans_directory_in_sorted_order(
+    tmp_path: Path,
+) -> None:
+    for relative_path in ["z.py", "m.py", "a/b.py"]:
+        path = tmp_path / relative_path
+        path.parent.mkdir(exist_ok=True)
+        _ = path.write_text(f"import {path.stem}\n")
+
+    result = get_module_names_from_code([str(tmp_path)])
+
+    assert result == [
+        ImportInfo(module=(), name=("b",)),
+        ImportInfo(module=(), name=("m",)),
+        ImportInfo(module=(), name=("z",)),
+    ]
+
+
 def test_get_module_names_from_code_dedupes_in_first_seen_order(
     tmp_path: Path,
 ) -> None:
