@@ -70,6 +70,28 @@ AllSupportedTypes = (
 )
 
 
+TOML_SECTION_PREFIXES = (
+    "project.",
+    "tool.pdm",
+    "dependency-groups",
+    "tool.poetry",
+    "packages",
+    "dev-packages",
+)
+
+
+def is_toml_deps_file(deps_file: str) -> bool:
+    return deps_file.endswith((".toml", "Pipfile"))
+
+
+def is_requirements_deps_file(deps_file: str) -> bool:
+    return deps_file.endswith((".txt", ".in"))
+
+
+def is_supported_section(section: str) -> bool:
+    return section.startswith(TOML_SECTION_PREFIXES)
+
+
 def is_list_type(var: AllSupportedTypes) -> TypeGuard[PEP621Type1]:
     return isinstance(var, list)
 
@@ -165,9 +187,9 @@ class DependencyReader:
         return [d.given for d in marked if d not in unmarked]
 
     def _parse(self) -> list[str]:
-        if self.deps_file.endswith(".toml") or self.deps_file.endswith("Pipfile"):
+        if is_toml_deps_file(self.deps_file):
             return self.read_toml(self.deps_file, self.sections)
-        elif self.deps_file.endswith(".txt") or self.deps_file.endswith(".in"):
+        elif is_requirements_deps_file(self.deps_file):
             return self.read_requirements(self.deps_file)
         else:
             raise NotImplementedError(

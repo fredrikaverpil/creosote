@@ -8,8 +8,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Literal, get_args
 
-from loguru import logger
-
+from creosote import parsers
 from creosote.__about__ import __version__
 
 
@@ -192,7 +191,10 @@ def parse_args(args: Sequence[str] | None) -> Config:
     parsed_args = parser.parse_args(args)
     if config_error:
         parser.error(config_error)
-    return Config(**vars(parsed_args))  # pyright: ignore[reportAny]
+    config = Config(**vars(parsed_args))  # pyright: ignore[reportAny]
+    if error := find_config_error(config):
+        parser.error(error)
+    return config
 
 
 def load_defaults(src: str | Path = "pyproject.toml") -> Config:
@@ -218,13 +220,29 @@ def load_defaults(src: str | Path = "pyproject.toml") -> Config:
     return Config(**creosote_config)  # pyright: ignore[reportAny]
 
 
-def fail_fast(args: Config) -> bool:
-    """Check if we should fail fast."""
-    if is_missing_file(args.deps_file):
-        logger.error(f"File not found: {args.deps_file}")
-        return True
-    return False
+def find_deps_file_error(config: Config) -> str | None:
+    """Return why the deps file or a section in config cannot be used."""
+    if not Path(config.deps_file).is_file():
+        return f"deps file not found: {config.deps_file}"
+    if parsers.is_toml_deps_file(config.deps_file):
+        for section in config.sections:
+            if not parsers.is_supported_section(section):
+                return f"unsupported section: {section}"
+    elif not parsers.is_requirements_deps_file(config.deps_file):
+        return f"unsupported deps file: {config.deps_file}"
+    return None
 
 
-def is_missing_file(file_path: str) -> bool:
-    return not Path(file_path).is_file()
+def find_config_error(config: Config) -> str | None:
+    """Return the first file, path or section in config that cannot be used."""
+    if error := find_deps_file_error(config):
+        return error
+    for path in config.paths:
+        if not Path(path).exists():
+            return f"path not found: {path}"
+    for venv in config.venvs:
+        if not Path(venv).is_dir():
+            return f"virtual environment not found: {venv}"
+    if config.django_settings and not Path(config.django_settings).is_file():
+        return f"django settings not found: {config.django_settings}"
+    return None

@@ -5,7 +5,7 @@ from loguru import logger
 
 from creosote import formatters, models, parsers, resolvers
 from creosote.__about__ import __version__
-from creosote.config import Features, fail_fast, parse_args
+from creosote.config import Features, parse_args
 
 
 def get_redundant_excludes(
@@ -34,8 +34,6 @@ def get_redundant_excludes(
 
 def main(args_: Sequence[str] | None = None) -> int:
     args = parse_args(args_)
-    if fail_fast(args):
-        return 1
     formatters.configure_logger(verbose=args.verbose, format_=args.format)
 
     logger.debug(f"Creosote version: {__version__}")
