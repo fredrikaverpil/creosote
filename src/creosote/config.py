@@ -23,7 +23,7 @@ class Config:
     """
 
     verbose: bool = False
-    format: Literal["default", "no-color", "porcelain"] = "default"
+    format: Literal["default", "no-color", "porcelain", "json"] = "default"
     paths: list[str] = field(default_factory=lambda: ["src"])
     sections: list[str] = field(default_factory=lambda: ["project.dependencies"])
     exclude_deps: list[str] = field(default_factory=list)
@@ -104,7 +104,7 @@ def parse_args(args: Sequence[str] | None) -> Config:
         dest="format",
         choices=get_args(Config.__annotations__["format"]),
         default=defaults.format,
-        help="output format",
+        help="output format (json is unstable)",
     )
     _ = parser.add_argument(
         "-V",
