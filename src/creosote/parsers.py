@@ -1,4 +1,7 @@
 import ast
+import json
+import re
+import textwrap
 import tomllib
 from collections import deque
 from collections.abc import Generator
@@ -76,6 +79,19 @@ TOML_SECTION_PREFIXES = (
     "packages",
     "dev-packages",
 )
+# Start of a line of IPython syntax: a magic (`%cmd`, `%%cmd`) or shell command
+# (`!cmd`), maybe assigned (`x = !cmd`), or help (`?obj`, `obj?`, `obj??`); not
+# the `%` and `!=` operators of a continued expression
+IPYTHON_LINE = re.compile(
+    r"""
+    ^\s*(?:
+        (?:[A-Za-z_][\w.]*\s*=\s*)?(?:%%?[A-Za-z]|!(?!=))
+      | \?
+      | [A-Za-z_][\w.]*\?\??\s*$
+    )
+    """,
+    re.VERBOSE,
+)
 
 
 def is_toml_deps_file(deps_file: str) -> bool:
@@ -112,7 +128,7 @@ def is_pep621_dict_of_lists(
 
 
 def is_dict_of_objects(value: object) -> TypeGuard[dict[str, object]]:
-    """Return whether value is a TOML table, typed for lookups by key."""
+    """Return whether value is a TOML table or JSON object, typed for key lookups."""
     return isinstance(value, dict)
 
 
@@ -373,18 +389,18 @@ def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, N
         https://stackoverflow.com/a/9049549/2448495
     """
     if Path(path).suffix == ".ipynb":
-        source = read_notebook_as_python(path)
+        sources = read_notebook_cells(path)
     else:
         with open(path, encoding="utf-8", errors="replace") as fh:
-            source = fh.read()
+            sources = {path: fh.read()}
 
-    root = None
-    try:
-        root = ast.parse(source, path)
-    except SyntaxError as e:
-        logger.warning(f"Syntax error, cannot AST-parse {path}: {e}")
+    for name, source in sources.items():
+        try:
+            root = ast.parse(source, path)
+        except SyntaxError as e:
+            logger.warning(f"Syntax error, cannot AST-parse {name}: {e}")
+            continue
 
-    if root:
         for node in iter_statements(root):
             if isinstance(node, ast.Import):
                 module: tuple[str, ...] = ()
@@ -401,22 +417,69 @@ def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, N
                 )
 
 
-def read_notebook_as_python(path: str) -> str:
-    """Return the code cells of a Jupyter notebook as Python source."""
-    # Imported here, as nbconvert is slow to import. With Python 3.15+,
-    # module-level `lazy import` (PEP 810) would do instead.
-    import nbformat  # noqa: PLC0415
-    from nbconvert import PythonExporter  # noqa: PLC0415
+def as_list(value: object) -> list[object]:
+    """Return value if it is a list, else an empty list."""
+    return cast(list[object], value) if isinstance(value, list) else []
 
-    with open(path, encoding="utf-8") as f:
-        notebook_content = nbformat.read(  # type: ignore[no-untyped-call]  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
-            f,
-            as_version=4,
-        )
-    body, _ = PythonExporter().from_notebook_node(  # type: ignore[no-untyped-call]
-        notebook_content  # pyright: ignore[reportUnknownArgumentType]
-    )
-    return body
+
+def read_notebook_cells(path: str) -> dict[str, str]:
+    """Return the code cells of a Jupyter notebook as Python sources.
+
+    Keys are `<path> (cell <n>)`, counting all cells from 1. Returns an empty
+    dict, with a warning, if the file cannot be read as a notebook.
+    """
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            notebook = cast(object, json.load(f))
+    except ValueError as e:
+        logger.warning(f"Cannot read notebook {path}: {e}")
+        return {}
+    if not is_dict_of_objects(notebook):
+        logger.warning(f"Cannot read notebook {path}: not a JSON object")
+        return {}
+
+    # nbformat 3 nests cells in worksheets
+    worksheets = [
+        ws for ws in as_list(notebook.get("worksheets")) if is_dict_of_objects(ws)
+    ]
+    cells = as_list(notebook.get("cells")) + [
+        cell for ws in worksheets for cell in as_list(ws.get("cells"))
+    ]
+
+    sources: dict[str, str] = {}
+    for number, cell in enumerate(cells, start=1):
+        if not is_dict_of_objects(cell) or cell.get("cell_type") != "code":
+            continue
+        # nbformat 3 keeps code in `input`
+        source = cell.get("source", cell.get("input"))
+        if not isinstance(source, str):  # a list of lines
+            source = "".join(line for line in as_list(source) if isinstance(line, str))
+        sources[f"{path} (cell {number})"] = cell_as_python(source)
+    return sources
+
+
+def cell_as_python(source: str) -> str:
+    """Return the source of a notebook cell as Python.
+
+    The cell is dedented, as IPython does. Lines of IPython syntax become `pass`
+    statements, and their `\\` continuation lines comments.
+    """
+    lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    if lines[0].lstrip().startswith("%%"):
+        lines[0] = ""  # cell magic; the rest of the cell is its body
+    lines = textwrap.dedent("\n".join(lines)).split("\n")
+
+    continued = False
+    for i, line in enumerate(lines):
+        if continued:
+            lines[i] = f"# {line}"
+        elif IPYTHON_LINE.match(line):
+            code = line.lstrip()
+            lines[i] = f"{line[: len(line) - len(code)]}pass  # {code}"
+        else:
+            continue
+        continued = line.endswith("\\")
+    return "\n".join(lines)
 
 
 def get_module_names_from_code(paths: list[str]) -> list[ImportInfo]:

@@ -36,8 +36,6 @@ def test_creosote_project_success(
     venv_path, site_packages_path = venv_manager.create_venv()
     for dependency_name in [
         "loguru",
-        "nbconvert",
-        "nbformat",
         "pip-requirements-parser",
     ]:
         _ = venv_manager.create_record(
@@ -68,7 +66,7 @@ def test_creosote_project_success(
 
     expected_found_line = (
         "Found dependencies in pyproject.toml: "
-        + "loguru, nbconvert, nbformat, packaging, "
+        + "loguru, packaging, "
         + "pip-requirements-parser, typing-extensions"
     )
     assert expected_found_line in actual_output

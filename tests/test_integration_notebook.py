@@ -18,14 +18,14 @@ def test_jupyter_ok(
     deps_file_contents = [
         "[project]",
         "dependencies = [",
-        '"nbconvert",',
-        '"nbformat",',
+        '"loguru",',
+        '"packaging",',
         "]",
     ]
 
     installed_dependencies = [
-        "nbconvert",
-        "nbformat",
+        "loguru",
+        "packaging",
     ]
 
     for dependency_name in installed_dependencies:
@@ -74,7 +74,7 @@ def test_jupyter_ok(
 
     # assert
     assert actual_output == [
-        f"Found dependencies in {deps_filepath}: nbconvert, nbformat",
+        f"Found dependencies in {deps_filepath}: loguru, packaging",
         "No unused dependencies found! ✨",
     ]
     assert exit_code == 0
