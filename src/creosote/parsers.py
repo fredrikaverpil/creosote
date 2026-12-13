@@ -453,15 +453,8 @@ def get_module_names_from_code(paths: list[str]) -> list[ImportInfo]:
     return imports_with_dupes_removed
 
 
-def get_installed_dependency_names(venv: str) -> list[str]:
-    dep_names: list[str] = []
-    for path in Path(venv).glob("**/*.dist-info"):
-        dep_names.append(path.name.split("-")[0])
-    return dep_names
-
-
 def get_marked_deps_which_are_not_installed(
-    marked_deps: list[str], venvs: list[str]
+    marked_deps: list[str], dist_infos: dict[str, list[tuple[DepName, Path]]]
 ) -> list[str]:
     """Return dependencies declared with a marker, installed in none of the venvs.
 
@@ -469,9 +462,7 @@ def get_marked_deps_which_are_not_installed(
     """
     if not marked_deps:
         return []
-    installed = {
-        DepName(n) for venv in venvs for n in get_installed_dependency_names(venv)
-    }
+    installed = {name for infos in dist_infos.values() for name, _ in infos}
     not_installed = [d for d in marked_deps if DepName(d) not in installed]
     for dep in not_installed:
         logger.info(f"Skipping {dep}: declared with a marker, not installed")
@@ -479,14 +470,16 @@ def get_marked_deps_which_are_not_installed(
 
 
 def get_excluded_deps_which_are_not_installed(
-    excluded_deps: list[DepName], venvs: list[str], *, warn: bool = True
+    excluded_deps: list[DepName],
+    dist_infos: dict[str, list[tuple[DepName, Path]]],
+    *,
+    warn: bool = True,
 ) -> list[str]:
     if not excluded_deps:
         return []
 
-    installed_per_venv = [
-        {DepName(n) for n in get_installed_dependency_names(venv)} for venv in venvs
-    ]
+    venvs = list(dist_infos)
+    installed_per_venv = [{name for name, _ in infos} for infos in dist_infos.values()]
     # name as given -> venvs lacking it
     lacking_venvs: dict[str, list[str]] = {}
     for excluded_dep in excluded_deps:

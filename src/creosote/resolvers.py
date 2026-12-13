@@ -1,4 +1,4 @@
-import pathlib
+import os
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -18,13 +18,43 @@ VERSION_PATTERN_STR = (
     r"(?:\+[a-z0-9]+(?:[-_\.][a-z0-9]+)*)?"  # local
 )
 
+# Capture package names before PEP 440 compliant versions.
+# Package name allows letters, numbers, underscore, dot, hyphen.
+# Version part uses the non-capturing pattern defined above.
+# re.IGNORECASE handles version specifier case (e.g., rc vs RC).
+DIST_INFO_PATTERN = re.compile(
+    rf"([\w\.-]+)-(?:{VERSION_PATTERN_STR})\.dist-info", re.IGNORECASE
+)
+
+
+def find_dist_infos(venv: str) -> list[tuple[DepName, Path]]:
+    """Return the dependency name and path of each dist-info folder in the venv.
+
+    Note:
+        The folder name may contain case sensitive variations of the
+        dependency name, like e.g. GitPython for gitpython.
+    """
+    logger.debug(f"Gathering all *.dist-info folders in venv {venv}...")
+    dist_infos: list[tuple[DepName, Path]] = []
+    for root, dirnames, _ in os.walk(Path(venv)):
+        dist_info_dirnames = [d for d in dirnames if d.endswith(".dist-info")]
+        # site-packages: dist-info folders below it are vendored
+        if dist_info_dirnames:
+            dirnames.clear()
+        for dirname in dist_info_dirnames:
+            dirpath = Path(root, dirname)
+            logger.debug(f"Found {dirpath}")
+            if match := DIST_INFO_PATTERN.fullmatch(dirname):
+                dist_infos.append((DepName(match.group(1)), dirpath))
+    return sorted(dist_infos, key=lambda dist_info: dist_info[1])
+
 
 class DepsResolver:
     def __init__(
         self,
         imports: list[ImportInfo],
         dependency_names: list[str],
-        venvs: list[str],
+        dist_infos: list[tuple[DepName, Path]],
     ):
         # full import path -> imports with exactly that path / starting with it
         self.imports_by_path: defaultdict[tuple[str, ...], list[ImportInfo]] = (
@@ -42,46 +72,11 @@ class DepsResolver:
         self.dependencies: list[DependencyInfo] = [
             DependencyInfo(name=DepName(dep)) for dep in dependency_names
         ]
-        self.venvs: list[str] = venvs
-
-        # Capture package names before PEP 440 compliant versions.
-        # Package name allows letters, numbers, underscore, dot, hyphen.
-        # Version part uses the non-capturing pattern defined above.
-        # re.IGNORECASE handles version specifier case (e.g., rc vs RC).
-        self.dist_info_pattern: re.Pattern[str] = re.compile(
-            rf"([\w\.-]+)-(?:{VERSION_PATTERN_STR})\.dist-info", re.IGNORECASE
-        )
-
-        # (dependency name from the dist-info folder, file path)
-        self.top_level_files: list[tuple[DepName, pathlib.Path]] = []
-        self.record_files: list[tuple[DepName, pathlib.Path]] = []
+        # dependency name from the dist-info folder -> dist-info folders
+        self.dist_info_dirs: defaultdict[DepName, list[Path]] = defaultdict(list)
+        for name, dirpath in dist_infos:
+            self.dist_info_dirs[name].append(dirpath)
         self.unused_deps: list[DependencyInfo] = []
-
-    def gather_filepaths(self, venv: str, glob_str: str) -> list[Path]:
-        logger.debug(f"Gathering all {glob_str} paths in venv {venv}...")
-        venv_path = pathlib.Path(venv)
-        filepaths = list(venv_path.glob(glob_str))
-        for filepath in filepaths:
-            logger.debug(f"Found {filepath}")
-        return sorted(set(filepaths))
-
-    def gather_dist_info_filepaths(self, venv: str) -> None:
-        """Gathers all RECORD and top_level.txt filepaths in the venv.
-
-        Note:
-            The path may contain case sensitive variations of the
-            dependency name, like e.g. GitPython for gitpython.
-        """
-        glob_str = "**/*.dist-info"
-        for dirpath in self.gather_filepaths(venv=venv, glob_str=glob_str):
-            match = self.dist_info_pattern.fullmatch(dirpath.name)
-            if not match:
-                continue
-            name = DepName(match.group(1))
-            if (record_filepath := dirpath / "RECORD").is_file():
-                self.record_files.append((name, record_filepath))
-            if (top_level_filepath := dirpath / "top_level.txt").is_file():
-                self.top_level_files.append((name, top_level_filepath))
 
     def map_dep_to_import_via_top_level_txt_file(
         self, dep_info: DependencyInfo
@@ -92,8 +87,8 @@ class DepsResolver:
         otherwise return False.
         """
 
-        for name_from_top_level, top_level_filepath in self.top_level_files:
-            if name_from_top_level == dep_info.name:
+        for dirpath in self.dist_info_dirs.get(dep_info.name, []):
+            if (top_level_filepath := dirpath / "top_level.txt").is_file():
                 with open(
                     top_level_filepath, encoding="utf-8", errors="replace"
                 ) as infile:
@@ -111,8 +106,8 @@ class DepsResolver:
         return False
 
     def map_dep_to_import_via_record_file(self, dep_info: DependencyInfo) -> bool:
-        for name_from_record, record_filepath in self.record_files:
-            if name_from_record == dep_info.name:
+        for dirpath in self.dist_info_dirs.get(dep_info.name, []):
+            if (record_filepath := dirpath / "RECORD").is_file():
                 with open(
                     record_filepath, encoding="utf-8", errors="replace"
                 ) as infile:
@@ -237,9 +232,6 @@ class DepsResolver:
         ]
 
     def resolve_unused_dependency_names(self) -> list[str]:
-        for venv in self.venvs:
-            self.gather_dist_info_filepaths(venv=venv)
-
         self.populate_dependency_info()
         self.resolve()
         self.get_unused_dependencies()

@@ -7,10 +7,12 @@ from loguru import logger
 from creosote.models import DepName, ImportInfo
 from creosote.parsers import (
     get_excluded_deps_which_are_not_installed,
+    get_marked_deps_which_are_not_installed,
     get_module_info_from_python_file,
     get_module_names_from_code,
     get_modules_from_django_settings,
 )
+from creosote.resolvers import find_dist_infos
 
 
 def test_get_module_names_from_code_dedupes_in_first_seen_order(
@@ -472,6 +474,12 @@ def test_get_modules_from_django_settings_not_a_list_warning(
             ["yolo", "abc"],
             id="several not installed",
         ),
+        pytest.param(
+            {"venv1": ["typing-extensions"]},
+            ["typing-extensions"],
+            [],
+            id="installed with hyphenated folder name",
+        ),
     ],
 )
 def test_get_excluded_deps_which_are_not_installed(
@@ -491,7 +499,8 @@ def test_get_excluded_deps_which_are_not_installed(
 
     # act
     got = get_excluded_deps_which_are_not_installed(
-        excluded_deps=[DepName(d) for d in excluded_deps], venvs=venvs
+        excluded_deps=[DepName(d) for d in excluded_deps],
+        dist_infos={venv: find_dist_infos(venv) for venv in venvs},
     )
 
     # assert
@@ -515,7 +524,7 @@ def test_get_excluded_deps_which_are_not_installed_names_venvs(
     try:
         got = get_excluded_deps_which_are_not_installed(
             excluded_deps=[DepName("loguru"), DepName("yolo")],
-            venvs=[str(venv1), str(venv2)],
+            dist_infos={str(v): find_dist_infos(str(v)) for v in [venv1, venv2]},
         )
     finally:
         logger.remove(sink_id)
@@ -529,3 +538,40 @@ def test_get_excluded_deps_which_are_not_installed_names_venvs(
             + f"  yolo ({venv1}, {venv2})"
         ],
     )
+
+
+@pytest.mark.parametrize(
+    ["installed", "marked_deps", "want"],
+    [
+        pytest.param([], [], [], id="no marked deps"),
+        pytest.param(
+            ["pywin32"], ["pywin32", "pyobjc"], ["pyobjc"], id="one not installed"
+        ),
+        pytest.param(
+            ["typing-extensions"],
+            ["typing-extensions"],
+            [],
+            id="installed with hyphenated folder name",
+        ),
+    ],
+)
+def test_get_marked_deps_which_are_not_installed(
+    tmp_path: Path,
+    installed: list[str],
+    marked_deps: list[str],
+    want: list[str],
+) -> None:
+    # arrange
+    site_packages = tmp_path / "venv" / "site-packages"
+    site_packages.mkdir(parents=True)
+    for dep_name in installed:
+        (site_packages / f"{dep_name}-1.2.3.dist-info").mkdir()
+
+    # act
+    got = get_marked_deps_which_are_not_installed(
+        marked_deps=marked_deps,
+        dist_infos={"venv": find_dist_infos(str(tmp_path / "venv"))},
+    )
+
+    # assert
+    assert got == want

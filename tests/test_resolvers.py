@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from creosote.models import DependencyInfo, DepName, ImportInfo
-from creosote.resolvers import DepsResolver
+from creosote.resolvers import DepsResolver, find_dist_infos
 
 
 @pytest.mark.parametrize(
@@ -282,7 +282,7 @@ def test_associate_dep_with_import(
     imp: ImportInfo, import_name: str, want_match: bool
 ) -> None:
     # arrange
-    resolver = DepsResolver(imports=[imp], dependency_names=[], venvs=[])
+    resolver = DepsResolver(imports=[imp], dependency_names=[], dist_infos=[])
     dep_info = DependencyInfo(name=DepName("dep"))
 
     # act
@@ -297,7 +297,7 @@ def test_resolve_skips_namespace_parent_in_import_name_guess() -> None:
     resolver = DepsResolver(
         imports=[ImportInfo(module=("acme",), name=("auth",))],
         dependency_names=[],
-        venvs=[],
+        dist_infos=[],
     )
     acme = DependencyInfo(
         name=DepName("acme"),
@@ -324,7 +324,7 @@ def test_resolve_prefers_record_names_and_dedupes_candidates() -> None:
     resolver = DepsResolver(
         imports=[standalone_imp, requests_imp],
         dependency_names=[],
-        venvs=[],
+        dist_infos=[],
     )
     mixed = DependencyInfo(
         name=DepName("mixed-pkg"),
@@ -375,7 +375,7 @@ def test_resolve_modules_in_namespace_package(
     imports: list[ImportInfo], want_unused: list[str]
 ) -> None:
     # arrange
-    resolver = DepsResolver(imports=imports, dependency_names=[], venvs=[])
+    resolver = DepsResolver(imports=imports, dependency_names=[], dist_infos=[])
     resolver.dependencies = [
         DependencyInfo(
             name=DepName("opentelemetry-api"),
@@ -418,7 +418,9 @@ def test_resolve_unused_dependency_names_across_venvs(
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name(name) for _, _, name in installs],
         dependency_names=["PyYAML", "fake-dist"],
-        venvs=[str(tmp_path / venv) for venv, _, _ in installs],
+        dist_infos=[
+            d for venv, _, _ in installs for d in find_dist_infos(str(tmp_path / venv))
+        ],
     )
 
     # act
@@ -462,7 +464,7 @@ def test_resolve_unused_dependency_names_record_and_top_level(
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name("bar")],
         dependency_names=["foo"],
-        venvs=[str(tmp_path)],
+        dist_infos=find_dist_infos(str(tmp_path)),
     )
 
     # act
@@ -494,7 +496,7 @@ def test_resolve_unused_dependency_names_relative_venv(
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name("bar")],
         dependency_names=["foo"],
-        venvs=[venv],
+        dist_infos=find_dist_infos(venv),
     )
 
     # act
@@ -502,3 +504,86 @@ def test_resolve_unused_dependency_names_relative_venv(
 
     # assert
     assert got == want_unused
+
+
+@pytest.mark.parametrize(
+    ["dirs", "files", "want"],
+    [
+        pytest.param(
+            ["foo-1.0.dist-info", "typing_extensions-4.0.dist-info"],
+            [],
+            [
+                ("foo", "foo-1.0.dist-info"),
+                ("typing_extensions", "typing_extensions-4.0.dist-info"),
+            ],
+            id="dist-info folders",
+        ),
+        pytest.param(
+            ["foo.dist-info", "foo-bar.dist-info"],
+            [],
+            [],
+            id="no version",
+        ),
+        pytest.param(
+            ["bleach-6.4.0.dist-info/licenses/bleach/_vendor/html5lib-1.1.dist-info"],
+            [],
+            [("bleach", "bleach-6.4.0.dist-info")],
+            id="dist-info folder inside another one",
+        ),
+        pytest.param(
+            ["bleach-6.4.0.dist-info", "bleach/_vendor/html5lib-1.1.dist-info"],
+            ["bleach/__init__.py", "bleach/_vendor/__init__.py"],
+            [("bleach", "bleach-6.4.0.dist-info")],
+            id="dist-info folder inside a package",
+        ),
+        pytest.param(
+            ["foo-1.0.dist-info"],
+            ["__init__.py"],
+            [("foo", "foo-1.0.dist-info")],
+            id="stray __init__.py in site-packages",
+        ),
+        pytest.param(
+            ["foo-1.0.dist-info", "pkg/bar-1.0.dist-info"],
+            ["pkg/__init__.py"],
+            [("foo", "foo-1.0.dist-info")],
+            id="dist-info folder directly inside a package",
+        ),
+        pytest.param(
+            ["foo-1.0.dist-info", "ns/_vendor/bar-1.0.dist-info"],
+            ["ns/_vendor/__init__.py"],
+            [("foo", "foo-1.0.dist-info")],
+            id="dist-info folder inside a namespace package next to installed ones",
+        ),
+        pytest.param(
+            ["google/foo-1.0.dist-info"],
+            [],
+            [("foo", "google/foo-1.0.dist-info")],
+            id="dist-info folder inside a namespace package",
+        ),
+        pytest.param(
+            [],
+            ["foo-1.0.dist-info"],
+            [],
+            id="file named like a dist-info folder",
+        ),
+    ],
+)
+def test_find_dist_infos(
+    tmp_path: Path,
+    dirs: list[str],
+    files: list[str],
+    want: list[tuple[str, str]],
+) -> None:
+    # arrange
+    site_packages = tmp_path / "lib" / "site-packages"
+    site_packages.mkdir(parents=True)
+    for d in dirs:
+        (site_packages / d).mkdir(parents=True)
+    for f in files:
+        _ = (site_packages / f).write_text("")
+
+    # act
+    got = find_dist_infos(str(tmp_path))
+
+    # assert
+    assert got == [(DepName(name), site_packages / path) for name, path in want]
