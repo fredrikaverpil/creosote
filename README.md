@@ -60,12 +60,13 @@ You can configure creosote using commandline arguments or in your
 
 #### Optional arguments
 
-| Argument                      | Default value | Description                                                                                  |
-| ----------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
-| `--exclude-dep`               |               | Dependencies you wish to not scan for.                                                       |
-| `--suppress-exclude-warnings` | `false`       | Log redundant or not installed exclusions at debug level unless they cause the scan to fail. |
-| `--django-settings`           |               | The path to your Django settings file.                                                       |
-| `--format`                    | `default`     | The output format, valid values are `default`, `no-color` or `porcelain`.                    |
+| Argument                           | Default value | Description                                                                                  |
+| ---------------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
+| `--exclude-dep`                    |               | Dependencies you wish to not scan for.                                                       |
+| `--[no-]suppress-exclude-warnings` | `false`       | Log redundant or not installed exclusions at debug level unless they cause the scan to fail. |
+| `--django-settings`                |               | The path to your Django settings file.                                                       |
+| `--format`                         | `default`     | The output format, valid values are `default`, `no-color` or `porcelain`.                    |
+| `--[no-]verbose`                   | `false`       | Increase output verbosity.                                                                   |
 
 ### Using `pyproject.toml`
 
@@ -86,7 +87,8 @@ django-settings = "myproject/settings.py"
 ```
 
 Command-line arguments take precedence: a list argument such as `--path` or
-`--exclude-dep` replaces the list set here, it does not add to it.
+`--exclude-dep` replaces the list set here, it does not add to it, and
+`--no-verbose` or `--no-suppress-exclude-warnings` turns off a boolean set here.
 
 ## 🤔 How this works
 

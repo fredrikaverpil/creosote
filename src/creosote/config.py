@@ -94,7 +94,7 @@ def parse_args(args: Sequence[str] | None) -> Config:
     _ = parser.add_argument(
         "--verbose",
         dest="verbose",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
         default=defaults.verbose,
         help="increase output verbosity",
     )
@@ -178,7 +178,7 @@ def parse_args(args: Sequence[str] | None) -> Config:
     _ = parser.add_argument(
         "--suppress-exclude-warnings",
         dest="suppress_exclude_warnings",
-        action="store_true",
+        action=argparse.BooleanOptionalAction,
         default=defaults.suppress_exclude_warnings,
         help=(
             "log redundant or not installed exclusions at debug level "
