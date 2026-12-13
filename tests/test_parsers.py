@@ -174,6 +174,30 @@ def test_compound_statement_imports(tmp_path: Path) -> None:
     ]
 
 
+def test_relative_imports(tmp_path: Path) -> None:
+    """Relative imports refer to local modules, not to dependencies."""
+    # arrange
+    content = (
+        "from . import sibling\n"
+        "from .local import thing\n"
+        "from .. import parent\n"
+        "from ..pkg.sub import other\n"
+        "import absolute\n"
+        "from absolute_pkg import name\n"
+    )
+    path = tmp_path / "example.py"
+    _ = path.write_text(content)
+
+    # act
+    imports = list(get_module_info_from_python_file(str(path)))
+
+    # assert
+    assert imports == [
+        ImportInfo(module=(), name=("absolute",), alias=None),
+        ImportInfo(module=("absolute_pkg",), name=("name",), alias=None),
+    ]
+
+
 @pytest.mark.parametrize(
     ("content", "expected_modules"),
     [
