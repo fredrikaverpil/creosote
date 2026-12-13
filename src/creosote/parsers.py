@@ -1,5 +1,4 @@
 import ast
-import tempfile
 import tomllib
 from collections import deque
 from collections.abc import Generator
@@ -378,35 +377,17 @@ def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, N
     Credit:
         https://stackoverflow.com/a/9049549/2448495
     """
-    is_notebook = False
     if Path(path).suffix == ".ipynb":
-        # Imported here, as nbconvert is slow to import. With Python 3.15+,
-        # module-level `lazy import` (PEP 810) would do instead.
-        import nbformat  # noqa: PLC0415
-        from nbconvert import PythonExporter  # noqa: PLC0415
-
-        with open(path, encoding="utf-8") as f:
-            notebook_content = nbformat.read(  # type: ignore[no-untyped-call]  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
-                f,
-                as_version=4,
-            )
-        # Convert the notebook to a temporary .py file
-        body, _ = PythonExporter().from_notebook_node(  # type: ignore[no-untyped-call]
-            notebook_content  # pyright: ignore[reportUnknownArgumentType]
-        )
-
-        # delete_on_close parameter only supported in Python 3.12+
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".py") as temp_file:
-            _ = temp_file.write(body.encode("utf-8"))
-            path = temp_file.name
-            is_notebook = True
+        source = read_notebook_as_python(path)
+    else:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            source = fh.read()
 
     root = None
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        try:
-            root = ast.parse(fh.read(), path)
-        except SyntaxError as e:
-            logger.warning(f"Syntax error, cannot AST-parse {path}: {e}")
+    try:
+        root = ast.parse(source, path)
+    except SyntaxError as e:
+        logger.warning(f"Syntax error, cannot AST-parse {path}: {e}")
 
     if root:
         for node in iter_statements(root):
@@ -424,8 +405,24 @@ def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, N
                         name=tuple(n.name.split(".")),
                         alias=n.asname,
                     )
-    if is_notebook:
-        Path(path).unlink()
+
+
+def read_notebook_as_python(path: str) -> str:
+    """Return the code cells of a Jupyter notebook as Python source."""
+    # Imported here, as nbconvert is slow to import. With Python 3.15+,
+    # module-level `lazy import` (PEP 810) would do instead.
+    import nbformat  # noqa: PLC0415
+    from nbconvert import PythonExporter  # noqa: PLC0415
+
+    with open(path, encoding="utf-8") as f:
+        notebook_content = nbformat.read(  # type: ignore[no-untyped-call]  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+            f,
+            as_version=4,
+        )
+    body, _ = PythonExporter().from_notebook_node(  # type: ignore[no-untyped-call]
+        notebook_content  # pyright: ignore[reportUnknownArgumentType]
+    )
+    return body
 
 
 def get_module_names_from_code(paths: list[str]) -> list[ImportInfo]:
