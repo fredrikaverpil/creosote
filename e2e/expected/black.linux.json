@@ -1,0 +1,249 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "src"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "click",
+        "normalized": "click"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "click"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "click"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "click",
+            "core"
+          ],
+          "name": [
+            "ParameterSource"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "click"
+          ],
+          "name": [
+            "echo"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "click"
+          ],
+          "name": [
+            "style"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "mypy-extensions",
+        "normalized": "mypy-extensions"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "mypy_extensions"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "mypyc_attr"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "trait"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "packaging",
+        "normalized": "packaging"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "packaging"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "packaging",
+            "specifiers"
+          ],
+          "name": [
+            "InvalidSpecifier"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "packaging",
+            "specifiers"
+          ],
+          "name": [
+            "Specifier"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "packaging",
+            "specifiers"
+          ],
+          "name": [
+            "SpecifierSet"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "packaging",
+            "version"
+          ],
+          "name": [
+            "InvalidVersion"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "packaging",
+            "version"
+          ],
+          "name": [
+            "Version"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pathspec",
+        "normalized": "pathspec"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pathspec"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "pathspec"
+          ],
+          "name": [
+            "GitIgnoreSpec"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pathspec",
+            "patterns",
+            "gitignore"
+          ],
+          "name": [
+            "GitIgnorePatternError"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "platformdirs",
+        "normalized": "platformdirs"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "platformdirs"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "platformdirs"
+          ],
+          "name": [
+            "user_cache_dir"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pytokens",
+        "normalized": "pytokens"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "fd7dcdb10166ebd4db98__mypyc",
+        "pytokens"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "pytokens"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pytokens"
+          ],
+          "name": [
+            "TokenType"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [],
+  "failed_features": [],
+  "exit_code": 0
+}

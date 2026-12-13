@@ -1,0 +1,93 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "amaranth"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "Jinja2",
+        "normalized": "jinja2"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "jinja2"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "jinja2"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "jschon",
+        "normalized": "jschon"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "jschon"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "jschon"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pyvcd",
+        "normalized": "pyvcd"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "vcd"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "vcd"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "vcd",
+            "gtkw"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [],
+  "failed_features": [],
+  "exit_code": 0
+}

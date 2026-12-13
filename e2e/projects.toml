@@ -1,0 +1,123 @@
+# Projects Creosote runs on, read by e2e/run.py. See e2e/README.md.
+#
+# Each project is cloned at `commit`, installed into its own .venv with
+# `uv pip install <install>` (default: `-e .`, with `env` set) and checked with
+# `creosote <creosote-args>` in the clone.
+
+[settings]
+exclude-newer = "2026-12-13T00:00:00Z"
+
+[[projects]]
+name = "black"
+repo = "https://github.com/psf/black"
+commit = "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1"
+python = "3.14"
+
+[[projects]]
+name = "flask"
+repo = "https://github.com/pallets/flask"
+commit = "49943b5a94413a530761350f04e896f76e8d620e"
+python = "3.14"
+
+[[projects]]
+name = "httpx"
+repo = "https://github.com/encode/httpx"
+commit = "e347fb5e93b91f7cf63a575f595f33db8d90fe20"
+python = "3.14"
+# anyio: httpcore's async backend, which httpcore installs only with its asyncio extra
+creosote-args = ["--path", "httpx", "--exclude-dep", "anyio"]
+
+[[projects]]
+name = "textual"
+repo = "https://github.com/Textualize/textual"
+commit = "5e5b7ef58b8c5572c13a3ff9027d756623661495"
+python = "3.14"
+creosote-args = ["--section", "tool.poetry.dependencies"]
+
+[[projects]]
+name = "amaranth"
+repo = "https://github.com/amaranth-lang/amaranth"
+commit = "90449f1e6d5abdfb8cac7519ac7b34d83a9f42b7"
+python = "3.12"
+# pdm-backend reads the version from git tags, which a shallow clone lacks
+env = { PDM_BUILD_SCM_VERSION = "0.0.0" }
+creosote-args = ["--path", "amaranth"]
+
+[[projects]]
+name = "checkov"
+repo = "https://github.com/bridgecrewio/checkov"
+commit = "cff67cf32c09a4d481a096b2b8e0d3ac8ef04f50"
+python = "3.13"
+# aiodns: aiohttp's DNS resolver when installed
+creosote-args = ["--deps-file", "Pipfile", "--section", "packages", "--path", "checkov", "--exclude-dep", "aiodns"]
+
+[[projects]]
+name = "taipy"
+repo = "https://github.com/Avaiga/taipy"
+commit = "5bcb5749521f9ddcc725c009aca00a88ff724e87"
+python = "3.12"
+# gevent-websocket, simple-websocket: Flask-SocketIO async_mode backends
+creosote-args = [
+  "--deps-file", "Pipfile", "--section", "packages", "--path", "taipy",
+  "--exclude-dep", "gevent-websocket", "--exclude-dep", "simple-websocket",
+]
+
+[[projects]]
+name = "healthchecks"
+repo = "https://github.com/healthchecks/healthchecks"
+commit = "e668112d968ab10a3c53a79d5bf87fd1b9fe1c05"
+python = "3.14"
+# A Django site, not a package: deployed from requirements.txt
+install = ["-r", "requirements.txt"]
+# psycopg: Django's PostgreSQL backend, named by ENGINE in settings
+creosote-args = [
+  "--deps-file", "requirements.txt", "--path", "hc", "--django-settings", "hc/settings.py",
+  "--exclude-dep", "psycopg",
+]
+
+[[projects]]
+name = "docker-py"
+repo = "https://github.com/docker/docker-py"
+commit = "5eb575b01de0dee1e72294b4f70e02056eef331c"
+python = "3.11"
+creosote-args = ["--path", "docker"]
+
+[[projects]]
+name = "mypy"
+repo = "https://github.com/python/mypy"
+commit = "f959c661e78f3c8eb72b309f280d651e19c4938f"
+python = "3.14"
+creosote-args = ["--path", "mypy"]
+
+[[projects]]
+name = "rembg"
+repo = "https://github.com/danielgatis/rembg"
+commit = "525eb5431c6a893f951e9b22c2642ca5dd579e47"
+python = "3.13"
+# python-multipart: FastAPI's form parser
+creosote-args = [
+  "--section", "tool.poetry.dependencies", "--path", "rembg",
+  "--exclude-dep", "python-multipart",
+]
+
+[[projects]]
+name = "pandas-stubs"
+repo = "https://github.com/pandas-dev/pandas-stubs"
+commit = "b5e56014f20ca61d5da11cc7d31caa4adfac25e2"
+python = "3.14"
+creosote-args = ["--path", "pandas-stubs"]
+
+[[projects]]
+name = "python-genai"
+repo = "https://github.com/googleapis/python-genai"
+commit = "ea7aaf659be334c2754b8faecf1836690e8cadfc"
+python = "3.14"
+creosote-args = ["--path", "google"]
+
+[[projects]]
+name = "jax-md"
+repo = "https://github.com/jax-md/jax-md"
+commit = "a279379b55110a9a9cb29957b9775ad7da8dbe90"
+python = "3.13"
+# jaxlib: jax's backend
+creosote-args = ["--path", "jax_md", "--exclude-dep", "jaxlib"]
