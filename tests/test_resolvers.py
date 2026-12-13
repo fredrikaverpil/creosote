@@ -302,12 +302,10 @@ def test_resolve_skips_namespace_parent_in_import_name_guess() -> None:
     )
     acme = DependencyInfo(
         name=DepName("acme"),
-        top_level_import_names=["acme"],
         record_import_names=["acme.core"],
     )
     acme_auth = DependencyInfo(
         name=DepName("acme-auth"),
-        top_level_import_names=["acme"],
         record_import_names=["acme.auth"],
     )
     resolver.dependencies = [acme, acme_auth]
@@ -320,7 +318,7 @@ def test_resolve_skips_namespace_parent_in_import_name_guess() -> None:
     assert [d.name.given for d in resolver.unused_deps] == ["acme"]
 
 
-def test_resolve_keeps_non_namespace_top_level_and_dedupes_candidates() -> None:
+def test_resolve_prefers_record_names_and_dedupes_candidates() -> None:
     # arrange
     standalone_imp = ImportInfo(module=(), name=("standalone",))
     requests_imp = ImportInfo(module=(), name=("requests",))
@@ -336,7 +334,6 @@ def test_resolve_keeps_non_namespace_top_level_and_dedupes_candidates() -> None:
     )
     requests = DependencyInfo(
         name=DepName("requests"),
-        top_level_import_names=["requests"],
         record_import_names=["requests"],
     )
     resolver.dependencies = [mixed, requests]
@@ -346,8 +343,7 @@ def test_resolve_keeps_non_namespace_top_level_and_dedupes_candidates() -> None:
     resolver.get_unused_dependencies()
 
     # assert
-    assert resolver.unused_deps == []
-    assert mixed.associated_imports == [standalone_imp]
+    assert resolver.unused_deps == [mixed]
     assert requests.associated_imports == [requests_imp]
 
 
@@ -384,7 +380,6 @@ def test_resolve_modules_in_namespace_package(
     resolver.dependencies = [
         DependencyInfo(
             name=DepName("opentelemetry-api"),
-            top_level_import_names=["opentelemetry"],
             record_import_names=[
                 "opentelemetry.trace",
                 "opentelemetry.propagators.textmap",
@@ -440,8 +435,8 @@ def test_resolve_unused_dependency_names_across_venvs(
         pytest.param(
             ["foo/__init__.py,,"],
             ["bar"],
-            [],
-            id="RECORD and top_level.txt names",
+            ["foo"],
+            id="RECORD names over top_level.txt names",
         ),
         pytest.param(
             [
