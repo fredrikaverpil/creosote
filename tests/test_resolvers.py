@@ -111,6 +111,15 @@ from creosote.resolvers import DepsResolver
         ),
         pytest.param(
             [
+                "__editable__.my_dist-1.0.pth,sha256=x,1",
+                "__editable___my_dist_1_0_finder.py,sha256=x,1",
+                "my_dist-1.0.dist-info/RECORD,,",
+            ],
+            ["__editable___my_dist_1_0_finder"],  # BUG: want []
+            id="setuptools editable install",
+        ),
+        pytest.param(
+            [
                 "google/cloud/.hidden.py,sha256=x,1",
                 "google/cloud/my-script.py,sha256=x,1",
                 "google/cloud/foo.bak.py,sha256=x,1",
