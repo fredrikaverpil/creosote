@@ -63,7 +63,6 @@ You can configure creosote using commandline arguments or in your
 | Argument                      | Default value | Description                                                                                  |
 | ----------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
 | `--exclude-dep`               |               | Dependencies you wish to not scan for.                                                       |
-| `--include-deferred`          | `false`       | Also scan for imports inside functions, methods, and conditional blocks.                     |
 | `--suppress-exclude-warnings` | `false`       | Log redundant or not installed exclusions at debug level unless they cause the scan to fail. |
 | `--django-settings`           |               | The path to your Django settings file.                                                       |
 | `--format`                    | `default`     | The output format, valid values are `default`, `no-color` or `porcelain`.                    |
@@ -80,8 +79,6 @@ exclude-deps =[
   "pyodbc",
   "pg8000",
 ]
-# Also scan for imports inside functions, methods, and conditional blocks
-include-deferred = true
 # Log redundant or not installed exclusions at debug level unless they cause the scan to fail
 suppress-exclude-warnings = true
 # Django settings file path (relative to pyproject.toml)

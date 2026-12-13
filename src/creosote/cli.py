@@ -48,9 +48,7 @@ def main(args_: Sequence[str] | None = None) -> int:
     fail_redundant = Features.FAIL_REDUNDANT_EXCLUDES in args.features
 
     # Get imports from source code
-    imports = parsers.get_module_names_from_code(
-        args.paths, include_deferred=args.include_deferred
-    )
+    imports = parsers.get_module_names_from_code(args.paths)
 
     # Get imports from Django settings file
     if args.django_settings:

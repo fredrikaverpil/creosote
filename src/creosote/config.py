@@ -32,7 +32,6 @@ class Config:
     )
     features: list[str] = field(default_factory=list)
     django_settings: str | None = None
-    include_deferred: bool = False
     suppress_exclude_warnings: bool = False
 
 
@@ -178,13 +177,6 @@ def parse_args(args: Sequence[str] | None) -> Config:
         metavar="PATH",
         default=defaults.django_settings,
         help="path to the Django settings file",
-    )
-    _ = parser.add_argument(
-        "--include-deferred",
-        dest="include_deferred",
-        action="store_true",
-        default=defaults.include_deferred,
-        help="detect deferred imports inside functions and methods",
     )
     _ = parser.add_argument(
         "--suppress-exclude-warnings",
