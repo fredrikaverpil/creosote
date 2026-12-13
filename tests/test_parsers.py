@@ -8,6 +8,7 @@ from loguru import logger
 from creosote.models import DepName, ImportInfo
 from creosote.parsers import (
     get_excluded_deps_which_are_not_installed,
+    get_local_module_names,
     get_marked_deps_which_are_not_installed,
     get_module_info_from_python_file,
     get_module_names_from_code,
@@ -31,6 +32,27 @@ def test_get_module_names_from_code_scans_directory_in_sorted_order(
         ImportInfo(module=(), name=("m",)),
         ImportInfo(module=(), name=("z",)),
     ]
+
+
+def test_get_local_module_names(tmp_path: Path) -> None:
+    for relative_path in [
+        "yaml.py",
+        "Click.py",
+        "tests/__init__.py",
+        "tests/conftest.py",
+        "google/genai/__init__.py",  # namespace portion: merged with installed ones
+        "celery/app.py",  # no __init__.py: an installed regular package wins
+        "typings.pyi",  # stubs are never imported
+        "src/mypkg/__init__.py",  # src/ is not on sys.path
+        "data.py/x.json",  # directory named like a module
+    ]:
+        path = tmp_path / relative_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _ = path.write_text("")
+
+    result = get_local_module_names(tmp_path)
+
+    assert result == {"Click", "tests", "yaml"}
 
 
 def test_get_module_names_from_code_scans_stub_files(tmp_path: Path) -> None:

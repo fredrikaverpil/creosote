@@ -938,9 +938,8 @@ def test_top_level_module_named_unlike_dependency(
             ("tests/test_app.py", "from tests.conftest import fixture"),
             "e3nn-jax",
             ["e3nn_jax/__init__.py,sha256=x,1", "tests/conftest.py,sha256=x,1"],
-            # BUG: e3nn-jax is unused: the local tests package shadows its tests
-            ["No unused dependencies found! ✨"],
-            0,  # BUG: 1
+            ["Oh no, bloated venv! 🤢 🪣", "Unused dependencies found: e3nn-jax"],
+            1,
             id="local package",
         ),
         pytest.param(
@@ -948,9 +947,8 @@ def test_top_level_module_named_unlike_dependency(
             ("app.py", "import yaml"),
             "pyyaml",
             ["yaml/__init__.py,sha256=x,1"],
-            # BUG: pyyaml is unused: the local yaml.py shadows it
-            ["No unused dependencies found! ✨"],
-            0,  # BUG: 1
+            ["Oh no, bloated venv! 🤢 🪣", "Unused dependencies found: pyyaml"],
+            1,
             id="local module",
         ),
         pytest.param(

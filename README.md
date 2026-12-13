@@ -107,6 +107,11 @@ environment for resolving and the ability to read the dependency's `RECORD` or
 `top_level.txt` file). If a dependency does not have any imports associated, it
 is considered unused.
 
+Imports of the project's own modules are not associated with any dependency, as
+Python imports them instead of installed modules of the same name: modules and
+packages (with an `__init__.py`) at the top of the dependencies spec file's
+folder, e.g. a `tests` package next to `pyproject.toml`.
+
 Creosote also scans the Django settings `INSTALLED_APPS` and `MIDDLEWARE` lists
 when the option `--django-settings` argument is used.
 

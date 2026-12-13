@@ -1,6 +1,7 @@
 import dataclasses
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from loguru import logger
 
@@ -58,6 +59,16 @@ def main(args_: Sequence[str] | None = None) -> int:
                 for django_import in django_imports
             ]
         )
+
+    # Imports of the project's own modules, next to the deps file
+    root = Path(args.deps_file).parent
+    local_names = parsers.get_local_module_names(root)
+    local_imports = [i for i in imports if (i.module or i.name)[0] in local_names]
+    if local_imports:
+        logger.debug(f"Imports of local modules in {root}, matching no dependency:")
+        for imp in local_imports:
+            logger.debug(f"- {imp}")
+    imports = [i for i in imports if (i.module or i.name)[0] not in local_names]
 
     # Read dependencies from pyproject.toml or requirements.txt
     exclude_deps = [models.DepName(d) for d in args.exclude_deps]
