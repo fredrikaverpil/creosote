@@ -161,7 +161,14 @@ class DepsResolver:
             # extension modules carry ABI tags, e.g. foo.cpython-312-x86_64-linux-gnu.so
             stem = filename[:-3] if filename.endswith(".py") else filename.split(".")[0]
             if (
-                (path_dirs or stem != "__init__")
+                (
+                    path_dirs
+                    or (
+                        stem != "__init__"
+                        # setuptools editable, e.g. __editable___foo_1_0_finder.py
+                        and not stem.startswith("__editable__")
+                    )
+                )
                 and all(d.isidentifier() for d in path_dirs)
                 and filename.endswith((".py", ".so", ".pyd"))
                 and stem.isidentifier()

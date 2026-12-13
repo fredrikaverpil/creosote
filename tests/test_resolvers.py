@@ -115,7 +115,7 @@ from creosote.resolvers import DepsResolver
                 "__editable___my_dist_1_0_finder.py,sha256=x,1",
                 "my_dist-1.0.dist-info/RECORD,,",
             ],
-            ["__editable___my_dist_1_0_finder"],  # BUG: want []
+            [],
             id="setuptools editable install",
         ),
         pytest.param(
