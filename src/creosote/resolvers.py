@@ -36,16 +36,12 @@ def find_dist_infos(venv: str) -> list[tuple[DepName, Path]]:
     """
     logger.debug(f"Gathering all *.dist-info folders in venv {venv}...")
     dist_infos: list[tuple[DepName, Path]] = []
-    for root, dirnames, filenames in os.walk(Path(venv)):
+    for root, dirnames, _ in os.walk(Path(venv)):
         dist_info_dirnames = [d for d in dirnames if d.endswith(".dist-info")]
-        # a regular package, not site-packages with a stray __init__.py:
-        # dist-info folders below it are vendored
-        if "__init__.py" in filenames and not dist_info_dirnames:
+        # site-packages: dist-info folders below it are vendored
+        if dist_info_dirnames:
             dirnames.clear()
-            continue
         for dirname in dist_info_dirnames:
-            # dist-info folders inside one are vendored, not installed
-            dirnames.remove(dirname)
             dirpath = Path(root, dirname)
             logger.debug(f"Found {dirpath}")
             if match := DIST_INFO_PATTERN.fullmatch(dirname):

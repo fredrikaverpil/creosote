@@ -545,15 +545,13 @@ def test_resolve_unused_dependency_names_relative_venv(
         pytest.param(
             ["foo-1.0.dist-info", "pkg/bar-1.0.dist-info"],
             ["pkg/__init__.py"],
-            # BUG: want only foo, a dist-info folder below site-packages is vendored
-            [("foo", "foo-1.0.dist-info"), ("bar", "pkg/bar-1.0.dist-info")],
+            [("foo", "foo-1.0.dist-info")],
             id="dist-info folder directly inside a package",
         ),
         pytest.param(
             ["foo-1.0.dist-info", "ns/_vendor/bar-1.0.dist-info"],
             ["ns/_vendor/__init__.py"],
-            # BUG: want only foo, a dist-info folder below site-packages is vendored
-            [("foo", "foo-1.0.dist-info"), ("bar", "ns/_vendor/bar-1.0.dist-info")],
+            [("foo", "foo-1.0.dist-info")],
             id="dist-info folder inside a namespace package next to installed ones",
         ),
         pytest.param(
