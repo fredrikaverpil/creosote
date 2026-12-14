@@ -1,5 +1,57 @@
 # Changelog
 
+## [6.0.0](https://github.com/fredrikaverpil/creosote/compare/v5.3.1...v6.0.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* --exclude-dep and --use-feature replace the exclude-deps and features lists in [tool.creosote] instead of adding to them. To keep the configured values, repeat them on the command line.
+* invalid values in [tool.creosote] (an unknown format or feature, a string instead of a list or a bool, a non-string path), a [tool] or [tool.creosote] that is not a table, and invalid TOML in pyproject.toml now exit with code 2. Before, they were accepted, misread or raised a traceback.
+* a missing --deps-file now exits 2 instead of 1. An unsupported deps file or section, or a missing --path, exits 2 with an error message instead of a traceback. A missing --venv or --django-settings file exits 2 instead of logging a warning and scanning anyway.
+* `--include-deferred` and the `include-deferred` key in `[tool.creosote]` are removed; imports anywhere in a file are always scanned. Passing the flag fails with "unrecognized arguments", and the key with "unrecognized keys in [tool.creosote]", both with exit code 2. Remove them. `get_module_info_from_python_file` and `get_module_names_from_code` no longer take `include_deferred`.
+* `--exclude-deps`, `--paths` and `--sections` now fail with argparse's "unrecognized arguments" and exit code 2, instead of the migration message and exit code 1. Use `--exclude-dep`, `--path` and `--section`, once per value.
+* Python 3.10 is no longer supported. The minimum required version is now Python 3.11.
+
+### Features
+
+* add --format json ([#493](https://github.com/fredrikaverpil/creosote/issues/493)) ([0db3881](https://github.com/fredrikaverpil/creosote/commit/0db388148c2a112dab1f21bd92c2d028888732f7))
+* always scan every import and remove --include-deferred ([#461](https://github.com/fredrikaverpil/creosote/issues/461)) ([6754608](https://github.com/fredrikaverpil/creosote/commit/6754608ff7244084cba9b4c9a13bfbe0056436b1))
+* drop Python 3.10, require 3.11+ and add 3.15 support ([#427](https://github.com/fredrikaverpil/creosote/issues/427)) ([ccbcd06](https://github.com/fredrikaverpil/creosote/commit/ccbcd063079718e106a8e9cc8fee51c4736a59c9))
+* exit with code 2 on invalid [tool.creosote] values ([#474](https://github.com/fredrikaverpil/creosote/issues/474)) ([6acb3db](https://github.com/fredrikaverpil/creosote/commit/6acb3dba1cb06e80c6489c258c6c03b4b20499dd))
+* exit with code 2 on invalid configuration ([#466](https://github.com/fredrikaverpil/creosote/issues/466)) ([d82addd](https://github.com/fredrikaverpil/creosote/commit/d82adddc8a98b59b4b2b9d31fcdd5ff5e4b8f416))
+* let --exclude-dep and --use-feature replace config values ([#475](https://github.com/fredrikaverpil/creosote/issues/475)) ([537c328](https://github.com/fredrikaverpil/creosote/commit/537c3283d88506b61425b3077f5a8f8a9c695527))
+* name the failing feature in a final error line ([#484](https://github.com/fredrikaverpil/creosote/issues/484)) ([b21af79](https://github.com/fredrikaverpil/creosote/commit/b21af79f47faf018c45834318c742de327d19807))
+* remove the v2 command-line argument migration message ([#462](https://github.com/fredrikaverpil/creosote/issues/462)) ([6e0e076](https://github.com/fredrikaverpil/creosote/commit/6e0e076cd27b50324de04b1b422001852edadf17))
+* scan stub files (.pyi) for imports ([#498](https://github.com/fredrikaverpil/creosote/issues/498)) ([fb5f470](https://github.com/fredrikaverpil/creosote/commit/fb5f470733d9ccc46c439f5df15e812da8e02def))
+* skip uninstalled dependencies declared with a marker ([#472](https://github.com/fredrikaverpil/creosote/issues/472)) ([21d5dc0](https://github.com/fredrikaverpil/creosote/commit/21d5dc0b47bd90df17e78a71aeef979e12761407)), closes [#451](https://github.com/fredrikaverpil/creosote/issues/451)
+
+
+### Bug Fixes
+
+* credit no dependency for imports of the project's own modules ([#499](https://github.com/fredrikaverpil/creosote/issues/499)) ([defd60b](https://github.com/fredrikaverpil/creosote/commit/defd60bbf0061fce4267ab115c61f6ba5ee000b4))
+* discover dist-info folders once and skip vendored ones ([#473](https://github.com/fredrikaverpil/creosote/issues/473)) ([275dc66](https://github.com/fredrikaverpil/creosote/commit/275dc6622988694933b76c54e4c7f7d298a4c5dd))
+* find dist-info folders when the venv is given as "." ([#469](https://github.com/fredrikaverpil/creosote/issues/469)) ([9f1d9e2](https://github.com/fredrikaverpil/creosote/commit/9f1d9e213384ee323d75973de46ab1b96787debb))
+* find imports in notebooks with IPython syntax ([#496](https://github.com/fredrikaverpil/creosote/issues/496)) ([30bb3bf](https://github.com/fredrikaverpil/creosote/commit/30bb3bf4052710f472403485348e686049d2a581))
+* ignore relative imports ([#477](https://github.com/fredrikaverpil/creosote/issues/477)) ([e3719d4](https://github.com/fredrikaverpil/creosote/commit/e3719d4a11171fe11065ac989b97f3a149cc8d5b))
+* ignore stray stdlib names among a dependency's modules ([#500](https://github.com/fredrikaverpil/creosote/issues/500)) ([3594c93](https://github.com/fredrikaverpil/creosote/commit/3594c931adc4fb6eb52899c3ad519c2fa0cb79c3))
+* read top-level modules from RECORD files ([#467](https://github.com/fredrikaverpil/creosote/issues/467)) ([83cd9a8](https://github.com/fredrikaverpil/creosote/commit/83cd9a8ef1cd6f171d7151fd160c17550efeaa5a))
+* report unknown keys in [tool.creosote] like unknown arguments ([#458](https://github.com/fredrikaverpil/creosote/issues/458)) ([fb380d7](https://github.com/fredrikaverpil/creosote/commit/fb380d74ac5418370634117cdb2d0cfd3a7d7de3))
+* skip directories named like source files when scanning code ([#497](https://github.com/fredrikaverpil/creosote/issues/497)) ([dfbd0b0](https://github.com/fredrikaverpil/creosote/commit/dfbd0b0db833760af724376e8ac505661d9c62cd))
+
+
+### Performance Improvements
+
+* import nbconvert only when parsing a notebook ([#456](https://github.com/fredrikaverpil/creosote/issues/456)) ([378e46a](https://github.com/fredrikaverpil/creosote/commit/378e46aa2e606522183dc184f45ed003a0b8a903))
+* read top_level.txt only when RECORD yields no import names ([#468](https://github.com/fredrikaverpil/creosote/issues/468)) ([1ed7361](https://github.com/fredrikaverpil/creosote/commit/1ed7361c5d15d91f7c0442c9e7ea40c8b056edf3))
+
+
+### Documentation
+
+* drop dotty-dict from README examples ([#486](https://github.com/fredrikaverpil/creosote/issues/486)) ([1a30d44](https://github.com/fredrikaverpil/creosote/commit/1a30d444eb0f9c31b36729fbcd7143e2ac850f73))
+* fix typo in --help description ([#483](https://github.com/fredrikaverpil/creosote/issues/483)) ([c9a03c2](https://github.com/fredrikaverpil/creosote/commit/c9a03c2b390a52f7f00c0666b2b363810664238e))
+* point scripts at porcelain output ([#491](https://github.com/fredrikaverpil/creosote/issues/491)) ([f1917e0](https://github.com/fredrikaverpil/creosote/commit/f1917e0264b9dfc7047f77677414fae8257889ab))
+* update README for 6.0 ([#488](https://github.com/fredrikaverpil/creosote/issues/488)) ([ae8fd01](https://github.com/fredrikaverpil/creosote/commit/ae8fd01aa1b540ea643b71f4e89a295bdd555237))
+
 ## [5.3.1](https://github.com/fredrikaverpil/creosote/compare/v5.3.0...v5.3.1) (2026-12-12)
 
 
