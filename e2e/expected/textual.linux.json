@@ -1,0 +1,874 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "src"
+    ],
+    "sections": [
+      "tool.poetry.dependencies"
+    ],
+    "exclude_deps": [],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "markdown-it-py",
+        "normalized": "markdown-it-py"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "markdown_it"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "markdown_it"
+          ],
+          "name": [
+            "MarkdownIt"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "markdown_it",
+            "token"
+          ],
+          "name": [
+            "Token"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "mdit-py-plugins",
+        "normalized": "mdit-py-plugins"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "mdit_py_plugins"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "platformdirs",
+        "normalized": "platformdirs"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "platformdirs"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "platformdirs"
+          ],
+          "name": [
+            "user_downloads_path"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pygments",
+        "normalized": "pygments"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pygments"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "pygments",
+            "lexer"
+          ],
+          "name": [
+            "Lexer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pygments",
+            "lexers"
+          ],
+          "name": [
+            "get_lexer_by_name"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pygments",
+            "lexers"
+          ],
+          "name": [
+            "guess_lexer_for_filename"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pygments",
+            "token"
+          ],
+          "name": [
+            "Token"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pygments",
+            "util"
+          ],
+          "name": [
+            "ClassNotFound"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pygments",
+            "lexers"
+          ],
+          "name": [
+            "guess_lexer"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "rich",
+        "normalized": "rich"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "rich"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "rich",
+            "repr"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich"
+          ],
+          "name": [
+            "print"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "panel"
+          ],
+          "name": [
+            "Panel"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "terminal_theme"
+          ],
+          "name": [
+            "TerminalTheme"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "segment"
+          ],
+          "name": [
+            "Segment"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "cells"
+          ],
+          "name": [
+            "cached_cell_len"
+          ],
+          "alias": "cell_len"
+        },
+        {
+          "module": [
+            "rich",
+            "cells"
+          ],
+          "name": [
+            "cell_len"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "console"
+          ],
+          "name": [
+            "Console"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "console"
+          ],
+          "name": [
+            "ConsoleOptions"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "console"
+          ],
+          "name": [
+            "RenderableType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "console"
+          ],
+          "name": [
+            "RenderResult"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "control"
+          ],
+          "name": [
+            "Control"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "style"
+          ],
+          "name": [
+            "Style"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "cells"
+          ],
+          "name": [
+            "get_character_cell_size"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "traceback"
+          ],
+          "name": [
+            "Traceback"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "style"
+          ],
+          "name": [
+            "Style"
+          ],
+          "alias": "RichStyle"
+        },
+        {
+          "module": [],
+          "name": [
+            "rich"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "console"
+          ],
+          "name": [
+            "ConsoleDimensions"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "protocol"
+          ],
+          "name": [
+            "is_renderable"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "segment"
+          ],
+          "name": [
+            "Segments"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "pretty"
+          ],
+          "name": [
+            "Pretty"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "color"
+          ],
+          "name": [
+            "Color"
+          ],
+          "alias": "RichColor"
+        },
+        {
+          "module": [
+            "rich",
+            "color"
+          ],
+          "name": [
+            "ColorType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "color_triplet"
+          ],
+          "name": [
+            "ColorTriplet"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "align"
+          ],
+          "name": [
+            "Align"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "text"
+          ],
+          "name": [
+            "Text"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "_wrap"
+          ],
+          "name": [
+            "divide_line"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "cells"
+          ],
+          "name": [
+            "set_cell_size"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "highlighter"
+          ],
+          "name": [
+            "ReprHighlighter"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "markup"
+          ],
+          "name": [
+            "render"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "tree"
+          ],
+          "name": [
+            "Tree"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "rich",
+            "errors"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "padding"
+          ],
+          "name": [
+            "Padding"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "syntax"
+          ],
+          "name": [
+            "Syntax"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "console"
+          ],
+          "name": [
+            "Group"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "console"
+          ],
+          "name": [
+            "ConsoleRenderable"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "table"
+          ],
+          "name": [
+            "Table"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "console"
+          ],
+          "name": [
+            "group"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "style"
+          ],
+          "name": [
+            "NULL_STYLE"
+          ],
+          "alias": "RICH_NULL_STYLE"
+        },
+        {
+          "module": [
+            "rich",
+            "columns"
+          ],
+          "name": [
+            "Columns"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "rich",
+            "traceback"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "repr"
+          ],
+          "name": [
+            "Result"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "align"
+          ],
+          "name": [
+            "AlignMethod"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "console"
+          ],
+          "name": [
+            "JustifyMethod"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "measure"
+          ],
+          "name": [
+            "Measurement"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "protocol"
+          ],
+          "name": [
+            "rich_cast"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "color"
+          ],
+          "name": [
+            "Color"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "style"
+          ],
+          "name": [
+            "StyleType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "color"
+          ],
+          "name": [
+            "ColorSystem"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "repr"
+          ],
+          "name": [
+            "rich_repr"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "console"
+          ],
+          "name": [
+            "RenderResult"
+          ],
+          "alias": "RichRenderResult"
+        },
+        {
+          "module": [
+            "rich",
+            "text"
+          ],
+          "name": [
+            "TextType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "highlighter"
+          ],
+          "name": [
+            "Highlighter"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich"
+          ],
+          "name": [
+            "box"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "pretty"
+          ],
+          "name": [
+            "Pretty"
+          ],
+          "alias": "PrettyRenderable"
+        },
+        {
+          "module": [
+            "rich",
+            "measure"
+          ],
+          "name": [
+            "measure_renderables"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "style"
+          ],
+          "name": [
+            "NULL_STYLE"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rich",
+            "markdown"
+          ],
+          "name": [
+            "Markdown"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "typing-extensions",
+        "normalized": "typing-extensions"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "typing_extensions"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeAlias"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Protocol"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "runtime_checkable"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Final"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Literal"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "ParamSpec"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Coroutine"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Self"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeGuard"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypedDict"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "get_args"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    "tree-sitter",
+    "tree-sitter-python",
+    "tree-sitter-markdown",
+    "tree-sitter-json",
+    "tree-sitter-toml",
+    "tree-sitter-yaml",
+    "tree-sitter-html",
+    "tree-sitter-css",
+    "tree-sitter-javascript",
+    "tree-sitter-rust",
+    "tree-sitter-go",
+    "tree-sitter-regex",
+    "tree-sitter-xml",
+    "tree-sitter-sql",
+    "tree-sitter-java",
+    "tree-sitter-bash"
+  ],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [
+    "mdit-py-plugins"
+  ],
+  "failed_features": [],
+  "exit_code": 1
+}

@@ -1,0 +1,696 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "mypy"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "ast-serialize",
+        "normalized": "ast-serialize"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "ast_serialize"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "ast_serialize"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "librt",
+        "normalized": "librt"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "librt.base64",
+        "librt.internal",
+        "librt.random",
+        "librt.strings",
+        "librt.threading",
+        "librt.time",
+        "librt.vecs"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "librt",
+            "base64"
+          ],
+          "name": [
+            "b64decode"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "base64"
+          ],
+          "name": [
+            "b64encode"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "base64"
+          ],
+          "name": [
+            "urlsafe_b64encode"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "cache_version"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "read_bool"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "read_int"
+          ],
+          "alias": "read_int_bare"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "read_str"
+          ],
+          "alias": "read_str_bare"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "read_tag"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "write_bool"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "write_bytes"
+          ],
+          "alias": "write_bytes_bare"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "write_int"
+          ],
+          "alias": "write_int_bare"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "write_str"
+          ],
+          "alias": "write_str_bare"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "write_tag"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "ReadBuffer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "ReadBuffer"
+          ],
+          "alias": "ReadBuffer"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "WriteBuffer"
+          ],
+          "alias": "WriteBuffer"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "read_bool"
+          ],
+          "alias": "read_bool"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "read_bytes"
+          ],
+          "alias": "read_bytes_bare"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "read_float"
+          ],
+          "alias": "read_float_bare"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "read_tag"
+          ],
+          "alias": "read_tag"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "write_bool"
+          ],
+          "alias": "write_bool"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "write_float"
+          ],
+          "alias": "write_float_bare"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "write_tag"
+          ],
+          "alias": "write_tag"
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "WriteBuffer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "extract_symbol"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "librt",
+            "internal"
+          ],
+          "name": [
+            "write_str"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "mypy_extensions",
+        "normalized": "mypy-extensions"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "mypy_extensions"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "FlexibleAlias"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "u8"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "trait"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "mypyc_attr"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "i64"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "i8"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "i16"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "i32"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "u16"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "u32"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "mypy_extensions"
+          ],
+          "name": [
+            "u64"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pathspec",
+        "normalized": "pathspec"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pathspec"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "pathspec"
+          ],
+          "name": [
+            "GitIgnoreSpec"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pathspec",
+            "patterns",
+            "gitignore"
+          ],
+          "name": [
+            "GitIgnorePatternError"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "typing_extensions",
+        "normalized": "typing-extensions"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "typing_extensions"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "assert_never"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Never"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Self"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "NotRequired"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "typing_extensions"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "is_typeddict"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "sentinel"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeAlias"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "disjoint_base"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "deprecated"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Buffer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeIs"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "CapsuleType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeVarTuple"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Unpack"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "LiteralString"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Self"
+          ],
+          "alias": "_Self"
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Literal"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeVar"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "ParamSpec"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Required"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeAliasType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Never"
+          ],
+          "alias": "_Never"
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "SupportsIndex"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    "tomli"
+  ],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [],
+  "failed_features": [],
+  "exit_code": 0
+}

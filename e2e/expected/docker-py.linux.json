@@ -1,0 +1,92 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "docker"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "requests",
+        "normalized": "requests"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "requests"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "requests"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "requests",
+            "adapters"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "requests",
+            "exceptions"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "urllib3",
+        "normalized": "urllib3"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "urllib3"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "urllib3"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "urllib3",
+            "connection"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    "pywin32"
+  ],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [],
+  "failed_features": [],
+  "exit_code": 0
+}
