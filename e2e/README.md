@@ -79,9 +79,8 @@ git diff e2e/expected
 Projects are picked deliberately: each feature and edge case below is shown by
 at least one project, in the outcome or the scanned code. A new feature or edge
 case adds a row and a project that shows it, or goes to the list of rows not
-shown by any project. Rows marked "candidate" are not yet verified on the OS
-they need. Rows are also tested in `tests/` wherever a small fixture can show
-them.
+shown by any project. Rows are also tested in `tests/` wherever a small fixture
+can show them.
 
 ### Dependency specification
 
@@ -111,21 +110,21 @@ them.
 | Dependency only loaded via `importlib` or as a backend (invisible) | checkov (aiodns), httpx (anyio), jax-md (jaxlib), taipy (websockets) |
 | Runtime-only dependency, never imported (e.g. a database driver)   | healthchecks (psycopg), rembg (python-multipart)                     |
 | CLI-only dependency with no importable module (e.g. a linter)      | rembg                                                                |
-| Platform-specific import (Windows only, candidate)                 | docker-py (pywin32)                                                  |
+| Platform-specific import (Windows only)                            | docker-py (pywin32)                                                  |
 
 ### Resolving imports to dependencies
 
-| Edge case                                                                    | Project                                         |
-| ---------------------------------------------------------------------------- | ----------------------------------------------- |
-| Import name differs from the distribution name (`yaml`, `PIL`, `jwt`)        | amaranth, checkov, healthchecks, rembg, taipy   |
-| Namespace packages (e.g. `google.auth`)                                      | jax-md (pymatgen), python-genai (google-auth)   |
-| Distribution that is a single top-level module (e.g. `typing_extensions.py`) | black, checkov, mypy, taipy                     |
-| Distribution without `top_level.txt`                                         | every project                                   |
-| Distribution with several top-level packages (e.g. pyyaml: `_yaml`, `yaml`)  | checkov, healthchecks, taipy                    |
-| Dependency declared without a marker but not installed (import name guessed) | rembg                                           |
-| Dependency declared with a marker that is not installed on the current OS    | checkov, docker-py, mypy, rembg, taipy, textual |
-| Modules on `sys.path` via a `.pth` file (Windows only, candidate)            | docker-py (pywin32's `win32api`)                |
-| Different outcome per OS (candidate)                                         | docker-py                                       |
+| Edge case                                                                    | Project                                                                                       |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Import name differs from the distribution name (`yaml`, `PIL`, `jwt`)        | amaranth, checkov, healthchecks, rembg, taipy                                                 |
+| Namespace packages (e.g. `google.auth`)                                      | jax-md (pymatgen), python-genai (google-auth)                                                 |
+| Distribution that is a single top-level module (e.g. `typing_extensions.py`) | black, checkov, mypy, taipy                                                                   |
+| Distribution without `top_level.txt`                                         | every project                                                                                 |
+| Distribution with several top-level packages (e.g. pyyaml: `_yaml`, `yaml`)  | checkov, healthchecks, taipy                                                                  |
+| Dependency declared without a marker but not installed (import name guessed) | rembg                                                                                         |
+| Dependency declared with a marker that is not installed on the current OS    | checkov, docker-py, mypy, rembg, taipy, textual                                               |
+| Modules on `sys.path` via a `.pth` file (Windows only)                       | docker-py (pywin32's `win32api`; reported unused: bug)                                        |
+| Different outcome per OS                                                     | docker-py (pywin32 checked on Windows only), taipy (watchdog's `_watchdog_fsevents` on macOS) |
 
 ### Configuration and features
 

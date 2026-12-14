@@ -1,0 +1,1287 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "jax_md"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [
+      "jaxlib"
+    ],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "absl-py",
+        "normalized": "absl-py"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "absl"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "absl"
+          ],
+          "name": [
+            "app"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "absl"
+          ],
+          "name": [
+            "logging"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "absl"
+          ],
+          "name": [
+            "flags"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "absl",
+            "testing"
+          ],
+          "name": [
+            "parameterized"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "e3nn-jax",
+        "normalized": "e3nn-jax"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "e3nn_jax",
+        "tests._src.activation_test",
+        "tests._src.basic_test",
+        "tests._src.batchnorm.bn_flax_test",
+        "tests._src.batchnorm.bn_haiku_test",
+        "tests._src.config_test",
+        "tests._src.dropout_haiku_test",
+        "tests._src.gate_test",
+        "tests._src.grad_test",
+        "tests._src.irreps_array_test",
+        "tests._src.irreps_test",
+        "tests._src.legacy.core_tensor_product_test",
+        "tests._src.linear_equinox_test",
+        "tests._src.linear_flax_test",
+        "tests._src.linear_haiku_test",
+        "tests._src.perm_test",
+        "tests._src.radial_test",
+        "tests._src.radius_graph_test",
+        "tests._src.reduced_tensor_product_test",
+        "tests._src.rotation_test",
+        "tests._src.s2grid_test",
+        "tests._src.scatter_test",
+        "tests._src.so3_test",
+        "tests._src.so3grid_test",
+        "tests._src.spherical_harmonics.sh_test",
+        "tests._src.symmetric_tensor_product_haiku_test",
+        "tests._src.tensor_products_test",
+        "tests._src.utils.einsum_test",
+        "tests._src.utils.jit_test",
+        "tests.conftest",
+        "tests.experimental.linear_shtp_test",
+        "tests.experimental.point_convolution_test",
+        "tests.experimental.transformer_test",
+        "tests.experimental.voxel_convolution_test",
+        "tests.experimental.voxel_pooling_test",
+        "tests.noxfile"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "e3nn_jax"
+          ],
+          "name": [
+            "Irreps"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "e3nn_jax"
+          ],
+          "alias": "e3nn"
+        },
+        {
+          "module": [
+            "e3nn_jax"
+          ],
+          "name": [
+            "FunctionalLinear"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "e3nn_jax",
+            "legacy"
+          ],
+          "name": [
+            "FunctionalFullyConnectedTensorProduct"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "e3nn_jax",
+            "legacy"
+          ],
+          "name": [
+            "FunctionalTensorProduct"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "einops",
+        "normalized": "einops"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "einops"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "einops"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "equinox",
+        "normalized": "equinox"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "equinox"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "equinox"
+          ],
+          "alias": "eqx"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "frozendict",
+        "normalized": "frozendict"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "frozendict"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "frozendict"
+          ],
+          "name": [
+            "frozendict"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "jax",
+        "normalized": "jax"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "jax"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "jax"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "jax",
+            "numpy"
+          ],
+          "alias": "jnp"
+        },
+        {
+          "module": [
+            "jax",
+            "scipy",
+            "special"
+          ],
+          "name": [
+            "erfc"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "Array"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "vmap"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "jit"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "tree_util"
+          ],
+          "name": [
+            "tree_map"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "ops"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "jax",
+            "lax"
+          ],
+          "alias": "lax"
+        },
+        {
+          "module": [
+            "jax",
+            "random"
+          ],
+          "name": [
+            "fold_in"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "random"
+          ],
+          "name": [
+            "normal"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "ops"
+          ],
+          "name": [
+            "segment_sum"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "_src"
+          ],
+          "name": [
+            "core"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "interpreters"
+          ],
+          "name": [
+            "ad"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "interpreters"
+          ],
+          "name": [
+            "batching"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "interpreters"
+          ],
+          "name": [
+            "mlir"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "experimental"
+          ],
+          "name": [
+            "pallas"
+          ],
+          "alias": "pl"
+        },
+        {
+          "module": [
+            "jax",
+            "experimental",
+            "pallas"
+          ],
+          "name": [
+            "triton"
+          ],
+          "alias": "plt"
+        },
+        {
+          "module": [
+            "jax",
+            "nn"
+          ],
+          "name": [
+            "initializers"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "lax"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "numpy"
+          ],
+          "alias": "jnp"
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "random"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "jax",
+            "scipy"
+          ],
+          "alias": "jsp"
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "grad"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "jacfwd"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "jacrev"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "jvp"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "jax",
+            "numpy"
+          ],
+          "alias": "np"
+        },
+        {
+          "module": [
+            "jax",
+            "scipy",
+            "sparse",
+            "linalg"
+          ],
+          "name": [
+            "cg"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "tree_util"
+          ],
+          "name": [
+            "tree_leaves"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "tree_util"
+          ],
+          "name": [
+            "tree_reduce"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "custom_jvp"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "scipy",
+            "special"
+          ],
+          "name": [
+            "erf"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "scipy",
+            "sparse"
+          ],
+          "name": [
+            "linalg"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "eval_shape"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "core"
+          ],
+          "name": [
+            "ShapedArray"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "interpreters"
+          ],
+          "name": [
+            "partial_eval"
+          ],
+          "alias": "pe"
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "ShapeDtypeStruct"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "scipy",
+            "special"
+          ],
+          "name": [
+            "gammaln"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "value_and_grad"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "tree_util"
+          ],
+          "name": [
+            "tree_flatten"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "tree_util"
+          ],
+          "name": [
+            "tree_unflatten"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "dtypes"
+          ],
+          "alias": "_dtypes"
+        },
+        {
+          "module": [
+            "jax"
+          ],
+          "name": [
+            "pmap"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "experimental"
+          ],
+          "name": [
+            "mesh_utils"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "experimental"
+          ],
+          "name": [
+            "shard_map"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "sharding"
+          ],
+          "name": [
+            "PartitionSpec"
+          ],
+          "alias": "P"
+        },
+        {
+          "module": [
+            "jax",
+            "sharding"
+          ],
+          "name": [
+            "Mesh"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "tree_util"
+          ],
+          "name": [
+            "register_pytree_node"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jax",
+            "extend",
+            "backend"
+          ],
+          "name": [
+            "get_backend"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "jaxlib",
+        "normalized": "jaxlib"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "jaxlib"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "jraph",
+        "normalized": "jraph"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "docs.conf",
+        "jraph"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "jraph"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "numpy",
+        "normalized": "numpy"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "numpy"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "numpy"
+          ],
+          "alias": "onp"
+        },
+        {
+          "module": [],
+          "name": [
+            "numpy"
+          ],
+          "alias": "np"
+        },
+        {
+          "module": [],
+          "name": [
+            "numpy",
+            "typing"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "optax",
+        "normalized": "optax"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "optax"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "pymatgen",
+        "normalized": "pymatgen"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pymatgen.analysis.adsorption",
+        "pymatgen.analysis.bond_dissociation",
+        "pymatgen.analysis.bond_valence",
+        "pymatgen.analysis.chemenv",
+        "pymatgen.analysis.compatibility",
+        "pymatgen.analysis.cost",
+        "pymatgen.analysis.diffraction",
+        "pymatgen.analysis.dimensionality",
+        "pymatgen.analysis.disorder",
+        "pymatgen.analysis.elasticity",
+        "pymatgen.analysis.energy_models",
+        "pymatgen.analysis.eos",
+        "pymatgen.analysis.ewald",
+        "pymatgen.analysis.excitation",
+        "pymatgen.analysis.ferroelectricity",
+        "pymatgen.analysis.fragmenter",
+        "pymatgen.analysis.functional_groups",
+        "pymatgen.analysis.graphs",
+        "pymatgen.analysis.hhi",
+        "pymatgen.analysis.interface_reactions",
+        "pymatgen.analysis.interfaces",
+        "pymatgen.analysis.lobster_env",
+        "pymatgen.analysis.local_env",
+        "pymatgen.analysis.magnetism",
+        "pymatgen.analysis.molecule_matcher",
+        "pymatgen.analysis.molecule_structure_comparator",
+        "pymatgen.analysis.nmr",
+        "pymatgen.analysis.optics",
+        "pymatgen.analysis.piezo",
+        "pymatgen.analysis.piezo_sensitivity",
+        "pymatgen.analysis.pourbaix_diagram",
+        "pymatgen.analysis.prototypes",
+        "pymatgen.analysis.quasiharmonic",
+        "pymatgen.analysis.quasirrho",
+        "pymatgen.analysis.solar",
+        "pymatgen.analysis.structure_analyzer",
+        "pymatgen.analysis.structure_matcher",
+        "pymatgen.analysis.structure_prediction",
+        "pymatgen.analysis.surface_analysis",
+        "pymatgen.analysis.thermochemistry",
+        "pymatgen.analysis.topological",
+        "pymatgen.analysis.transition_state",
+        "pymatgen.analysis.wulff",
+        "pymatgen.analysis.xas",
+        "pymatgen.analysis.xps",
+        "pymatgen.apps",
+        "pymatgen.cli",
+        "pymatgen.dao",
+        "pymatgen.entries",
+        "pymatgen.ext.cod",
+        "pymatgen.ext.matproj",
+        "pymatgen.ext.optimade",
+        "pymatgen.vis"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [
+            "pymatgen",
+            "analysis",
+            "structure_analyzer"
+          ],
+          "name": [
+            "SpacegroupAnalyzer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [
+            "pymatgen",
+            "analysis",
+            "structure_matcher"
+          ],
+          "name": [
+            "StructureMatcher"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        },
+        {
+          "module": [],
+          "name": [
+            "pymatgen"
+          ],
+          "alias": "mg"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "typing-extensions",
+        "normalized": "typing-extensions"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "typing_extensions"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "dataclass_transform"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeIs"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [
+    "optax"
+  ],
+  "failed_features": [],
+  "exit_code": 1
+}

@@ -1,0 +1,1040 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "taipy"
+    ],
+    "sections": [
+      "packages"
+    ],
+    "exclude_deps": [
+      "gevent-websocket",
+      "simple-websocket"
+    ],
+    "deps_file": "Pipfile",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "Flask-RESTful",
+        "normalized": "flask-restful"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "flask_restful"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "flask_restful"
+          ],
+          "name": [
+            "Resource"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask_restful"
+          ],
+          "name": [
+            "Api"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "apispec",
+        "normalized": "apispec"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "apispec"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "apispec"
+          ],
+          "name": [
+            "APISpec"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "apispec",
+            "exceptions"
+          ],
+          "name": [
+            "APISpecError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "apispec",
+            "ext",
+            "marshmallow"
+          ],
+          "name": [
+            "MarshmallowPlugin"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "apispec-webframeworks",
+        "normalized": "apispec-webframeworks"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "apispec_webframeworks"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "apispec_webframeworks",
+            "flask"
+          ],
+          "name": [
+            "FlaskPlugin"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "boto3",
+        "normalized": "boto3"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "boto3"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "boto3"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "charset-normalizer",
+        "normalized": "charset-normalizer"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "charset_normalizer"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "charset_normalizer"
+          ],
+          "name": [
+            "detect"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "cookiecutter",
+        "normalized": "cookiecutter"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "cookiecutter"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "cookiecutter",
+            "exceptions"
+          ],
+          "name": [
+            "OutputDirExistsException"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cookiecutter",
+            "main"
+          ],
+          "name": [
+            "cookiecutter"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "deepdiff",
+        "normalized": "deepdiff"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "deepdiff"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "deepdiff"
+          ],
+          "name": [
+            "DeepDiff"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "flask",
+        "normalized": "flask"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "flask"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "Flask"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "g"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "has_request_context"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "request"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "Blueprint"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "has_app_context"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "json"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "jsonify"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "render_template"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "send_file"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "send_from_directory"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask",
+            "json",
+            "provider"
+          ],
+          "name": [
+            "DefaultJSONProvider"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask",
+            "ctx"
+          ],
+          "name": [
+            "_AppCtxGlobals"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "current_app"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "flask"
+          ],
+          "name": [
+            "url_for"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "flask-cors",
+        "normalized": "flask-cors"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "flask_cors"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "flask_cors"
+          ],
+          "name": [
+            "CORS"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "flask-socketio",
+        "normalized": "flask-socketio"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "flask_socketio"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "flask_socketio"
+          ],
+          "name": [
+            "SocketIO"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "gevent",
+        "normalized": "gevent"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "gevent"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "gevent"
+          ],
+          "name": [
+            "get_hub"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "gevent"
+          ],
+          "name": [
+            "monkey"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "gevent-websocket",
+        "normalized": "gevent-websocket"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "geventwebsocket"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "gitignore-parser",
+        "normalized": "gitignore-parser"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "gitignore_parser"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "gitignore_parser"
+          ],
+          "name": [
+            "parse_gitignore"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "kthread",
+        "normalized": "kthread"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "kthread"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "kthread"
+          ],
+          "name": [
+            "KThread"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "markdown",
+        "normalized": "markdown"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "markdown"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "markdown",
+            "extensions"
+          ],
+          "name": [
+            "Extension"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "markdown",
+            "blockprocessors"
+          ],
+          "name": [
+            "BlockProcessor"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "markdown",
+            "inlinepatterns"
+          ],
+          "name": [
+            "InlineProcessor"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "markdown",
+            "treeprocessors"
+          ],
+          "name": [
+            "Treeprocessor"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "markdown",
+            "preprocessors"
+          ],
+          "name": [
+            "Preprocessor"
+          ],
+          "alias": "MdPreprocessor"
+        },
+        {
+          "module": [],
+          "name": [
+            "markdown"
+          ],
+          "alias": "md_lib"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "marshmallow",
+        "normalized": "marshmallow"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "marshmallow"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "marshmallow"
+          ],
+          "name": [
+            "ValidationError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "marshmallow"
+          ],
+          "name": [
+            "Schema"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "marshmallow"
+          ],
+          "name": [
+            "fields"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "marshmallow"
+          ],
+          "name": [
+            "pre_dump"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "networkx",
+        "normalized": "networkx"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "networkx"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "networkx"
+          ],
+          "alias": "nx"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "numpy",
+        "normalized": "numpy"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "numpy"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "numpy"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "numpy"
+          ],
+          "alias": "np"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "openpyxl",
+        "normalized": "openpyxl"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "openpyxl"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "openpyxl"
+          ],
+          "name": [
+            "load_workbook"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pandas",
+        "normalized": "pandas"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pandas"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "pandas"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "pandas"
+          ],
+          "alias": "pd"
+        },
+        {
+          "module": [
+            "pandas",
+            "core",
+            "common"
+          ],
+          "name": [
+            "is_bool_indexer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pandas",
+            "api",
+            "types"
+          ],
+          "name": [
+            "is_numeric_dtype"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pyarrow",
+        "normalized": "pyarrow"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pyarrow"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "pyarrow"
+          ],
+          "alias": "pa"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pymongo",
+        "normalized": "pymongo"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "bson",
+        "gridfs",
+        "pymongo"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "bson"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "pymongo"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "python-dotenv",
+        "normalized": "python-dotenv"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "dotenv"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "dotenv"
+          ],
+          "name": [
+            "dotenv_values"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pytz",
+        "normalized": "pytz"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pytz"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "pytz"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pytz"
+          ],
+          "name": [
+            "utc"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "simple-websocket",
+        "normalized": "simple-websocket"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "simple_websocket"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "sqlalchemy",
+        "normalized": "sqlalchemy"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "sqlalchemy"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "sqlalchemy"
+          ],
+          "name": [
+            "create_engine"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "sqlalchemy"
+          ],
+          "name": [
+            "text"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "sqlalchemy"
+          ],
+          "name": [
+            "MetaData"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "sqlalchemy"
+          ],
+          "name": [
+            "Table"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "toml",
+        "normalized": "toml"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "toml"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "toml"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "twisted",
+        "normalized": "twisted"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "twisted"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "twisted",
+            "internet"
+          ],
+          "name": [
+            "reactor"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "twisted",
+            "web",
+            "proxy"
+          ],
+          "name": [
+            "ProxyClient"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "twisted",
+            "web",
+            "proxy"
+          ],
+          "name": [
+            "ProxyClientFactory"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "twisted",
+            "web",
+            "resource"
+          ],
+          "name": [
+            "Resource"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "twisted",
+            "web",
+            "server"
+          ],
+          "name": [
+            "NOT_DONE_YET"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "twisted",
+            "web",
+            "server"
+          ],
+          "name": [
+            "Site"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "tzlocal",
+        "normalized": "tzlocal"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "tzlocal"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "tzlocal"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "watchdog",
+        "normalized": "watchdog"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "watchdog"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "watchdog",
+            "observers",
+            "api"
+          ],
+          "name": [
+            "BaseObserver"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "watchdog",
+            "observers"
+          ],
+          "name": [
+            "Observer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "watchdog",
+            "events"
+          ],
+          "name": [
+            "FileSystemEventHandler"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    "python-magic",
+    "python-magic-bin"
+  ],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [],
+  "failed_features": [],
+  "exit_code": 0
+}
