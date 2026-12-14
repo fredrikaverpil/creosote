@@ -981,13 +981,11 @@ def test_modules_in_pth_dirs(
     actual_output = capsys.readouterr().err.splitlines()
 
     # assert
-    # BUG: want "No unused dependencies found! ✨" and exit code 0.
     assert actual_output == [
         f"Found dependencies in {deps_filepath}: pywin32",
-        "Oh no, bloated venv! 🤢 🪣",
-        "Unused dependencies found: pywin32",
+        "No unused dependencies found! ✨",
     ]
-    assert exit_code == 1
+    assert exit_code == 0
 
 
 @pytest.mark.parametrize(
