@@ -1,0 +1,334 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "docker"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "pywin32",
+        "normalized": "pywin32"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "adodbapi",
+        "isapi",
+        "pythoncom",
+        "dde",
+        "pywin",
+        "win32ui",
+        "win32uiole",
+        "Demos.BackupRead_BackupWrite",
+        "Demos.BackupSeek_streamheaders",
+        "Demos.CopyFileEx",
+        "Demos.CreateFileTransacted_MiniVersion",
+        "Demos.EvtFormatMessage",
+        "Demos.EvtSubscribe_pull",
+        "Demos.EvtSubscribe_push",
+        "Demos.FileSecurityTest",
+        "Demos.GetSaveFileName",
+        "Demos.NetValidatePasswordPolicy",
+        "Demos.OpenEncryptedFileRaw",
+        "Demos.RegCreateKeyTransacted",
+        "Demos.RegRestoreKey",
+        "Demos.SystemParametersInfo",
+        "Demos.c_extension.setup",
+        "Demos.dde.ddeclient",
+        "Demos.dde.ddeserver",
+        "Demos.desktopmanager",
+        "Demos.eventLogDemo",
+        "Demos.getfilever",
+        "Demos.mmapfile_demo",
+        "Demos.pipes.cat",
+        "Demos.pipes.runproc",
+        "Demos.print_desktop",
+        "Demos.rastest",
+        "Demos.security.GetTokenInformation",
+        "Demos.security.account_rights",
+        "Demos.security.explicit_entries",
+        "Demos.security.get_policy_info",
+        "Demos.security.list_rights",
+        "Demos.security.localized_names",
+        "Demos.security.lsaregevent",
+        "Demos.security.lsastore",
+        "Demos.security.query_information",
+        "Demos.security.regsave_sa",
+        "Demos.security.regsecurity",
+        "Demos.security.sa_inherit",
+        "Demos.security.security_enums",
+        "Demos.security.set_file_audit",
+        "Demos.security.set_file_owner",
+        "Demos.security.set_policy_info",
+        "Demos.security.setkernelobjectsecurity",
+        "Demos.security.setnamedsecurityinfo",
+        "Demos.security.setsecurityinfo",
+        "Demos.security.setuserobjectsecurity",
+        "Demos.security.sspi.fetch_url",
+        "Demos.security.sspi.simple_auth",
+        "Demos.security.sspi.socket_server",
+        "Demos.security.sspi.validate_password",
+        "Demos.service.nativePipeTestService",
+        "Demos.service.pipeTestService",
+        "Demos.service.pipeTestServiceClient",
+        "Demos.service.serviceEvents",
+        "Demos.timer_demo",
+        "Demos.win32clipboardDemo",
+        "Demos.win32clipboard_bitmapdemo",
+        "Demos.win32comport_demo",
+        "Demos.win32console_demo",
+        "Demos.win32cred_demo",
+        "Demos.win32fileDemo",
+        "Demos.win32gui_demo",
+        "Demos.win32gui_devicenotify",
+        "Demos.win32gui_dialog",
+        "Demos.win32gui_menu",
+        "Demos.win32gui_taskbar",
+        "Demos.win32netdemo",
+        "Demos.win32rcparser_demo",
+        "Demos.win32servicedemo",
+        "Demos.win32ts_logoff_disconnected",
+        "Demos.win32wnet.testwnet",
+        "Demos.win32wnet.winnetwk",
+        "Demos.winprocess",
+        "_win32sysloader",
+        "_winxptheme",
+        "_win32verstamp_pywin32ctypes",
+        "afxres",
+        "commctrl",
+        "mmsystem",
+        "netbios",
+        "ntsecuritycon",
+        "pywin32_bootstrap",
+        "pywin32_testutil",
+        "pywintypes",
+        "rasutil",
+        "regcheck",
+        "regutil",
+        "sspi",
+        "sspicon",
+        "win2kras",
+        "win32con",
+        "win32cryptcon",
+        "win32evtlogutil",
+        "win32gui_struct",
+        "win32inetcon",
+        "win32netcon",
+        "win32pdhquery",
+        "win32pdhutil",
+        "win32rcparser",
+        "win32serviceutil",
+        "win32timezone",
+        "win32traceutil",
+        "win32verstamp",
+        "winerror",
+        "winioctlcon",
+        "winnt",
+        "winperf",
+        "winxptheme",
+        "mmapfile",
+        "odbc",
+        "perfmon",
+        "scripts.ControlService",
+        "scripts.VersionStamp.BrandProject",
+        "scripts.VersionStamp.bulkstamp",
+        "scripts.VersionStamp.vssutil",
+        "scripts.backupEventLog",
+        "scripts.h2py",
+        "scripts.killProcName",
+        "scripts.pywin32_postinstall",
+        "scripts.pywin32_testall",
+        "scripts.rasutil",
+        "scripts.regsetup",
+        "scripts.setup_d",
+        "servicemanager",
+        "test.handles",
+        "test.test_clipboard",
+        "test.test_exceptions",
+        "test.test_odbc",
+        "test.test_pywintypes",
+        "test.test_security",
+        "test.test_sspi",
+        "test.test_win32api",
+        "test.test_win32clipboard",
+        "test.test_win32cred",
+        "test.test_win32crypt",
+        "test.test_win32event",
+        "test.test_win32file",
+        "test.test_win32gui",
+        "test.test_win32guistruct",
+        "test.test_win32inet",
+        "test.test_win32net",
+        "test.test_win32pipe",
+        "test.test_win32print",
+        "test.test_win32profile",
+        "test.test_win32rcparser",
+        "test.test_win32timezone",
+        "test.test_win32trace",
+        "test.test_win32ts",
+        "test.test_win32wnet",
+        "test.testall",
+        "timer",
+        "win32api",
+        "win32clipboard",
+        "win32console",
+        "win32cred",
+        "win32crypt",
+        "win32event",
+        "win32evtlog",
+        "win32file",
+        "win32gui",
+        "win32help",
+        "win32inet",
+        "win32job",
+        "win32lz",
+        "win32net",
+        "win32pdh",
+        "win32pipe",
+        "win32print",
+        "win32process",
+        "win32profile",
+        "win32ras",
+        "win32security",
+        "win32service",
+        "win32trace",
+        "win32transaction",
+        "win32ts",
+        "win32wnet",
+        "winxpgui",
+        "win32com",
+        "win32comext.adsi",
+        "win32comext.authorization",
+        "win32comext.axcontrol",
+        "win32comext.axdebug",
+        "win32comext.axscript",
+        "win32comext.bits",
+        "win32comext.directsound",
+        "win32comext.ifilter",
+        "win32comext.internet",
+        "win32comext.mapi",
+        "win32comext.propsys",
+        "win32comext.shell",
+        "win32comext.taskscheduler"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "pywintypes"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "win32api"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "win32event"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "win32file"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "win32pipe"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "requests",
+        "normalized": "requests"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "requests"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "requests"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "requests",
+            "adapters"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "requests",
+            "exceptions"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "urllib3",
+        "normalized": "urllib3"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "urllib3"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "urllib3"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "urllib3",
+            "connection"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [],
+  "failed_features": [],
+  "exit_code": 0
+}

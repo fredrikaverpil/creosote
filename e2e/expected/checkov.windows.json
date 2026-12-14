@@ -1,0 +1,2213 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "checkov"
+    ],
+    "sections": [
+      "packages"
+    ],
+    "exclude_deps": [
+      "aiodns"
+    ],
+    "deps_file": "Pipfile",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "aiodns",
+        "normalized": "aiodns"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "aiodns"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "aiohttp",
+        "normalized": "aiohttp"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "aiohttp"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "aiohttp"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "aiohttp",
+            "typedefs"
+          ],
+          "name": [
+            "StrOrURL"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "aiohttp"
+          ],
+          "name": [
+            "ClientResponse"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "aiomultiprocess",
+        "normalized": "aiomultiprocess"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "aiomultiprocess"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "aiomultiprocess"
+          ],
+          "name": [
+            "Pool"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "argcomplete",
+        "normalized": "argcomplete"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "argcomplete"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "argcomplete"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "asteval",
+        "normalized": "asteval"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "asteval"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "asteval"
+          ],
+          "name": [
+            "Interpreter"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "bc-detect-secrets",
+        "normalized": "bc-detect-secrets"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "detect_secrets"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "detect_secrets",
+            "core",
+            "potential_secret"
+          ],
+          "name": [
+            "PotentialSecret"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "util",
+            "code_snippet"
+          ],
+          "name": [
+            "CodeSnippet"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "high_entropy_strings"
+          ],
+          "name": [
+            "Base64HighEntropyString"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "high_entropy_strings"
+          ],
+          "name": [
+            "HexHighEntropyString"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "constants"
+          ],
+          "name": [
+            "VerifiedResult"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "base"
+          ],
+          "name": [
+            "RegexBasedDetector"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "util",
+            "inject"
+          ],
+          "name": [
+            "call_function_with_arguments"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "util",
+            "prevalidation"
+          ],
+          "name": [
+            "could_match"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "util",
+            "prevalidation"
+          ],
+          "name": [
+            "required_literals"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "util",
+            "filetype"
+          ],
+          "name": [
+            "FileType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "keyword"
+          ],
+          "name": [
+            "DENYLIST"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "keyword"
+          ],
+          "name": [
+            "AFFIX_REGEX"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "keyword"
+          ],
+          "name": [
+            "CLOSING"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "keyword"
+          ],
+          "name": [
+            "OPTIONAL_WHITESPACE"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "keyword"
+          ],
+          "name": [
+            "QUOTE"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "keyword"
+          ],
+          "name": [
+            "SECRET"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "base"
+          ],
+          "name": [
+            "BasePlugin"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "plugins",
+            "keyword"
+          ],
+          "name": [
+            "KeywordDetector"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "util",
+            "filetype"
+          ],
+          "name": [
+            "determine_file_type"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "filters",
+            "heuristic"
+          ],
+          "name": [
+            "is_potential_uuid"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "settings"
+          ],
+          "name": [
+            "get_settings"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "settings"
+          ],
+          "name": [
+            "configure_settings_from_baseline"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "settings"
+          ],
+          "name": [
+            "get_plugins"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "settings"
+          ],
+          "name": [
+            "get_filters"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "core",
+            "plugins",
+            "util"
+          ],
+          "name": [
+            "get_mapping_from_secret_type_to_class"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets"
+          ],
+          "name": [
+            "SecretsCollection"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "detect_secrets",
+            "core"
+          ],
+          "name": [
+            "scan"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "bc-jsonpath-ng",
+        "normalized": "bc-jsonpath-ng"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "bc_jsonpath_ng"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "bc_jsonpath_ng",
+            "ext"
+          ],
+          "name": [
+            "parse"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "bc_jsonpath_ng"
+          ],
+          "name": [
+            "JSONPath"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "bc_jsonpath_ng"
+          ],
+          "name": [
+            "parse"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "bc-python-hcl2",
+        "normalized": "bc-python-hcl2"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "hcl2",
+        "test"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "hcl2"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "hcl2"
+          ],
+          "name": [
+            "START_LINE"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "hcl2"
+          ],
+          "name": [
+            "END_LINE"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "hcl2"
+          ],
+          "name": [
+            "START_LINE"
+          ],
+          "alias": "HCL_START_LINE"
+        },
+        {
+          "module": [
+            "hcl2"
+          ],
+          "name": [
+            "END_LINE"
+          ],
+          "alias": "HCL_END_LINE"
+        },
+        {
+          "module": [
+            "hcl2"
+          ],
+          "name": [
+            "START_LINE"
+          ],
+          "alias": "start_line"
+        },
+        {
+          "module": [
+            "hcl2"
+          ],
+          "name": [
+            "END_LINE"
+          ],
+          "alias": "end_line"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "boto3",
+        "normalized": "boto3"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "boto3"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "boto3"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "cachetools",
+        "normalized": "cachetools"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "cachetools"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "cachetools"
+          ],
+          "name": [
+            "cached"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cachetools"
+          ],
+          "name": [
+            "TTLCache"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "charset-normalizer",
+        "normalized": "charset-normalizer"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "charset_normalizer"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "charset_normalizer"
+          ],
+          "name": [
+            "from_path"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "charset_normalizer"
+          ],
+          "name": [
+            "from_fp"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "click",
+        "normalized": "click"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "click"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "click"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "cloudsplaining",
+        "normalized": "cloudsplaining"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "cloudsplaining"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "cloudsplaining",
+            "scan",
+            "policy_document"
+          ],
+          "name": [
+            "PolicyDocument"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cloudsplaining",
+            "scan",
+            "resource_policy_document"
+          ],
+          "name": [
+            "ResourcePolicyDocument"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "colorama",
+        "normalized": "colorama"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "colorama"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "colorama"
+          ],
+          "name": [
+            "Style"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "colorama"
+          ],
+          "name": [
+            "init"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "colorama"
+          ],
+          "name": [
+            "Fore"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "configargparse",
+        "normalized": "configargparse"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "configargparse"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "configargparse"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "configargparse"
+          ],
+          "name": [
+            "Namespace"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "cyclonedx-python-lib",
+        "normalized": "cyclonedx-python-lib"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "cyclonedx"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "cyclonedx",
+            "model"
+          ],
+          "name": [
+            "XsUri"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model"
+          ],
+          "name": [
+            "ExternalReference"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model"
+          ],
+          "name": [
+            "ExternalReferenceType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model"
+          ],
+          "name": [
+            "HashAlgorithm"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model"
+          ],
+          "name": [
+            "HashType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model"
+          ],
+          "name": [
+            "Property"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "bom"
+          ],
+          "name": [
+            "Bom"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "component"
+          ],
+          "name": [
+            "Component"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "component"
+          ],
+          "name": [
+            "ComponentType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "license"
+          ],
+          "name": [
+            "DisjunctiveLicense"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "tool"
+          ],
+          "name": [
+            "Tool"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "vulnerability"
+          ],
+          "name": [
+            "Vulnerability"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "vulnerability"
+          ],
+          "name": [
+            "VulnerabilityAdvisory"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "vulnerability"
+          ],
+          "name": [
+            "BomTarget"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "vulnerability"
+          ],
+          "name": [
+            "VulnerabilitySource"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "vulnerability"
+          ],
+          "name": [
+            "VulnerabilityRating"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "vulnerability"
+          ],
+          "name": [
+            "VulnerabilityScoreSource"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "model",
+            "vulnerability"
+          ],
+          "name": [
+            "VulnerabilitySeverity"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "schema"
+          ],
+          "name": [
+            "OutputFormat"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "output"
+          ],
+          "name": [
+            "make_outputter"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cyclonedx",
+            "schema"
+          ],
+          "name": [
+            "SchemaVersion"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "docker",
+        "normalized": "docker"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "docker"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "docker"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "dockerfile-parse",
+        "normalized": "dockerfile-parse"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "dockerfile_parse"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "dockerfile_parse",
+            "parser"
+          ],
+          "name": [
+            "_Instruction"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "dockerfile_parse"
+          ],
+          "name": [
+            "DockerfileParser"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "dockerfile_parse",
+            "constants"
+          ],
+          "name": [
+            "COMMENT_INSTRUCTION"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "dpath",
+        "normalized": "dpath"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "dpath"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "dpath"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "ecdsa",
+        "normalized": "ecdsa"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "ecdsa"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "ecdsa"
+          ],
+          "name": [
+            "NIST256p"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "ecdsa"
+          ],
+          "name": [
+            "VerifyingKey"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "ecdsa",
+            "der"
+          ],
+          "name": [
+            "UnexpectedDER"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "ecdsa",
+            "errors"
+          ],
+          "name": [
+            "MalformedPointError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "ecdsa"
+          ],
+          "name": [
+            "BadSignatureError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "ecdsa",
+            "util"
+          ],
+          "name": [
+            "sigdecode_der"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "gitpython",
+        "normalized": "gitpython"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "git"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "git"
+          ],
+          "name": [
+            "Repo"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "git"
+          ],
+          "name": [
+            "Tree"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "importlib-metadata",
+        "normalized": "importlib-metadata"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "importlib_metadata"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "jmespath",
+        "normalized": "jmespath"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "jmespath"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "jmespath"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "jsonschema",
+        "normalized": "jsonschema"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "jsonschema"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "jsonschema"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jsonschema"
+          ],
+          "name": [
+            "validate"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jsonschema"
+          ],
+          "name": [
+            "ValidationError"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "junit-xml",
+        "normalized": "junit-xml"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "junit_xml"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "junit_xml"
+          ],
+          "name": [
+            "TestCase"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "junit_xml"
+          ],
+          "name": [
+            "TestSuite"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "junit_xml"
+          ],
+          "name": [
+            "to_xml_report_string"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "license-expression",
+        "normalized": "license-expression"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "license_expression"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "license_expression"
+          ],
+          "name": [
+            "get_spdx_licensing"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "networkx",
+        "normalized": "networkx"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "networkx"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "networkx"
+          ],
+          "name": [
+            "DiGraph"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "networkx"
+          ],
+          "name": [
+            "node_link_data"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "networkx"
+          ],
+          "name": [
+            "edge_dfs"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "networkx"
+          ],
+          "alias": "nx"
+        },
+        {
+          "module": [],
+          "name": [
+            "networkx"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "packageurl-python",
+        "normalized": "packageurl-python"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "packageurl"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "packageurl"
+          ],
+          "name": [
+            "PackageURL"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "packaging",
+        "normalized": "packaging"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "packaging"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "packaging"
+          ],
+          "name": [
+            "version"
+          ],
+          "alias": "packaging_version"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "platformdirs",
+        "normalized": "platformdirs"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "platformdirs"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "platformdirs"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "prettytable",
+        "normalized": "prettytable"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "prettytable"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "prettytable"
+          ],
+          "name": [
+            "PrettyTable"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "prettytable"
+          ],
+          "name": [
+            "SINGLE_BORDER"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pycep-parser",
+        "normalized": "pycep-parser"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pycep"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "pycep",
+            "typing"
+          ],
+          "name": [
+            "ParameterAttributes"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pycep",
+            "typing"
+          ],
+          "name": [
+            "ResourceAttributes"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pycep",
+            "typing"
+          ],
+          "name": [
+            "BicepJson"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pycep",
+            "transformer"
+          ],
+          "name": [
+            "BicepElement"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pycep",
+            "typing"
+          ],
+          "name": [
+            "GlobalsAttributes"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pycep",
+            "typing"
+          ],
+          "name": [
+            "VariableAttributes"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pycep",
+            "typing"
+          ],
+          "name": [
+            "OutputAttributes"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pycep",
+            "typing"
+          ],
+          "name": [
+            "ModuleAttributes"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pycep"
+          ],
+          "name": [
+            "BicepParser"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pydantic",
+        "normalized": "pydantic"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pydantic"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "BaseModel"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "model_serializer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "ValidationError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "create_model"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pyyaml",
+        "normalized": "pyyaml"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "_yaml",
+        "yaml"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "yaml",
+            "scanner"
+          ],
+          "name": [
+            "ScannerError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml"
+          ],
+          "name": [
+            "YAMLError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml"
+          ],
+          "name": [
+            "MappingNode"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml"
+          ],
+          "name": [
+            "ScalarNode"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml"
+          ],
+          "name": [
+            "SequenceNode"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "composer"
+          ],
+          "name": [
+            "Composer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "constructor"
+          ],
+          "name": [
+            "ConstructorError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "constructor"
+          ],
+          "name": [
+            "SafeConstructor"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "reader"
+          ],
+          "name": [
+            "Reader"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "resolver"
+          ],
+          "name": [
+            "Resolver"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "scanner"
+          ],
+          "name": [
+            "Scanner"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "error"
+          ],
+          "name": [
+            "MarkedYAMLError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "error"
+          ],
+          "name": [
+            "YAMLError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "cyaml"
+          ],
+          "name": [
+            "CParser"
+          ],
+          "alias": "Parser"
+        },
+        {
+          "module": [
+            "yaml"
+          ],
+          "name": [
+            "Node"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "parser"
+          ],
+          "name": [
+            "Parser"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "yaml"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "yaml",
+            "loader"
+          ],
+          "name": [
+            "SafeLoader"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "requests",
+        "normalized": "requests"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "requests"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "requests"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "requests"
+          ],
+          "name": [
+            "Response"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "requests"
+          ],
+          "name": [
+            "JSONDecodeError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "requests",
+            "exceptions"
+          ],
+          "name": [
+            "HTTPError"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "rustworkx",
+        "normalized": "rustworkx"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "rustworkx"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "rustworkx"
+          ],
+          "name": [
+            "PyDiGraph"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "rustworkx"
+          ],
+          "name": [
+            "digraph_node_link_json"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "schema",
+        "normalized": "schema"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "schema"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "spdx-tools",
+        "normalized": "spdx-tools"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "spdx_tools.common",
+        "spdx_tools.spdx",
+        "spdx_tools.spdx3"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "spdx_tools",
+            "spdx",
+            "model",
+            "actor"
+          ],
+          "name": [
+            "Actor"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "spdx_tools",
+            "spdx",
+            "model",
+            "actor"
+          ],
+          "name": [
+            "ActorType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "spdx_tools",
+            "spdx",
+            "model",
+            "document"
+          ],
+          "name": [
+            "Document"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "spdx_tools",
+            "spdx",
+            "model",
+            "document"
+          ],
+          "name": [
+            "CreationInfo"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "spdx_tools",
+            "spdx",
+            "model",
+            "package"
+          ],
+          "name": [
+            "Package"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "spdx_tools",
+            "spdx",
+            "model",
+            "spdx_none"
+          ],
+          "name": [
+            "SpdxNone"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "spdx_tools",
+            "spdx",
+            "writer",
+            "tagvalue",
+            "tagvalue_writer"
+          ],
+          "name": [
+            "write_document"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "spdx_tools",
+            "spdx",
+            "model"
+          ],
+          "name": [
+            "SpdxNoAssertion"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "tabulate",
+        "normalized": "tabulate"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "tabulate"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "tabulate"
+          ],
+          "name": [
+            "tabulate"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "termcolor",
+        "normalized": "termcolor"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "termcolor"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "termcolor"
+          ],
+          "name": [
+            "colored"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "tqdm",
+        "normalized": "tqdm"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "tqdm"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "tqdm"
+          ],
+          "name": [
+            "trange"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "tqdm"
+          ],
+          "name": [
+            "tqdm"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "typing-extensions",
+        "normalized": "typing-extensions"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "typing_extensions"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeAlias"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "NotRequired"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeGuard"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "ParamSpec"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Self"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypedDict"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "urllib3",
+        "normalized": "urllib3"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "urllib3"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "urllib3"
+          ],
+          "name": [
+            "PoolManager"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "urllib3",
+            "exceptions"
+          ],
+          "name": [
+            "ProtocolError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "urllib3"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "urllib3",
+            "exceptions"
+          ],
+          "name": [
+            "HTTPError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "urllib3",
+            "exceptions"
+          ],
+          "name": [
+            "MaxRetryError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "urllib3",
+            "response"
+          ],
+          "name": [
+            "HTTPResponse"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "urllib3",
+            "util"
+          ],
+          "name": [
+            "parse_url"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "yarl",
+        "normalized": "yarl"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "yarl"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "yarl"
+          ],
+          "name": [
+            "URL"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    "pyston-autoload",
+    "pyston"
+  ],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [
+    "importlib-metadata",
+    "schema"
+  ],
+  "failed_features": [],
+  "exit_code": 1
+}

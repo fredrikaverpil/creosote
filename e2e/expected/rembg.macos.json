@@ -1,0 +1,673 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "rembg"
+    ],
+    "sections": [
+      "tool.poetry.dependencies"
+    ],
+    "exclude_deps": [
+      "python-multipart"
+    ],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "aiohttp",
+        "normalized": "aiohttp"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "aiohttp"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "asyncer",
+        "normalized": "asyncer"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [
+            "asyncer"
+          ],
+          "name": [
+            "asyncify"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "bandit",
+        "normalized": "bandit"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "black",
+        "normalized": "black"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "click",
+        "normalized": "click"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "click"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "fastapi",
+        "normalized": "fastapi"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [
+            "fastapi"
+          ],
+          "name": [
+            "Depends"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fastapi"
+          ],
+          "name": [
+            "FastAPI"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fastapi"
+          ],
+          "name": [
+            "File"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fastapi"
+          ],
+          "name": [
+            "Form"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fastapi"
+          ],
+          "name": [
+            "HTTPException"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fastapi"
+          ],
+          "name": [
+            "Query"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fastapi",
+            "middleware",
+            "cors"
+          ],
+          "name": [
+            "CORSMiddleware"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "filetype",
+        "normalized": "filetype"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "filetype"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "flake8",
+        "normalized": "flake8"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "gradio",
+        "normalized": "gradio"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "gradio"
+          ],
+          "alias": "gr"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "imagehash",
+        "normalized": "imagehash"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "isort",
+        "normalized": "isort"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "jsonschema",
+        "normalized": "jsonschema"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "jsonschema"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "jsonschema"
+          ],
+          "name": [
+            "validate"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "mypy",
+        "normalized": "mypy"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "numpy",
+        "normalized": "numpy"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "numpy"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "numpy"
+          ],
+          "alias": "np"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "onnx",
+        "normalized": "onnx"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "onnx"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "onnxconverter-common",
+        "normalized": "onnxconverter-common"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [
+            "onnxconverter_common"
+          ],
+          "name": [
+            "float16"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "onnxruntime",
+        "normalized": "onnxruntime"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "onnxruntime"
+          ],
+          "alias": "ort"
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pillow",
+        "normalized": "pillow"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "PIL"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "PIL"
+          ],
+          "name": [
+            "Image"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "PIL"
+          ],
+          "name": [
+            "ImageOps"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "PIL",
+            "Image"
+          ],
+          "name": [
+            "Image"
+          ],
+          "alias": "PILImage"
+        },
+        {
+          "module": [],
+          "name": [
+            "PIL"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pooch",
+        "normalized": "pooch"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pooch"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "pooch"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pymatting",
+        "normalized": "pymatting"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pymatting"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "pymatting",
+            "alpha",
+            "estimate_alpha_cf"
+          ],
+          "name": [
+            "estimate_alpha_cf"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pymatting",
+            "foreground",
+            "estimate_foreground_ml"
+          ],
+          "name": [
+            "estimate_foreground_ml"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pymatting",
+            "util",
+            "util"
+          ],
+          "name": [
+            "stack_images"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pytest",
+        "normalized": "pytest"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "python-multipart",
+        "normalized": "python-multipart"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "scikit-image",
+        "normalized": "scikit-image"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "skimage"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "skimage",
+            "morphology"
+          ],
+          "name": [
+            "disk"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "skimage",
+            "morphology"
+          ],
+          "name": [
+            "opening"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "scipy",
+        "normalized": "scipy"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "scipy"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "scipy",
+            "ndimage"
+          ],
+          "name": [
+            "binary_erosion"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "scipy",
+            "ndimage"
+          ],
+          "name": [
+            "gaussian_filter"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "scipy",
+            "ndimage"
+          ],
+          "name": [
+            "map_coordinates"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "sniffio",
+        "normalized": "sniffio"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "starlette",
+        "normalized": "starlette"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [
+            "starlette",
+            "responses"
+          ],
+          "name": [
+            "PlainTextResponse"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "starlette",
+            "responses"
+          ],
+          "name": [
+            "Response"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "tqdm",
+        "normalized": "tqdm"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "tqdm"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "tqdm"
+          ],
+          "name": [
+            "tqdm"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "uvicorn",
+        "normalized": "uvicorn"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "uvicorn"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "watchdog",
+        "normalized": "watchdog"
+      },
+      "top_level_import_names": null,
+      "record_import_names": null,
+      "associated_imports": [
+        {
+          "module": [
+            "watchdog",
+            "events"
+          ],
+          "name": [
+            "FileSystemEvent"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "watchdog",
+            "events"
+          ],
+          "name": [
+            "FileSystemEventHandler"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "watchdog",
+            "observers"
+          ],
+          "name": [
+            "Observer"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    "onnxruntime-gpu",
+    "onnxruntime-rocm"
+  ],
+  "excluded_and_not_installed": [
+    "python-multipart"
+  ],
+  "redundant_excludes": [],
+  "unused": [
+    "bandit",
+    "black",
+    "flake8",
+    "imagehash",
+    "isort",
+    "mypy",
+    "pytest",
+    "sniffio"
+  ],
+  "failed_features": [],
+  "exit_code": 1
+}

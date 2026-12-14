@@ -1,0 +1,897 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "google"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "anyio",
+        "normalized": "anyio"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "anyio"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "anyio"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "distro",
+        "normalized": "distro"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "distro"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "google-auth",
+        "normalized": "google-auth"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "google.auth",
+        "google.oauth2"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "google",
+            "auth"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "auth"
+          ],
+          "name": [
+            "exceptions"
+          ],
+          "alias": "auth_exceptions"
+        },
+        {
+          "module": [],
+          "name": [
+            "google",
+            "auth",
+            "credentials"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "auth",
+            "credentials"
+          ],
+          "name": [
+            "Credentials"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "auth",
+            "transport"
+          ],
+          "name": [
+            "mtls"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "auth",
+            "transport",
+            "requests"
+          ],
+          "name": [
+            "AuthorizedSession"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "auth",
+            "transport",
+            "requests"
+          ],
+          "name": [
+            "Request"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "auth",
+            "aio",
+            "transport",
+            "aiohttp"
+          ],
+          "name": [
+            "Response"
+          ],
+          "alias": "AsyncAuthorizedSessionResponse"
+        },
+        {
+          "module": [],
+          "name": [
+            "google",
+            "auth",
+            "transport",
+            "requests"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "auth",
+            "aio",
+            "transport",
+            "sessions"
+          ],
+          "name": [
+            "AsyncAuthorizedSession"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "auth"
+          ],
+          "name": [
+            "credentials"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "auth",
+            "aio",
+            "credentials"
+          ],
+          "name": [
+            "StaticCredentials"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "auth"
+          ],
+          "name": [
+            "credentials"
+          ],
+          "alias": "google_auth_credentials"
+        },
+        {
+          "module": [
+            "google",
+            "oauth2"
+          ],
+          "name": [
+            "credentials"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "google",
+            "oauth2",
+            "credentials"
+          ],
+          "name": [
+            "Credentials"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "httpx2",
+        "normalized": "httpx2"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "httpx2"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "httpx2"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "httpx2"
+          ],
+          "alias": "httpx"
+        },
+        {
+          "module": [
+            "httpx2"
+          ],
+          "name": [
+            "Headers"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "httpx2"
+          ],
+          "name": [
+            "Response"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "httpx2"
+          ],
+          "alias": "_httpx"
+        },
+        {
+          "module": [
+            "httpx2"
+          ],
+          "name": [
+            "Client"
+          ],
+          "alias": "HTTPClient"
+        },
+        {
+          "module": [
+            "httpx2"
+          ],
+          "name": [
+            "Request"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pydantic",
+        "normalized": "pydantic"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pydantic"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "BaseModel"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "ValidationError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "pydantic"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "alias_generators"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "pydantic",
+            "main"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "model_serializer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic",
+            "functional_validators"
+          ],
+          "name": [
+            "AfterValidator"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "Field"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "ConfigDict"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic",
+            "functional_validators"
+          ],
+          "name": [
+            "BeforeValidator"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "BaseModel"
+          ],
+          "alias": "PydanticBaseModel"
+        },
+        {
+          "module": [
+            "pydantic",
+            "functional_serializers"
+          ],
+          "name": [
+            "PlainSerializer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "Discriminator"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "Tag"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "TypeAdapter"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic",
+            "fields"
+          ],
+          "name": [
+            "FieldInfo"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "create_model"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "ValidationInfo"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "ValidatorFunctionWrapHandler"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "pydantic"
+          ],
+          "alias": "_pydantic"
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "SerializeAsAny"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "PrivateAttr"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "WrapValidator"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "model_validator"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "requests",
+        "normalized": "requests"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "requests"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "requests",
+            "structures"
+          ],
+          "name": [
+            "CaseInsensitiveDict"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "requests"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "sniffio",
+        "normalized": "sniffio"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "sniffio"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "tenacity",
+        "normalized": "tenacity"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "tenacity"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "tenacity"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "typing-extensions",
+        "normalized": "typing-extensions"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "typing_extensions"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeAlias"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Protocol"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "runtime_checkable"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Annotated"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "NotRequired"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypedDict"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeAliasType"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "deprecated"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "typing_extensions"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "get_origin"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "get_args"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeVar"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "TypeGuard"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Literal"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Required"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "typing_extensions"
+          ],
+          "name": [
+            "Self"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "websockets",
+        "normalized": "websockets"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "websockets"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "websockets",
+            "asyncio",
+            "client"
+          ],
+          "name": [
+            "connect"
+          ],
+          "alias": "ws_connect"
+        },
+        {
+          "module": [
+            "websockets",
+            "client"
+          ],
+          "name": [
+            "connect"
+          ],
+          "alias": "ws_connect"
+        },
+        {
+          "module": [
+            "websockets",
+            "asyncio",
+            "client"
+          ],
+          "name": [
+            "ClientConnection"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "websockets",
+            "exceptions"
+          ],
+          "name": [
+            "ConnectionClosed"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "websockets",
+            "frames"
+          ],
+          "name": [
+            "CloseCode"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "websockets"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "websockets",
+            "client"
+          ],
+          "name": [
+            "ClientConnection"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "websockets",
+            "asyncio",
+            "client"
+          ],
+          "name": [
+            "connect"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "websockets",
+            "client"
+          ],
+          "name": [
+            "connect"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "websockets",
+            "asyncio",
+            "server"
+          ],
+          "name": [
+            "serve"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "websockets",
+            "exceptions"
+          ],
+          "name": [
+            "ConnectionClosedError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "websockets",
+            "exceptions"
+          ],
+          "name": [
+            "ConnectionClosedOK"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "websockets",
+            "frames"
+          ],
+          "name": [
+            "Close"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "websockets"
+          ],
+          "name": [
+            "client"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [
+    "distro",
+    "sniffio"
+  ],
+  "failed_features": [],
+  "exit_code": 1
+}
