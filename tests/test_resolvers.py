@@ -152,18 +152,88 @@ def test_import_names_from_record_lines_pth_dirs() -> None:
     ]
 
     # act
-    got = DepsResolver.import_names_from_record_lines(lines)
+    got = DepsResolver.import_names_from_record_lines(
+        lines, pth_dirs=["win32", "win32/lib", "Pythonwin"]
+    )
 
     # assert
-    # BUG: want ["pythoncom", "pywin", "win32ui", "pywintypes", "win32api"],
-    # named relative to the pywin32.pth dirs win32, win32\lib and Pythonwin.
-    assert got == [
-        "pythoncom",
-        "pythonwin.pywin",
-        "pythonwin.win32ui",
-        "win32.lib.pywintypes",
-        "win32.win32api",
-    ]
+    assert got == ["pythoncom", "pywin", "win32ui", "pywintypes", "win32api"]
+
+
+@pytest.mark.parametrize(
+    ["lines", "files", "want"],
+    [
+        pytest.param(
+            ["pywin32.pth,sha256=x,1"],
+            {
+                "pywin32.pth": [
+                    "# comment",
+                    "win32",
+                    "win32\\lib",
+                    "Pythonwin",
+                    "",
+                    "import pywin32_bootstrap",
+                ]
+            },
+            ["win32", "win32/lib", "Pythonwin"],
+            id="pywin32",
+        ),
+        pytest.param(
+            ["foo.pth,sha256=x,1"],
+            {"foo.pth": ["./foo", "foo//bar/", "foo/./baz", "foo/qux/.."]},
+            ["foo", "foo/bar", "foo/baz", "foo"],
+            id="dirs normalized",
+        ),
+        pytest.param(
+            ["foo.pth,sha256=x,1"],
+            {
+                "foo.pth": [
+                    "   ",
+                    "import\tfoo",
+                    "/abs/foo",
+                    "\\rooted\\foo",
+                    ".",
+                    "..",
+                    "../foo",
+                    "foo/../..",
+                ]
+            },
+            [],
+            id="lines skipped",
+        ),
+        pytest.param(
+            [
+                ".hidden.pth,sha256=x,1",
+                "missing.pth,sha256=x,1",
+                "pkg/nested.pth,sha256=x,1",
+                "pkg\\nested.pth,sha256=x,1",
+                "foo.txt,sha256=x,1",
+            ],
+            {
+                ".hidden.pth": ["hidden"],
+                "pkg/nested.pth": ["nested"],
+                "foo.txt": ["txt"],
+                "other.pth": ["other"],
+            },
+            [],
+            id="only top-level, not hidden .pth files in RECORD read",
+        ),
+    ],
+)
+def test_pth_dirs_from_record_lines(
+    tmp_path: Path, lines: list[str], files: dict[str, list[str]], want: list[str]
+) -> None:
+    # arrange
+    for name, contents in files.items():
+        filepath = tmp_path / name
+        filepath.parent.mkdir(parents=True, exist_ok=True)
+        _ = filepath.write_text("\n".join(contents))
+
+    # act
+    got = DepsResolver.pth_dirs_from_record_lines(lines, tmp_path)
+
+    # assert
+    assert got == want
 
 
 @pytest.mark.parametrize(

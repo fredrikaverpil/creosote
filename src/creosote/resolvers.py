@@ -1,7 +1,9 @@
 import os
+import posixpath
 import re
 import sys
 from collections import defaultdict
+from collections.abc import Sequence
 from pathlib import Path
 
 from loguru import logger
@@ -119,7 +121,10 @@ class DepsResolver:
                 ) as infile:
                     lines = infile.readlines()
 
-                import_names_found = self.import_names_from_record_lines(lines)
+                import_names_found = self.import_names_from_record_lines(
+                    lines,
+                    pth_dirs=self.pth_dirs_from_record_lines(lines, dirpath.parent),
+                )
                 if import_names_found:
                     dep_info.record_import_names = import_names_found
 
@@ -134,7 +139,44 @@ class DepsResolver:
         return False
 
     @staticmethod
-    def import_names_from_record_lines(lines: list[str]) -> list[str]:
+    def pth_dirs_from_record_lines(lines: list[str], site_packages: Path) -> list[str]:
+        """Return the sys.path dirs added by .pth files listed in a RECORD file.
+
+        Dirs are relative to site-packages, normalized and /-separated.
+        Like site.py, hidden .pth files and comment and import lines are
+        skipped. Dirs outside site-packages (absolute, rooted or ..) are
+        skipped too, as RECORD files never live under them.
+        """
+        pth_dirs: list[str] = []
+        for line in lines:
+            filename = line.split(",")[0]
+            if (
+                not filename.endswith(".pth")
+                or filename.startswith(".")
+                or "/" in filename.replace("\\", "/")
+                or not (pth_filepath := site_packages / filename).is_file()
+            ):
+                continue
+            with open(pth_filepath, encoding="utf-8", errors="replace") as infile:
+                for pth_line in infile:
+                    pth_entry = pth_line.strip()
+                    if (
+                        not pth_entry
+                        or pth_entry.startswith(("#", "import ", "import\t"))
+                        or os.path.isabs(pth_entry)
+                    ):
+                        continue
+                    pth_dir = posixpath.normpath(pth_entry.replace("\\", "/"))
+                    if pth_dir not in (".", "..") and not pth_dir.startswith(
+                        ("/", "../")
+                    ):
+                        pth_dirs.append(pth_dir)
+        return pth_dirs
+
+    @staticmethod
+    def import_names_from_record_lines(
+        lines: list[str], pth_dirs: Sequence[str] = ()
+    ) -> list[str]:
         """Return the topmost regular packages and modules listed in a RECORD file.
 
         Directories without an __init__ module are treated as PEP 420
@@ -143,11 +185,24 @@ class DepsResolver:
         directly inside a namespace package yield their own path, e.g.
         opentelemetry/propagators/textmap.py yields
         "opentelemetry.propagators.textmap". Top-level modules, e.g.
-        six.py, yield their own name.
+        six.py, yield their own name. Files under dirs that a .pth file
+        adds to sys.path are named relative to the deepest such dir, e.g.
+        win32/lib/pywintypes.py yields "pywintypes" for pth_dirs "win32"
+        and "win32/lib".
         """
+        # deepest first; RECORD and .pth casing can differ, e.g. Pythonwin
+        sys_path_dirs = sorted(
+            (tuple(d.casefold().split("/")) for d in pth_dirs), key=len, reverse=True
+        )
         modules: list[tuple[tuple[str, ...], str]] = []
         for line in lines:
             *path_dirs, filename = line.split(",")[0].replace("\\", "/").split("/")
+            if sys_path_dirs:
+                folded_dirs = tuple(d.casefold() for d in path_dirs)
+                if sys_path_dir := next(
+                    (d for d in sys_path_dirs if folded_dirs[: len(d)] == d), None
+                ):
+                    path_dirs = path_dirs[len(sys_path_dir) :]
             # extension modules carry ABI tags, e.g. foo.cpython-312-x86_64-linux-gnu.so
             stem = filename[:-3] if filename.endswith(".py") else filename.split(".")[0]
             if (
