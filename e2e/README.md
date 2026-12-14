@@ -64,6 +64,16 @@ Without project names, all projects run. Clones and venvs go to `e2e/work/`
 `windows`) and exits 1 if the cross-check fails. Git shows how the outcome
 changed: commit the files once verified, or `git checkout e2e/expected`.
 
+The `e2e` workflow runs the runner on Linux, macOS and Windows when started by
+hand (`gh workflow run e2e`). It fails when the cross-check fails or an expected
+file changes (`git diff --stat` in the log), and then uploads that OS's expected
+files as the artifact `e2e-<os>`. To review and commit them:
+
+```sh
+gh run download <run-id> -n e2e-<os> -D e2e/expected
+git diff e2e/expected
+```
+
 ## What the projects must exhibit
 
 Projects are picked deliberately: each feature and edge case below is shown by

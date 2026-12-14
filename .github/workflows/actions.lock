@@ -6,6 +6,10 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.5.0'
+    '.github/workflows/e2e.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/upload-artifact@v7.0.2'
+        - 'jdx/mise-action@v5.5.0'
     '.github/workflows/pr.yml':
         - 'amannn/action-semantic-pull-request@v6.1.4'
     '.github/workflows/publish.yml':
