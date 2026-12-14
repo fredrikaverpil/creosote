@@ -2,7 +2,8 @@
 #
 # Each project is cloned at `commit`, installed into its own .venv with
 # `uv pip install <install>` (default: `-e .`, with `env` set) and checked with
-# `creosote <creosote-args>` in the clone.
+# `creosote <creosote-args>` in the clone. The runner also compares used and
+# unused deps with e2e/probe.py, except those in `cross-check-skip`.
 
 [settings]
 exclude-newer = "2026-12-13T00:00:00Z"
@@ -69,6 +70,8 @@ commit = "e668112d968ab10a3c53a79d5bf87fd1b9fe1c05"
 python = "3.14"
 # A Django site, not a package: deployed from requirements.txt
 install = ["-r", "requirements.txt"]
+# Used via INSTALLED_APPS/MIDDLEWARE, which e2e/probe.py does not read
+cross-check-skip = ["django-compressor", "whitenoise"]
 # psycopg: Django's PostgreSQL backend, named by ENGINE in settings
 creosote-args = [
   "--deps-file", "requirements.txt", "--path", "hc", "--django-settings", "hc/settings.py",

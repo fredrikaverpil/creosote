@@ -2,10 +2,12 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Run Creosote on real projects and record the outcome. See e2e/README.md."""
+"""Record Creosote's outcome on real projects. See e2e/README.md."""
 
 import argparse
+import json
 import os
+import re
 import subprocess
 import sys
 import tomllib
@@ -17,6 +19,7 @@ MANIFEST = E2E / "projects.toml"
 WORK = E2E / "work"
 REPOS = WORK / "repos"
 EXPECTED = E2E / "expected"
+PROBE = E2E / "probe.py"
 ROOT = E2E.parent
 
 Project = dict[str, Any]
@@ -122,11 +125,55 @@ def creosote(settings: dict[str, Any], project: Project) -> str:
     return result.stdout
 
 
-def record(settings: dict[str, Any], project: Project) -> None:
-    """Write the project's output to its expected file for the current OS."""
+def canonical(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def cross_check(project: Project, result: dict[str, Any]) -> list[str]:
+    """Compare used and unused deps with e2e/probe.py, which skips Creosote.
+
+    Skips excluded deps and those in the project's `cross-check-skip`.
+    """
+    repo = REPOS / project["name"]
+    bin_dir = "Scripts" if sys.platform == "win32" else "bin"
+    probe = json.loads(
+        output(
+            [str(repo / ".venv" / bin_dir / "python"), "-I", str(PROBE)]
+            + result["config"]["paths"],
+            cwd=repo,
+        )
+    )
+    imports_by_dist: dict[str, set[str]] = {}
+    for name, dists in probe["distributions"].items():
+        for dist in dists:
+            imports_by_dist.setdefault(canonical(dist), set()).add(name)
+    skip = {
+        canonical(name)
+        for name in result["config"]["exclude_deps"]
+        + project.get("cross-check-skip", [])
+    }
+    problems = [f"probe could not parse {path}" for path in probe["errors"]]
+    for dep in result["dependencies"]:
+        given = dep["name"]["given"]
+        name = canonical(given)
+        if name in skip:
+            continue
+        # Not installed: guess the import name, as Creosote does.
+        names = imports_by_dist.get(name, {name.replace("-", "_")})
+        used = sorted(n for n in names if n in probe["imports"])
+        if bool(used) == (given in result["unused"]):
+            state = f"imported as {', '.join(used)}" if used else "not imported"
+            problems.append(f"{given}: Creosote and probe disagree ({state})")
+    return problems
+
+
+def record(settings: dict[str, Any], project: Project) -> list[str]:
+    """Write the project's output to its expected file, then cross-check it."""
     EXPECTED.mkdir(exist_ok=True)
     path = EXPECTED / f"{project['name']}.{current_os()}.json"
-    path.write_text(creosote(settings, project), newline="\n")
+    result = creosote(settings, project)
+    path.write_text(result, newline="\n")
+    return cross_check(project, json.loads(result))
 
 
 def main() -> None:
@@ -141,8 +188,13 @@ def main() -> None:
             parser.error(f"unknown projects: {', '.join(sorted(unknown))}")
         projects = [p for p in projects if p["name"] in args.projects]
 
+    failed = False
     for project in projects:
-        record(settings, project)
+        for problem in record(settings, project):
+            print(f"{project['name']}: {problem}", file=sys.stderr)
+            failed = True
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
