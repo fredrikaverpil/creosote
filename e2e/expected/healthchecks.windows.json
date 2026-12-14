@@ -1,0 +1,1740 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "hc"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [
+      "psycopg"
+    ],
+    "deps_file": "requirements.txt",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": "hc/settings.py",
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "Django",
+        "normalized": "django"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "django"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "django",
+            "contrib"
+          ],
+          "name": [
+            "admin"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "admin"
+          ],
+          "name": [
+            "ModelAdmin"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "auth"
+          ],
+          "name": [
+            "login"
+          ],
+          "alias": "auth_login"
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "auth",
+            "admin"
+          ],
+          "name": [
+            "UserAdmin"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "auth",
+            "models"
+          ],
+          "name": [
+            "User"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "Count"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "F"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "Func"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "OuterRef"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "QuerySet"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "Subquery"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http"
+          ],
+          "name": [
+            "HttpRequest"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http"
+          ],
+          "name": [
+            "HttpResponseRedirect"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "shortcuts"
+          ],
+          "name": [
+            "redirect"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "template",
+            "loader"
+          ],
+          "name": [
+            "render_to_string"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "urls"
+          ],
+          "name": [
+            "reverse"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "utils",
+            "html"
+          ],
+          "name": [
+            "format_html"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "conf"
+          ],
+          "name": [
+            "settings"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "signing"
+          ],
+          "name": [
+            "SignatureExpired"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "signing"
+          ],
+          "name": [
+            "TimestampSigner"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http"
+          ],
+          "name": [
+            "HttpResponse"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "shortcuts"
+          ],
+          "name": [
+            "render"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django"
+          ],
+          "name": [
+            "forms"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "auth"
+          ],
+          "name": [
+            "authenticate"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "exceptions"
+          ],
+          "name": [
+            "ValidationError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "management",
+            "base"
+          ],
+          "name": [
+            "BaseCommand"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "utils",
+            "timezone"
+          ],
+          "name": [
+            "now"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "Q"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib"
+          ],
+          "name": [
+            "auth"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "exceptions"
+          ],
+          "name": [
+            "MiddlewareNotUsed"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db"
+          ],
+          "name": [
+            "migrations"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db"
+          ],
+          "name": [
+            "models"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "django",
+            "db",
+            "models",
+            "deletion"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "migrations",
+            "state"
+          ],
+          "name": [
+            "StateApps"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "apps",
+            "registry"
+          ],
+          "name": [
+            "Apps"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "management"
+          ],
+          "name": [
+            "CommandError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models",
+            "functions"
+          ],
+          "name": [
+            "Lower"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "auth",
+            "hashers"
+          ],
+          "name": [
+            "check_password"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "auth",
+            "hashers"
+          ],
+          "name": [
+            "make_password"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "signing"
+          ],
+          "name": [
+            "BadSignature"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "test",
+            "utils"
+          ],
+          "name": [
+            "override_settings"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core"
+          ],
+          "name": [
+            "mail"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "test"
+          ],
+          "name": [
+            "TestCase"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core"
+          ],
+          "name": [
+            "signing"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "urls"
+          ],
+          "name": [
+            "path"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib"
+          ],
+          "name": [
+            "messages"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "auth"
+          ],
+          "name": [
+            "update_session_auth_hash"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "auth"
+          ],
+          "name": [
+            "logout"
+          ],
+          "alias": "auth_logout"
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "auth",
+            "decorators"
+          ],
+          "name": [
+            "login_required"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db"
+          ],
+          "name": [
+            "transaction"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http"
+          ],
+          "name": [
+            "HttpResponseBadRequest"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http"
+          ],
+          "name": [
+            "HttpResponseForbidden"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "middleware"
+          ],
+          "name": [
+            "csrf"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "shortcuts"
+          ],
+          "name": [
+            "get_object_or_404"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "urls"
+          ],
+          "name": [
+            "Resolver404"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "urls"
+          ],
+          "name": [
+            "resolve"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "views",
+            "decorators",
+            "csrf"
+          ],
+          "name": [
+            "csrf_exempt"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "views",
+            "decorators",
+            "debug"
+          ],
+          "name": [
+            "sensitive_post_parameters"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "views",
+            "decorators",
+            "http"
+          ],
+          "name": [
+            "require_POST"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "paginator"
+          ],
+          "name": [
+            "Paginator"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "utils",
+            "safestring"
+          ],
+          "name": [
+            "mark_safe"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "apps"
+          ],
+          "name": [
+            "AppConfig"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "checks"
+          ],
+          "name": [
+            "Error"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "checks"
+          ],
+          "name": [
+            "Warning"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "checks"
+          ],
+          "name": [
+            "register"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http",
+            "request"
+          ],
+          "name": [
+            "split_domain_port"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http",
+            "request"
+          ],
+          "name": [
+            "validate_host"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db"
+          ],
+          "name": [
+            "connection"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http"
+          ],
+          "name": [
+            "JsonResponse"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db"
+          ],
+          "name": [
+            "close_old_connections"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "django",
+            "utils",
+            "timezone"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "utils",
+            "text"
+          ],
+          "name": [
+            "slugify"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "Case"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "When"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "contrib",
+            "humanize",
+            "templatetags",
+            "humanize"
+          ],
+          "name": [
+            "naturaltime"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "mail"
+          ],
+          "name": [
+            "mail_admins"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db"
+          ],
+          "name": [
+            "IntegrityError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "utils",
+            "functional"
+          ],
+          "name": [
+            "cached_property"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "signing"
+          ],
+          "name": [
+            "base64_hmac"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "test"
+          ],
+          "name": [
+            "TransactionTestCase"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "test"
+          ],
+          "name": [
+            "Client"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "urls"
+          ],
+          "name": [
+            "include"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "urls"
+          ],
+          "name": [
+            "register_converter"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "Prefetch"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models",
+            "functions"
+          ],
+          "name": [
+            "Length"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http"
+          ],
+          "name": [
+            "Http404"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http"
+          ],
+          "name": [
+            "HttpResponseNotFound"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "views",
+            "decorators",
+            "cache"
+          ],
+          "name": [
+            "never_cache"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django"
+          ],
+          "name": [
+            "template"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "template"
+          ],
+          "name": [
+            "Context"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "template"
+          ],
+          "name": [
+            "Node"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "template"
+          ],
+          "name": [
+            "NodeList"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "template"
+          ],
+          "name": [
+            "TemplateSyntaxError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "template",
+            "base"
+          ],
+          "name": [
+            "Parser"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "template",
+            "base"
+          ],
+          "name": [
+            "Token"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "templatetags",
+            "static"
+          ],
+          "name": [
+            "static"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "utils",
+            "html"
+          ],
+          "name": [
+            "escape"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "utils",
+            "safestring"
+          ],
+          "name": [
+            "SafeString"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "template"
+          ],
+          "name": [
+            "Template"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "validators"
+          ],
+          "name": [
+            "URLValidator"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "exceptions"
+          ],
+          "name": [
+            "PermissionDenied"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models"
+          ],
+          "name": [
+            "BinaryField"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db",
+            "models",
+            "functions"
+          ],
+          "name": [
+            "Substr"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "template",
+            "loader"
+          ],
+          "name": [
+            "get_template"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "mail"
+          ],
+          "name": [
+            "EmailMessage"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "mail"
+          ],
+          "name": [
+            "EmailMultiAlternatives"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "template",
+            "defaultfilters"
+          ],
+          "name": [
+            "pluralize"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "mail"
+          ],
+          "name": [
+            "EmailMultiAlternatives"
+          ],
+          "alias": "Message"
+        },
+        {
+          "module": [
+            "django",
+            "template",
+            "loader"
+          ],
+          "name": [
+            "render_to_string"
+          ],
+          "alias": "render"
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "signing"
+          ],
+          "name": [
+            "Signer"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "utils",
+            "crypto"
+          ],
+          "name": [
+            "salted_hmac"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "test"
+          ],
+          "name": [
+            "SimpleTestCase"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "http",
+            "response"
+          ],
+          "name": [
+            "HttpResponse"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "db"
+          ],
+          "name": [
+            "Error"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "exceptions"
+          ],
+          "name": [
+            "ImproperlyConfigured"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "django",
+            "test",
+            "client"
+          ],
+          "name": [
+            "_MonkeyPatchedWSGIResponse"
+          ],
+          "alias": "TestHttpResponse"
+        },
+        {
+          "module": [
+            "django",
+            "http"
+          ],
+          "name": [
+            "HttpResponse"
+          ],
+          "alias": "TestHttpResponse"
+        },
+        {
+          "module": [
+            "django",
+            "core",
+            "wsgi"
+          ],
+          "name": [
+            "get_wsgi_application"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "django"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "PyJWT",
+        "normalized": "pyjwt"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "jwt"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "jwt"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "cronsim",
+        "normalized": "cronsim"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "cronsim"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "cronsim"
+          ],
+          "name": [
+            "CronSim"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "cronsim"
+          ],
+          "name": [
+            "CronSimError"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "django-compressor",
+        "normalized": "django-compressor"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "compressor"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "compressor"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "django-stubs-ext",
+        "normalized": "django-stubs-ext"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "django_stubs_ext"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "django_stubs_ext"
+          ],
+          "name": [
+            "WithAnnotations"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "django_stubs_ext"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "fido2",
+        "normalized": "fido2"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "fido2"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "fido2",
+            "server"
+          ],
+          "name": [
+            "Fido2Server"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fido2",
+            "server"
+          ],
+          "name": [
+            "reject_cross_origin"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fido2",
+            "webauthn"
+          ],
+          "name": [
+            "AttestedCredentialData"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fido2",
+            "webauthn"
+          ],
+          "name": [
+            "PublicKeyCredentialRpEntity"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fido2",
+            "webauthn"
+          ],
+          "name": [
+            "PublicKeyCredentialUserEntity"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "fido2",
+            "webauthn"
+          ],
+          "name": [
+            "UserVerificationRequirement"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "minismtpd",
+        "normalized": "minismtpd"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "minismtpd"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "minismtpd"
+          ],
+          "name": [
+            "SMTPServer"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "oncalendar",
+        "normalized": "oncalendar"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "oncalendar"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "oncalendar"
+          ],
+          "name": [
+            "OnCalendar"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "oncalendar"
+          ],
+          "name": [
+            "OnCalendarError"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "psycopg",
+        "normalized": "psycopg"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "psycopg"
+      ],
+      "associated_imports": []
+    },
+    {
+      "name": {
+        "given": "pycurl",
+        "normalized": "pycurl"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "curl",
+        "pycurl"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "pycurl"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pydantic",
+        "normalized": "pydantic"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pydantic"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "BaseModel"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "Field"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "ValidationError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "field_validator"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "model_validator"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pydantic"
+          ],
+          "name": [
+            "TypeAdapter"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "pyotp",
+        "normalized": "pyotp"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "pyotp"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "pyotp"
+          ],
+          "name": [
+            "TOTP"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "pyotp",
+            "exceptions"
+          ],
+          "name": [
+            "OTPVerificationError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "pyotp"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "segno",
+        "normalized": "segno"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "segno"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "segno"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "statsd",
+        "normalized": "statsd"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "statsd"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "statsd",
+            "client",
+            "base"
+          ],
+          "name": [
+            "StatsClientBase"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "statsd",
+            "client",
+            "udp"
+          ],
+          "name": [
+            "StatsClient"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "whitenoise",
+        "normalized": "whitenoise"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "whitenoise"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "whitenoise"
+          ],
+          "alias": null
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [],
+  "failed_features": [],
+  "exit_code": 0
+}

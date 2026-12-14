@@ -1,0 +1,563 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "src"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "blinker",
+        "normalized": "blinker"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "blinker"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "blinker"
+          ],
+          "name": [
+            "Namespace"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "click",
+        "normalized": "click"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "click"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "click"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "click",
+            "core"
+          ],
+          "name": [
+            "ParameterSource"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "click"
+          ],
+          "name": [
+            "Group"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "click",
+            "testing"
+          ],
+          "name": [
+            "CliRunner"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "click",
+            "testing"
+          ],
+          "name": [
+            "Result"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "itsdangerous",
+        "normalized": "itsdangerous"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "itsdangerous"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "itsdangerous"
+          ],
+          "name": [
+            "BadSignature"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "itsdangerous"
+          ],
+          "name": [
+            "URLSafeTimedSerializer"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "jinja2",
+        "normalized": "jinja2"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "jinja2"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "jinja2",
+            "loaders"
+          ],
+          "name": [
+            "BaseLoader"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jinja2"
+          ],
+          "name": [
+            "BaseLoader"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jinja2"
+          ],
+          "name": [
+            "FileSystemLoader"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jinja2"
+          ],
+          "name": [
+            "Environment"
+          ],
+          "alias": "BaseEnvironment"
+        },
+        {
+          "module": [
+            "jinja2"
+          ],
+          "name": [
+            "Template"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "jinja2"
+          ],
+          "name": [
+            "TemplateNotFound"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "markupsafe",
+        "normalized": "markupsafe"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "markupsafe"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "markupsafe"
+          ],
+          "name": [
+            "Markup"
+          ],
+          "alias": null
+        }
+      ]
+    },
+    {
+      "name": {
+        "given": "werkzeug",
+        "normalized": "werkzeug"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "werkzeug"
+      ],
+      "associated_imports": [
+        {
+          "module": [
+            "werkzeug",
+            "datastructures"
+          ],
+          "name": [
+            "Headers"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "exceptions"
+          ],
+          "name": [
+            "BadRequestKeyError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "exceptions"
+          ],
+          "name": [
+            "HTTPException"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "exceptions"
+          ],
+          "name": [
+            "InternalServerError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "routing"
+          ],
+          "name": [
+            "BuildError"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "routing"
+          ],
+          "name": [
+            "MapAdapter"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "routing"
+          ],
+          "name": [
+            "RequestRedirect"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "routing"
+          ],
+          "name": [
+            "RoutingException"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "routing"
+          ],
+          "name": [
+            "Rule"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "serving"
+          ],
+          "name": [
+            "is_running_from_reloader"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "wrappers"
+          ],
+          "name": [
+            "Response"
+          ],
+          "alias": "BaseResponse"
+        },
+        {
+          "module": [
+            "werkzeug",
+            "serving"
+          ],
+          "name": [
+            "run_simple"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug"
+          ],
+          "name": [
+            "run_simple"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "utils"
+          ],
+          "name": [
+            "import_string"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "local"
+          ],
+          "name": [
+            "LocalProxy"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "werkzeug",
+            "utils"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "exceptions"
+          ],
+          "name": [
+            "abort"
+          ],
+          "alias": "_wz_abort"
+        },
+        {
+          "module": [
+            "werkzeug",
+            "utils"
+          ],
+          "name": [
+            "redirect"
+          ],
+          "alias": "_wz_redirect"
+        },
+        {
+          "module": [
+            "werkzeug",
+            "http"
+          ],
+          "name": [
+            "http_date"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "sansio",
+            "response"
+          ],
+          "name": [
+            "Response"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "http"
+          ],
+          "name": [
+            "parse_date"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "exceptions"
+          ],
+          "name": [
+            "Aborter"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "exceptions"
+          ],
+          "name": [
+            "BadRequest"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "routing"
+          ],
+          "name": [
+            "Map"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "utils"
+          ],
+          "name": [
+            "cached_property"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "exceptions"
+          ],
+          "name": [
+            "default_exceptions"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "datastructures"
+          ],
+          "name": [
+            "CallbackDict"
+          ],
+          "alias": null
+        },
+        {
+          "module": [],
+          "name": [
+            "werkzeug",
+            "test"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "test"
+          ],
+          "name": [
+            "Client"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "wrappers"
+          ],
+          "name": [
+            "Request"
+          ],
+          "alias": "BaseRequest"
+        },
+        {
+          "module": [
+            "werkzeug",
+            "test"
+          ],
+          "name": [
+            "TestResponse"
+          ],
+          "alias": null
+        },
+        {
+          "module": [
+            "werkzeug",
+            "wrappers"
+          ],
+          "name": [
+            "Request"
+          ],
+          "alias": "RequestBase"
+        },
+        {
+          "module": [
+            "werkzeug",
+            "wrappers"
+          ],
+          "name": [
+            "Response"
+          ],
+          "alias": "ResponseBase"
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [],
+  "failed_features": [],
+  "exit_code": 0
+}

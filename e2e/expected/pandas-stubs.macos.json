@@ -1,0 +1,56 @@
+{
+  "config": {
+    "verbose": false,
+    "format": "json",
+    "paths": [
+      "pandas-stubs"
+    ],
+    "sections": [
+      "project.dependencies"
+    ],
+    "exclude_deps": [],
+    "deps_file": "pyproject.toml",
+    "venvs": [
+      ".venv"
+    ],
+    "features": [],
+    "django_settings": null,
+    "suppress_exclude_warnings": false
+  },
+  "dependencies": [
+    {
+      "name": {
+        "given": "numpy",
+        "normalized": "numpy"
+      },
+      "top_level_import_names": null,
+      "record_import_names": [
+        "numpy"
+      ],
+      "associated_imports": [
+        {
+          "module": [],
+          "name": [
+            "numpy"
+          ],
+          "alias": "np"
+        },
+        {
+          "module": [
+            "numpy"
+          ],
+          "name": [
+            "typing"
+          ],
+          "alias": "npt"
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "excluded_and_not_installed": [],
+  "redundant_excludes": [],
+  "unused": [],
+  "failed_features": [],
+  "exit_code": 0
+}

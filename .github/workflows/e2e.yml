@@ -1,0 +1,45 @@
+# Runs Creosote on real projects (e2e/README.md). Run by hand.
+
+name: e2e
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, os: linux }
+          - { runner: macos-latest, os: macos }
+          - { runner: windows-latest, os: windows }
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.5.0
+        with:
+          version: 2026.12.4
+      - run: uv run e2e/run.py
+      - if: ${{ !cancelled() }}
+        run: git add --intent-to-add e2e/expected
+      - if: ${{ !cancelled() }}
+        run: git diff --stat --exit-code e2e/expected
+      - if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: e2e-${{ matrix.os }}
+          path: e2e/expected/*.${{ matrix.os }}.json
+          if-no-files-found: ignore

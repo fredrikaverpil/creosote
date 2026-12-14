@@ -84,6 +84,10 @@ repo = "https://github.com/docker/docker-py"
 commit = "5eb575b01de0dee1e72294b4f70e02056eef331c"
 python = "3.11"
 creosote-args = ["--path", "docker"]
+# BUG: on Windows, Creosote reports pywin32 unused: its modules live in win32/
+# and win32/lib/ (on sys.path via pywin32.pth), so RECORD gives win32.win32api
+# where docker-py imports win32api.
+cross-check-skip = ["pywin32"]
 
 [[projects]]
 name = "mypy"
