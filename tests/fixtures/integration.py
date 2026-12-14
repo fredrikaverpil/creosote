@@ -16,9 +16,9 @@ class VenvManager:
     def __init__(self, temporary_path: Path) -> None:
         self.temporary_path: Path = temporary_path
 
-    def create_venv(self) -> tuple[Path, Path]:
+    def create_venv(self, name: str = "venv") -> tuple[Path, Path]:
         """Create a virtual environment, with the Python that runs the tests."""
-        venv_path = self.temporary_path / "venv"
+        venv_path = self.temporary_path / name
         _ = subprocess.run(  # noqa: S603
             [
                 UV,

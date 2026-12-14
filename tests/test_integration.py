@@ -1561,45 +1561,57 @@ def test_fail_excluded_and_not_installed(
     assert exit_code == (1 if use_feature else 0)
 
 
-def test_exclude_dep_with_different_case(
+@pytest.mark.parametrize(
+    "exclude_dep", ["Python-Dateutil", "python_dateutil", "Python.Dateutil"]
+)
+@pytest.mark.parametrize(
+    ["imported", "want_tail", "want_exit_code"],
+    [
+        pytest.param(
+            True,
+            [
+                "Redundant exclusion '{exclude_dep}': import detected in source code",
+                "No unused dependencies found! ✨",
+                "Failing due to fail-redundant-excludes: redundant exclusions found",
+            ],
+            1,
+            id="used",
+        ),
+        pytest.param(False, ["No unused dependencies found! ✨"], 0, id="unused"),
+    ],
+)
+def test_exclude_dep_with_different_spelling(  # noqa: PLR0913
     venv_manager: VenvManager,
     capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    exclude_dep: str,
+    imported: bool,
+    want_tail: list[str],
+    want_exit_code: int,
 ) -> None:
-    """An exclusion matches a declared dependency regardless of case."""
+    """An exclusion matches a dependency spelled with other case, - _ or ."""
 
     # arrange
-
     venv_path, site_packages_path = venv_manager.create_venv()
-
     deps_filepath = venv_manager.create_deps_file(
         relative_filepath="pyproject.toml",
         contents=[
             "[project]",
-            "dependencies = [",
-            '  "loguru>=0.6.0,<0.8",',
-            '  "PyYAML>=6.0",',
-            "]",
+            'dependencies = ["loguru", "python-dateutil"]',
         ],
     )
-
-    _ = venv_manager.create_record(
-        site_packages_path=site_packages_path,
-        dependency_name="loguru",
-        contents=[
-            "loguru/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
-        ],
-    )
-    _ = venv_manager.create_record(
-        site_packages_path=site_packages_path,
-        dependency_name="PyYAML",
-        contents=["yaml/__init__.py,,"],
-    )
-
+    for dependency_name, record_line in [
+        ("loguru", "loguru/__init__.py,sha256=x,1"),
+        ("python-dateutil", "dateutil/__init__.py,sha256=x,1"),
+    ]:
+        _ = venv_manager.create_record(
+            site_packages_path=site_packages_path,
+            dependency_name=dependency_name,
+            contents=[record_line],
+        )
     source_file = venv_manager.create_source_file(
         relative_filepath="src/foo.py",
-        contents=["import loguru"],
+        contents=["import loguru", *(["import dateutil"] if imported else [])],
     )
-
     args = [
         "--venv",
         str(venv_path),
@@ -1608,7 +1620,7 @@ def test_exclude_dep_with_different_case(
         "--deps-file",
         str(deps_filepath),
         "--exclude-dep",
-        "pyyaml",
+        exclude_dep,
         "--format",
         "no-color",
         "--use-feature",
@@ -1618,18 +1630,105 @@ def test_exclude_dep_with_different_case(
     ]
 
     # act
-
     exit_code = cli.main(args)
     actual_output = capsys.readouterr().err.splitlines()
 
     # assert
-
     assert actual_output == [
         "Feature(s) enabled: fail-excluded-and-not-installed, fail-redundant-excludes",
         f"Found dependencies in {deps_filepath}: loguru",
-        "No unused dependencies found! ✨",
+        *[line.format(exclude_dep=exclude_dep) for line in want_tail],
     ]
-    assert exit_code == 0
+    assert exit_code == want_exit_code
+
+
+@pytest.mark.parametrize(
+    ["installs", "venvs", "want_tail", "want_exit_code"],
+    [
+        pytest.param(
+            {"venv1": ["loguru"], "venv2": ["markdown-it-py"]},
+            ["venv1"],
+            [
+                "Oh no, bloated venv! 🤢 🪣",
+                "Unused dependencies found: markdown-it-py",
+            ],
+            1,
+            id="dep only in a venv not given",
+        ),
+        pytest.param(
+            {"venv1": ["loguru"], "venv2": ["markdown-it-py"]},
+            ["venv1", "venv2"],
+            ["No unused dependencies found! ✨"],
+            0,
+            id="deps spread over the venvs given",
+        ),
+        pytest.param(
+            {
+                "venv1": ["loguru", "markdown-it-py"],
+                "venv2": ["loguru", "markdown-it-py"],
+            },
+            ["venv1", "venv2"],
+            ["No unused dependencies found! ✨"],
+            0,
+            id="deps in all venvs given",
+        ),
+    ],
+)
+def test_multiple_venvs(  # noqa: PLR0913
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    installs: dict[str, list[str]],
+    venvs: list[str],
+    want_tail: list[str],
+    want_exit_code: int,
+) -> None:
+    """Dependencies are looked up in all venvs given, and only those."""
+
+    # arrange
+    record_lines = {
+        "loguru": "loguru/__init__.py,sha256=x,1",
+        "markdown-it-py": "markdown_it/__init__.py,sha256=x,1",
+    }
+    venv_paths: dict[str, Path] = {}
+    for venv, dependency_names in installs.items():
+        venv_paths[venv], site_packages_path = venv_manager.create_venv(name=venv)
+        for dependency_name in dependency_names:
+            _ = venv_manager.create_record(
+                site_packages_path=site_packages_path,
+                dependency_name=dependency_name,
+                contents=[record_lines[dependency_name]],
+            )
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=[
+            "[project]",
+            'dependencies = ["loguru", "markdown-it-py"]',
+        ],
+    )
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/foo.py",
+        contents=["import loguru", "import markdown_it"],
+    )
+    args = [
+        *[arg for venv in venvs for arg in ["--venv", str(venv_paths[venv])]],
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--format",
+        "no-color",
+    ]
+
+    # act
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+    assert actual_output == [
+        f"Found dependencies in {deps_filepath}: loguru, markdown-it-py",
+        *want_tail,
+    ]
+    assert exit_code == want_exit_code
 
 
 @pytest.mark.parametrize("appnope_installed", [False, True])
