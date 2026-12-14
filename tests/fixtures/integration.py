@@ -9,9 +9,9 @@ class VenvManager:
     def __init__(self, temporary_path: Path) -> None:
         self.temporary_path: Path = temporary_path
 
-    def create_venv(self) -> tuple[Path, Path]:
+    def create_venv(self, name: str = "venv") -> tuple[Path, Path]:
         """Create a simulated virtual environment."""
-        venv_path = self.temporary_path / "venv"
+        venv_path = self.temporary_path / name
         site_packages_path = venv_path / "lib" / "python3.11" / "site-packages"
         site_packages_path.mkdir(parents=True)
         return venv_path, site_packages_path
