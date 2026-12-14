@@ -138,6 +138,34 @@ def test_import_names_from_record_lines(lines: list[str], want: list[str]) -> No
     assert got == want
 
 
+def test_import_names_from_record_lines_pth_dirs() -> None:
+    # arrange
+    lines = [
+        "pythoncom.py,sha256=x,1",
+        "pythonwin/pywin/__init__.py,sha256=x,1",
+        "pythonwin/pywin/framework/app.py,sha256=x,1",
+        "pythonwin/win32ui.pyd,sha256=x,1",
+        "pywin32.pth,sha256=x,1",
+        "win32/lib/pywintypes.py,sha256=x,1",
+        "win32/win32api.pyd,sha256=x,1",
+        "pywin32-311.dist-info/RECORD,,",
+    ]
+
+    # act
+    got = DepsResolver.import_names_from_record_lines(lines)
+
+    # assert
+    # BUG: want ["pythoncom", "pywin", "win32ui", "pywintypes", "win32api"],
+    # named relative to the pywin32.pth dirs win32, win32\lib and Pythonwin.
+    assert got == [
+        "pythoncom",
+        "pythonwin.pywin",
+        "pythonwin.win32ui",
+        "win32.lib.pywintypes",
+        "win32.win32api",
+    ]
+
+
 @pytest.mark.parametrize(
     ["imp", "import_name", "want_match"],
     [

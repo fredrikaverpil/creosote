@@ -924,6 +924,73 @@ def test_top_level_module_named_unlike_dependency(
 
 
 @pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param("import win32api", id="module in win32"),
+        pytest.param("import pywintypes", id="module in win32\\lib"),
+    ],
+)
+def test_modules_in_pth_dirs(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    source: str,
+) -> None:
+    """Tests that modules in dirs a .pth file adds to sys.path are found."""
+
+    # arrange
+    venv_path, site_packages_path = venv_manager.create_venv()
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="pywin32",
+        contents=[
+            "pywin32.pth,sha256=x,1",
+            "pywin32-1.2.3.dist-info/RECORD,,",
+            "win32/lib/pywintypes.py,sha256=x,1",
+            "win32/win32api.pyd,sha256=x,1",
+        ],
+    )
+    _ = (site_packages_path / "pywin32.pth").write_text(
+        "\n".join(["# comment", "win32", "win32\\lib", "import pywin32_bootstrap"])
+    )
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=[
+            "[project]",
+            'dependencies = ["pywin32"]',
+        ],
+    )
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/main.py",
+        contents=[source],
+    )
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--section",
+        "project.dependencies",
+        "--format",
+        "no-color",
+    ]
+
+    # act
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+    # BUG: want "No unused dependencies found! ✨" and exit code 0.
+    assert actual_output == [
+        f"Found dependencies in {deps_filepath}: pywin32",
+        "Oh no, bloated venv! 🤢 🪣",
+        "Unused dependencies found: pywin32",
+    ]
+    assert exit_code == 1
+
+
+@pytest.mark.parametrize(
     (
         "local_files",
         "source",
