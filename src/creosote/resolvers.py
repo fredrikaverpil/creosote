@@ -1,5 +1,6 @@
 import os
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -25,6 +26,9 @@ VERSION_PATTERN_STR = (
 DIST_INFO_PATTERN = re.compile(
     rf"([\w\.-]+)-(?:{VERSION_PATTERN_STR})\.dist-info", re.IGNORECASE
 )
+
+# sys.stdlib_module_names leaves out the test suite package
+STDLIB_MODULE_NAMES = sys.stdlib_module_names | {"test"}
 
 
 def find_dist_infos(venv: str) -> list[tuple[DepName, Path]]:
@@ -93,7 +97,9 @@ class DepsResolver:
                     top_level_filepath, encoding="utf-8", errors="replace"
                 ) as infile:
                     lines = infile.readlines()
-                dep_info.top_level_import_names = [line.strip() for line in lines]
+                dep_info.top_level_import_names = [
+                    line.strip() for line in lines if line.strip()
+                ]
                 import_names = ", ".join(dep_info.top_level_import_names)
                 logger.debug(
                     f"[{dep_info.name.given}] found import name(s) "
@@ -215,6 +221,13 @@ class DepsResolver:
         for dep_info in self.dependencies:
             record_names = dep_info.record_import_names or []
             import_names = list(record_names or dep_info.top_level_import_names or [])
+            # a stdlib name next to others is stray, e.g. a test package:
+            # Python imports the stdlib module first
+            own_names = [
+                n for n in import_names if n.split(".")[0] not in STDLIB_MODULE_NAMES
+            ]
+            if own_names:
+                import_names = own_names
             # this is really just guessing, but it's better than nothing
             guess = dep_info.name.import_name
             # skip a guess that only names the namespace of a RECORD name,

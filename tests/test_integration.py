@@ -1022,6 +1022,109 @@ def test_local_modules_shadow_dependencies(  # noqa: PLR0913
     assert exit_code == expected_exit_code
 
 
+@pytest.mark.parametrize(
+    (
+        "dependency_name",
+        "record",
+        "top_level",
+        "source",
+        "expected_tail",
+        "expected_exit_code",
+    ),
+    [
+        pytest.param(
+            "bc-python-hcl2",
+            ["hcl2/__init__.py,sha256=x,1", "test/__init__.py,sha256=x,1"],
+            None,
+            "from test.support import os_helper",
+            ["Oh no, bloated venv! 🤢 🪣", "Unused dependencies found: bc-python-hcl2"],
+            1,
+            id="stray test package",
+        ),
+        pytest.param(
+            "foo",
+            ["foo/__init__.py,sha256=x,1", "json/__init__.py,sha256=x,1"],
+            None,
+            "import json",
+            ["Oh no, bloated venv! 🤢 🪣", "Unused dependencies found: foo"],
+            1,
+            id="stray stdlib name",
+        ),
+        pytest.param(
+            "foo",
+            ["logging/__init__.py,sha256=x,1"],
+            None,
+            "import logging",
+            ["No unused dependencies found! ✨"],
+            0,
+            id="only stdlib names",
+        ),
+        pytest.param(
+            "foo",
+            [],
+            ["logging", ""],
+            "import logging",
+            ["No unused dependencies found! ✨"],
+            0,
+            id="only stdlib names, blank line in top_level.txt",
+        ),
+    ],
+)
+def test_stdlib_names_of_dependencies(  # noqa: PLR0913
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    dependency_name: str,
+    record: list[str],
+    top_level: list[str] | None,
+    source: str,
+    expected_tail: list[str],
+    expected_exit_code: int,
+) -> None:
+    """Tests that a stdlib name next to other import names matches no import."""
+
+    # arrange
+    venv_path, site_packages_path = venv_manager.create_venv()
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name=dependency_name,
+        contents=record,
+    )
+    if top_level is not None:
+        _ = venv_manager.create_top_level_txt(
+            site_packages_path=site_packages_path,
+            dependency_name=dependency_name,
+            contents=top_level,
+        )
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=["[project]", f'dependencies = ["{dependency_name}"]'],
+    )
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/main.py", contents=[source]
+    )
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--format",
+        "no-color",
+    ]
+
+    # act
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+    assert actual_output == [
+        f"Found dependencies in {deps_filepath}: {dependency_name}",
+        *expected_tail,
+    ]
+    assert exit_code == expected_exit_code
+
+
 @pytest.mark.parametrize("use_django_settings_arg", [True, False])
 def test_django_feature_finds_no_unused_deps(
     venv_manager: VenvManager,
