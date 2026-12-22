@@ -17,8 +17,8 @@ class VenvManager:
     def __init__(self, temporary_path: Path) -> None:
         self.temporary_path: Path = temporary_path
 
-    def create_venv(self) -> tuple[Path, Path]:
-        """Create a virtual environment, with the Python that runs the tests."""
+    def create_venv(self, python_version: str | None = None) -> tuple[Path, Path]:
+        """Create a virtual environment, by default with the running Python."""
         venv_path = self.temporary_path / "venv"
         _ = subprocess.run(  # noqa: S603
             [
@@ -27,14 +27,15 @@ class VenvManager:
                 "venv",
                 "--quiet",
                 "--python",
-                sys.executable,
+                python_version or sys.executable,
                 str(venv_path),
             ],
             check=True,
         )
-        site_packages_path = Path(
-            sysconfig.get_path("purelib", "venv", vars={"base": str(venv_path)})
-        )
+        path_vars = {"base": str(venv_path)}
+        if python_version:
+            path_vars["py_version_short"] = python_version
+        site_packages_path = Path(sysconfig.get_path("purelib", "venv", vars=path_vars))
         return venv_path, site_packages_path
 
     def create_deps_file(
