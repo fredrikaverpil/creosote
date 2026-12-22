@@ -82,6 +82,33 @@ class VenvManager:
         _ = record_path.write_text("\n".join(contents))
         return record_path
 
+    def create_editable(
+        self,
+        site_packages_path: Path,
+        dependency_name: str,
+        import_name: str,
+        version: str = "1.2.3",
+    ) -> None:
+        """Install a dependency as setuptools does for an editable src layout."""
+        source_path = self.temporary_path / "projects" / dependency_name / "src"
+        package_path = source_path / import_name
+        package_path.mkdir(parents=True)
+        (package_path / "__init__.py").touch()
+        dist_info_path = self.create_dist_info(
+            site_packages_path, dependency_name, version
+        )
+        pth_filename = f"__editable__.{dist_info_path.stem}.pth"
+        _ = self.create_record(
+            site_packages_path,
+            dependency_name,
+            contents=[f"{pth_filename},sha256=x,1"],
+            version=version,
+        )
+        _ = (site_packages_path / pth_filename).write_text(f"{source_path}\n")
+        _ = self.create_top_level_txt(
+            site_packages_path, dependency_name, [import_name], version
+        )
+
     def create_top_level_txt(
         self,
         site_packages_path: Path,

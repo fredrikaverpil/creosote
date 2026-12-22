@@ -185,11 +185,9 @@ def test_creosote_project_success(
         ),
     ],
 )
-@pytest.mark.parametrize(["scan_type"], [["RECORD"], ["top_level.txt"]])
-def test_no_unused_dependencies_found(  # noqa: PLR0913
+def test_no_unused_dependencies_found(
     venv_manager: VenvManager,
     capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
-    scan_type: str,
     deps_filename: str,
     toml_section: str,
     deps_file_contents: list[str],
@@ -213,22 +211,11 @@ def test_no_unused_dependencies_found(  # noqa: PLR0913
     ]
 
     for dependency_name in installed_dependencies:
-        if scan_type == "RECORD":
-            _ = venv_manager.create_record(
-                site_packages_path=site_packages_path,
-                dependency_name=dependency_name,
-                contents=[
-                    f"{dependency_name.replace('-', '_')}/__init__.py,sha256=x,1"
-                ],
-            )
-        elif scan_type == "top_level.txt":
-            _ = venv_manager.create_top_level_txt(
-                site_packages_path=site_packages_path,
-                dependency_name=dependency_name,
-                contents=["yolo"],
-            )
-        else:
-            raise NotImplementedError("Case not implemented.")
+        _ = venv_manager.create_record(
+            site_packages_path=site_packages_path,
+            dependency_name=dependency_name,
+            contents=[f"{dependency_name.replace('-', '_')}/__init__.py,sha256=x,1"],
+        )
 
     source_file = venv_manager.create_source_file(
         relative_filepath="src/foo.py",
@@ -424,13 +411,11 @@ def test_no_unused_dependencies_found(  # noqa: PLR0913
         ),
     ],
 )
-@pytest.mark.parametrize(["scan_type"], [["RECORD"], ["top_level.txt"]])
 @pytest.mark.parametrize(["exclude_unused_dep"], [[False], [True]])
 @pytest.mark.parametrize(["unused_dep_is_installed"], [[False], [True]])
 def test_one_unused_dependency_found(  # noqa: PLR0913
     venv_manager: VenvManager,
     capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
-    scan_type: str,
     deps_filename: str,
     toml_section: str,
     deps_file_contents: list[str],
@@ -465,22 +450,11 @@ def test_one_unused_dependency_found(  # noqa: PLR0913
         installed_dependencies.append("yolo")
 
     for dependency_name in installed_dependencies:
-        if scan_type == "RECORD":
-            _ = venv_manager.create_record(
-                site_packages_path=site_packages_path,
-                dependency_name=dependency_name,
-                contents=[
-                    f"{dependency_name.replace('-', '_')}/__init__.py,sha256=x,1"
-                ],
-            )
-        elif scan_type == "top_level.txt":
-            _ = venv_manager.create_top_level_txt(
-                site_packages_path=site_packages_path,
-                dependency_name=dependency_name,
-                contents=["yolo"],
-            )
-        else:
-            raise NotImplementedError("Case not implemented.")
+        _ = venv_manager.create_record(
+            site_packages_path=site_packages_path,
+            dependency_name=dependency_name,
+            contents=[f"{dependency_name.replace('-', '_')}/__init__.py,sha256=x,1"],
+        )
 
     source_file = venv_manager.create_source_file(
         relative_filepath="src/foo.py",
@@ -740,7 +714,6 @@ def test_dependency_with_prerelease_version_found(
     # Simulate common import pattern for google cloud libraries
     import_name_parts = ["google", "cloud", "storage"]
     import_name = ".".join(import_name_parts)
-    top_level_import_name = import_name_parts[0]  # Often just 'google' in top_level.txt
 
     venv_path, site_packages_path = venv_manager.create_venv()
 
@@ -756,10 +729,10 @@ def test_dependency_with_prerelease_version_found(
     )
 
     # Create the dist-info with the specific pre-release version
-    _ = venv_manager.create_top_level_txt(
+    _ = venv_manager.create_record(
         site_packages_path=site_packages_path,
         dependency_name=dependency_name,
-        contents=[top_level_import_name],  # Simulate top_level.txt content
+        contents=[f"{'/'.join(import_name_parts)}/__init__.py,sha256=x,1"],
         version=version,  # Pass the specific version
     )
 
@@ -1233,15 +1206,15 @@ def test_django_feature_finds_no_unused_deps(
     )
 
     # Simulate installed packages
-    venv_manager.create_top_level_txt(
+    _ = venv_manager.create_record(
         site_packages_path=site_packages_path,
         dependency_name="django-debug-toolbar",
-        contents=["debug_toolbar"],
+        contents=["debug_toolbar/__init__.py,sha256=x,1"],
     )
-    venv_manager.create_top_level_txt(
+    _ = venv_manager.create_record(
         site_packages_path=site_packages_path,
         dependency_name="loguru",
-        contents=["loguru"],
+        contents=["loguru/__init__.py,sha256=x,1"],
     )
 
     args = [
@@ -1776,10 +1749,10 @@ def test_format_json(
         dependency_name="loguru",
         contents=["loguru/__init__.py,sha256=abc,240"],
     )
-    _ = venv_manager.create_top_level_txt(
+    venv_manager.create_editable(
         site_packages_path=site_packages_path,
         dependency_name="dotty_dict",
-        contents=["dotty_dict"],
+        import_name="dotty_dict",
     )
     _ = venv_manager.create_record(
         site_packages_path=site_packages_path,
