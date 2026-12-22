@@ -1,9 +1,8 @@
-from pathlib import Path
-
 import pytest
 
 from creosote import cli
 from creosote.models import DepName
+from tests.fixtures.integration import VenvManager
 
 
 @pytest.mark.parametrize(
@@ -115,25 +114,26 @@ def test_get_redundant_excludes(
     ],
 )
 def test_main_invalid_configuration(
-    tmp_path: Path,
+    venv_manager: VenvManager,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     args: list[str],
     want: tuple[int, list[str]],
 ) -> None:
     # arrange
+    tmp_path = venv_manager.temporary_path
+    _ = venv_manager.create_venv()
     _ = (tmp_path / "pyproject.toml").write_text(
         "[project]\ndependencies = []\n\n[tool.foo]\nx = 1\n"
     )
     _ = (tmp_path / "deps.cfg").write_text("")
     (tmp_path / "src").mkdir()
-    (tmp_path / ".venv").mkdir()
     monkeypatch.chdir(tmp_path)
 
     # act
     code: int | str | None
     try:
-        code = cli.main(["--venv", ".venv", "--path", "src", *args])
+        code = cli.main(["--venv", "venv", "--path", "src", *args])
     except SystemExit as e:
         code = e.code
     # "<prog>: error: <message>"; prog depends on how Python was started

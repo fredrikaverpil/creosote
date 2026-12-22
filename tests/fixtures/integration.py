@@ -1,8 +1,14 @@
+import os
 import shutil
+import subprocess
+import sys
+import sysconfig
 from collections.abc import Generator
 from pathlib import Path
 
 import pytest
+
+UV = os.environ.get("UV") or "uv"
 
 
 class VenvManager:
@@ -10,10 +16,23 @@ class VenvManager:
         self.temporary_path: Path = temporary_path
 
     def create_venv(self) -> tuple[Path, Path]:
-        """Create a simulated virtual environment."""
+        """Create a virtual environment, with the Python that runs the tests."""
         venv_path = self.temporary_path / "venv"
-        site_packages_path = venv_path / "lib" / "python3.11" / "site-packages"
-        site_packages_path.mkdir(parents=True)
+        _ = subprocess.run(  # noqa: S603
+            [
+                UV,
+                "--no-config",
+                "venv",
+                "--quiet",
+                "--python",
+                sys.executable,
+                str(venv_path),
+            ],
+            check=True,
+        )
+        site_packages_path = Path(
+            sysconfig.get_path("purelib", "venv", vars={"base": str(venv_path)})
+        )
         return venv_path, site_packages_path
 
     def create_deps_file(

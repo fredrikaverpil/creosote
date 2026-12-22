@@ -5,7 +5,7 @@ The general idea:
 - Invoke the test by runing the CLI and provide arguments.
 - Assert on the output.
 - Use pytest fixtures to set up...
-  - A dummy virtual environment.
+  - A virtual environment.
   - One or more top_level_txt files.
   - One or more RECORD files.
   - A dependency specification file (e.g. pyproject.toml).
