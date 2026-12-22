@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -49,6 +50,18 @@ class VenvManager:
         _ = pyproject_path.write_text("\n".join(contents))
         return pyproject_path
 
+    def create_dist_info(
+        self, site_packages_path: Path, dependency_name: str, version: str
+    ) -> Path:
+        """Create the dist-info folder of a dependency, with its METADATA."""
+        folder_name = re.sub(r"[-_.]+", "_", dependency_name)
+        dist_info_path = site_packages_path / f"{folder_name}-{version}.dist-info"
+        dist_info_path.mkdir(exist_ok=True)
+        _ = (dist_info_path / "METADATA").write_text(
+            f"Metadata-Version: 2.1\nName: {dependency_name}\nVersion: {version}\n"
+        )
+        return dist_info_path
+
     def create_record(
         self,
         site_packages_path: Path,
@@ -56,10 +69,15 @@ class VenvManager:
         contents: list[str],
         version: str = "1.2.3",  # Add version parameter
     ) -> Path:
-        """Simulate an installed dependency and its RECORD file."""
-        # Use the provided version in the directory name
-        dist_info_path = site_packages_path / f"{dependency_name}-{version}.dist-info"
-        dist_info_path.mkdir(parents=True, exist_ok=True)
+        """Install a dependency: its METADATA, RECORD and the files RECORD lists."""
+        dist_info_path = self.create_dist_info(
+            site_packages_path, dependency_name, version
+        )
+        for line in contents:
+            filepath = site_packages_path / line.split(",")[0]
+            if not filepath.parent.name.endswith(".dist-info"):
+                filepath.parent.mkdir(parents=True, exist_ok=True)
+                filepath.touch()
         record_path = dist_info_path / "RECORD"
         _ = record_path.write_text("\n".join(contents))
         return record_path
@@ -72,9 +90,9 @@ class VenvManager:
         version: str = "1.2.3",  # Add version parameter
     ) -> Path:
         """Simulate an installed dependency and its top_level.txt file."""
-        # Use the provided version in the directory name
-        dist_info_path = site_packages_path / f"{dependency_name}-{version}.dist-info"
-        dist_info_path.mkdir(parents=True, exist_ok=True)
+        dist_info_path = self.create_dist_info(
+            site_packages_path, dependency_name, version
+        )
         top_level_txt_path = dist_info_path / "top_level.txt"
         _ = top_level_txt_path.write_text("\n".join(contents))
         return top_level_txt_path

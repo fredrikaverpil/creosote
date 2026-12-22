@@ -776,10 +776,10 @@ def test_get_modules_from_django_settings_not_a_list_warning(
             id="several not installed",
         ),
         pytest.param(
-            {"venv1": ["typing-extensions"]},
+            {"venv1": ["typing_extensions"]},
             ["typing-extensions"],
             [],
-            id="installed with hyphenated folder name",
+            id="installed with underscored folder name",
         ),
     ],
 )
@@ -849,10 +849,10 @@ def test_get_excluded_deps_which_are_not_installed_names_venvs(
             ["pywin32"], ["pywin32", "pyobjc"], ["pyobjc"], id="one not installed"
         ),
         pytest.param(
-            ["typing-extensions"],
+            ["typing_extensions"],
             ["typing-extensions"],
             [],
-            id="installed with hyphenated folder name",
+            id="installed with underscored folder name",
         ),
     ],
 )

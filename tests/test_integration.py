@@ -14,7 +14,9 @@ The general idea:
 """
 
 import json
+import os
 import sys
+from importlib.machinery import EXTENSION_SUFFIXES
 from pathlib import Path
 from typing import Any
 
@@ -34,16 +36,16 @@ def test_creosote_project_success(
     # arrange
 
     venv_path, site_packages_path = venv_manager.create_venv()
-    for dependency_name in [
-        "loguru",
-        "pip-requirements-parser",
+    for dependency_name, module in [
+        ("loguru", "loguru/__init__.py"),
+        ("packaging", "packaging/__init__.py"),
+        ("pip-requirements-parser", "pip_requirements_parser.py"),
+        ("typing-extensions", "typing_extensions.py"),
     ]:
         _ = venv_manager.create_record(
             site_packages_path=site_packages_path,
             dependency_name=dependency_name,
-            contents=[
-                f"{dependency_name}/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
-            ],
+            contents=[f"{module},sha256=x,1"],
         )
 
     args = [
@@ -216,7 +218,7 @@ def test_no_unused_dependencies_found(  # noqa: PLR0913
                 site_packages_path=site_packages_path,
                 dependency_name=dependency_name,
                 contents=[
-                    f"{dependency_name}/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
+                    f"{dependency_name.replace('-', '_')}/__init__.py,sha256=x,1"
                 ],
             )
         elif scan_type == "top_level.txt":
@@ -468,7 +470,7 @@ def test_one_unused_dependency_found(  # noqa: PLR0913
                 site_packages_path=site_packages_path,
                 dependency_name=dependency_name,
                 contents=[
-                    f"{dependency_name}/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
+                    f"{dependency_name.replace('-', '_')}/__init__.py,sha256=x,1"
                 ],
             )
         elif scan_type == "top_level.txt":
@@ -593,9 +595,7 @@ def test_repeated_arguments_are_accepted(
         _ = venv_manager.create_record(
             site_packages_path=site_packages_path,
             dependency_name=dependency_name,
-            contents=[
-                f"{dependency_name}/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
-            ],
+            contents=[f"{dependency_name.replace('-', '_')}/__init__.py,sha256=x,1"],
         )
 
     source_files: list[Path] = []
@@ -883,7 +883,7 @@ def test_top_level_module_named_unlike_dependency(
         site_packages_path=site_packages_path,
         dependency_name="lru_dict",
         contents=[
-            "lru.cpython-312-x86_64-linux-gnu.so,sha256=x,1",
+            f"lru{EXTENSION_SUFFIXES[0]},sha256=x,1",
             "lru_dict-1.2.3.dist-info/RECORD,,",
         ],
     )
@@ -927,7 +927,7 @@ def test_top_level_module_named_unlike_dependency(
     "source",
     [
         pytest.param("import win32api", id="module in win32"),
-        pytest.param("import pywintypes", id="module in win32\\lib"),
+        pytest.param("import pywintypes", id="module in win32/lib"),
     ],
 )
 def test_modules_in_pth_dirs(
@@ -946,11 +946,14 @@ def test_modules_in_pth_dirs(
             "pywin32.pth,sha256=x,1",
             "pywin32-1.2.3.dist-info/RECORD,,",
             "win32/lib/pywintypes.py,sha256=x,1",
-            "win32/win32api.pyd,sha256=x,1",
+            "win32/lib/pywin32_bootstrap.py,sha256=x,1",
+            f"win32/win32api{EXTENSION_SUFFIXES[0]},sha256=x,1",
         ],
     )
     _ = (site_packages_path / "pywin32.pth").write_text(
-        "\n".join(["# comment", "win32", "win32\\lib", "import pywin32_bootstrap"])
+        "\n".join(
+            ["# comment", "win32", f"win32{os.sep}lib", "import pywin32_bootstrap"]
+        )
     )
     deps_filepath = venv_manager.create_deps_file(
         relative_filepath="pyproject.toml",
