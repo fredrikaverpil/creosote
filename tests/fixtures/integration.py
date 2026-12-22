@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import shutil
@@ -81,6 +82,35 @@ class VenvManager:
         record_path = dist_info_path / "RECORD"
         _ = record_path.write_text("\n".join(contents))
         return record_path
+
+    def create_editable(
+        self,
+        site_packages_path: Path,
+        dependency_name: str,
+        import_name: str,
+        version: str = "1.2.3",
+    ) -> Path:
+        """Install a dependency as setuptools does for an editable src layout."""
+        project_path = self.temporary_path / "projects" / dependency_name
+        source_path = project_path / "src"
+        package_path = source_path / import_name
+        package_path.mkdir(parents=True)
+        (package_path / "__init__.py").touch()
+        pth_filename = f"__editable__.{import_name}-{version}.pth"
+        record_path = self.create_record(
+            site_packages_path,
+            dependency_name,
+            contents=[f"{pth_filename},sha256=x,1"],
+            version=version,
+        )
+        _ = (site_packages_path / pth_filename).write_text(str(source_path))
+        _ = (record_path.parent / "direct_url.json").write_text(
+            json.dumps({"dir_info": {"editable": True}, "url": project_path.as_uri()})
+        )
+        _ = self.create_top_level_txt(
+            site_packages_path, dependency_name, [import_name], version
+        )
+        return project_path
 
     def create_top_level_txt(
         self,
