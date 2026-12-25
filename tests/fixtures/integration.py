@@ -1,8 +1,15 @@
+import os
+import re
 import shutil
+import subprocess
+import sys
+import sysconfig
 from collections.abc import Generator
 from pathlib import Path
 
 import pytest
+
+UV = os.environ.get("UV") or "uv"
 
 
 class VenvManager:
@@ -10,10 +17,23 @@ class VenvManager:
         self.temporary_path: Path = temporary_path
 
     def create_venv(self) -> tuple[Path, Path]:
-        """Create a simulated virtual environment."""
+        """Create a virtual environment, with the Python that runs the tests."""
         venv_path = self.temporary_path / "venv"
-        site_packages_path = venv_path / "lib" / "python3.11" / "site-packages"
-        site_packages_path.mkdir(parents=True)
+        _ = subprocess.run(  # noqa: S603
+            [
+                UV,
+                "--no-config",
+                "venv",
+                "--quiet",
+                "--python",
+                sys.executable,
+                str(venv_path),
+            ],
+            check=True,
+        )
+        site_packages_path = Path(
+            sysconfig.get_path("purelib", "venv", vars={"base": str(venv_path)})
+        )
         return venv_path, site_packages_path
 
     def create_deps_file(
@@ -30,6 +50,18 @@ class VenvManager:
         _ = pyproject_path.write_text("\n".join(contents))
         return pyproject_path
 
+    def create_dist_info(
+        self, site_packages_path: Path, dependency_name: str, version: str
+    ) -> Path:
+        """Create the dist-info folder of a dependency, with its METADATA."""
+        folder_name = re.sub(r"[-_.]+", "_", dependency_name)
+        dist_info_path = site_packages_path / f"{folder_name}-{version}.dist-info"
+        dist_info_path.mkdir(exist_ok=True)
+        _ = (dist_info_path / "METADATA").write_text(
+            f"Metadata-Version: 2.1\nName: {dependency_name}\nVersion: {version}\n"
+        )
+        return dist_info_path
+
     def create_record(
         self,
         site_packages_path: Path,
@@ -37,13 +69,45 @@ class VenvManager:
         contents: list[str],
         version: str = "1.2.3",  # Add version parameter
     ) -> Path:
-        """Simulate an installed dependency and its RECORD file."""
-        # Use the provided version in the directory name
-        dist_info_path = site_packages_path / f"{dependency_name}-{version}.dist-info"
-        dist_info_path.mkdir(parents=True, exist_ok=True)
+        """Install a dependency: its METADATA, RECORD and the files RECORD lists."""
+        dist_info_path = self.create_dist_info(
+            site_packages_path, dependency_name, version
+        )
+        for line in contents:
+            filepath = site_packages_path / line.split(",")[0]
+            if not filepath.parent.name.endswith(".dist-info"):
+                filepath.parent.mkdir(parents=True, exist_ok=True)
+                filepath.touch()
         record_path = dist_info_path / "RECORD"
         _ = record_path.write_text("\n".join(contents))
         return record_path
+
+    def create_editable(
+        self,
+        site_packages_path: Path,
+        dependency_name: str,
+        import_name: str,
+        version: str = "1.2.3",
+    ) -> None:
+        """Install a dependency as setuptools does for an editable src layout."""
+        source_path = self.temporary_path / "projects" / dependency_name / "src"
+        package_path = source_path / import_name
+        package_path.mkdir(parents=True)
+        (package_path / "__init__.py").touch()
+        dist_info_path = self.create_dist_info(
+            site_packages_path, dependency_name, version
+        )
+        pth_filename = f"__editable__.{dist_info_path.stem}.pth"
+        _ = self.create_record(
+            site_packages_path,
+            dependency_name,
+            contents=[f"{pth_filename},sha256=x,1"],
+            version=version,
+        )
+        _ = (site_packages_path / pth_filename).write_text(f"{source_path}\n")
+        _ = self.create_top_level_txt(
+            site_packages_path, dependency_name, [import_name], version
+        )
 
     def create_top_level_txt(
         self,
@@ -53,9 +117,9 @@ class VenvManager:
         version: str = "1.2.3",  # Add version parameter
     ) -> Path:
         """Simulate an installed dependency and its top_level.txt file."""
-        # Use the provided version in the directory name
-        dist_info_path = site_packages_path / f"{dependency_name}-{version}.dist-info"
-        dist_info_path.mkdir(parents=True, exist_ok=True)
+        dist_info_path = self.create_dist_info(
+            site_packages_path, dependency_name, version
+        )
         top_level_txt_path = dist_info_path / "top_level.txt"
         _ = top_level_txt_path.write_text("\n".join(contents))
         return top_level_txt_path

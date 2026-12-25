@@ -5,7 +5,7 @@ The general idea:
 - Invoke the test by runing the CLI and provide arguments.
 - Assert on the output.
 - Use pytest fixtures to set up...
-  - A dummy virtual environment.
+  - A virtual environment.
   - One or more top_level_txt files.
   - One or more RECORD files.
   - A dependency specification file (e.g. pyproject.toml).
@@ -14,7 +14,9 @@ The general idea:
 """
 
 import json
+import os
 import sys
+from importlib.machinery import EXTENSION_SUFFIXES
 from pathlib import Path
 from typing import Any
 
@@ -34,16 +36,16 @@ def test_creosote_project_success(
     # arrange
 
     venv_path, site_packages_path = venv_manager.create_venv()
-    for dependency_name in [
-        "loguru",
-        "pip-requirements-parser",
+    for dependency_name, module in [
+        ("loguru", "loguru/__init__.py"),
+        ("packaging", "packaging/__init__.py"),
+        ("pip-requirements-parser", "pip_requirements_parser.py"),
+        ("typing-extensions", "typing_extensions.py"),
     ]:
         _ = venv_manager.create_record(
             site_packages_path=site_packages_path,
             dependency_name=dependency_name,
-            contents=[
-                f"{dependency_name}/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
-            ],
+            contents=[f"{module},sha256=x,1"],
         )
 
     args = [
@@ -183,11 +185,9 @@ def test_creosote_project_success(
         ),
     ],
 )
-@pytest.mark.parametrize(["scan_type"], [["RECORD"], ["top_level.txt"]])
-def test_no_unused_dependencies_found(  # noqa: PLR0913
+def test_no_unused_dependencies_found(
     venv_manager: VenvManager,
     capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
-    scan_type: str,
     deps_filename: str,
     toml_section: str,
     deps_file_contents: list[str],
@@ -211,22 +211,11 @@ def test_no_unused_dependencies_found(  # noqa: PLR0913
     ]
 
     for dependency_name in installed_dependencies:
-        if scan_type == "RECORD":
-            _ = venv_manager.create_record(
-                site_packages_path=site_packages_path,
-                dependency_name=dependency_name,
-                contents=[
-                    f"{dependency_name}/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
-                ],
-            )
-        elif scan_type == "top_level.txt":
-            _ = venv_manager.create_top_level_txt(
-                site_packages_path=site_packages_path,
-                dependency_name=dependency_name,
-                contents=["yolo"],
-            )
-        else:
-            raise NotImplementedError("Case not implemented.")
+        _ = venv_manager.create_record(
+            site_packages_path=site_packages_path,
+            dependency_name=dependency_name,
+            contents=[f"{dependency_name.replace('-', '_')}/__init__.py,sha256=x,1"],
+        )
 
     source_file = venv_manager.create_source_file(
         relative_filepath="src/foo.py",
@@ -422,13 +411,11 @@ def test_no_unused_dependencies_found(  # noqa: PLR0913
         ),
     ],
 )
-@pytest.mark.parametrize(["scan_type"], [["RECORD"], ["top_level.txt"]])
 @pytest.mark.parametrize(["exclude_unused_dep"], [[False], [True]])
 @pytest.mark.parametrize(["unused_dep_is_installed"], [[False], [True]])
 def test_one_unused_dependency_found(  # noqa: PLR0913
     venv_manager: VenvManager,
     capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
-    scan_type: str,
     deps_filename: str,
     toml_section: str,
     deps_file_contents: list[str],
@@ -463,22 +450,11 @@ def test_one_unused_dependency_found(  # noqa: PLR0913
         installed_dependencies.append("yolo")
 
     for dependency_name in installed_dependencies:
-        if scan_type == "RECORD":
-            _ = venv_manager.create_record(
-                site_packages_path=site_packages_path,
-                dependency_name=dependency_name,
-                contents=[
-                    f"{dependency_name}/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
-                ],
-            )
-        elif scan_type == "top_level.txt":
-            _ = venv_manager.create_top_level_txt(
-                site_packages_path=site_packages_path,
-                dependency_name=dependency_name,
-                contents=["yolo"],
-            )
-        else:
-            raise NotImplementedError("Case not implemented.")
+        _ = venv_manager.create_record(
+            site_packages_path=site_packages_path,
+            dependency_name=dependency_name,
+            contents=[f"{dependency_name.replace('-', '_')}/__init__.py,sha256=x,1"],
+        )
 
     source_file = venv_manager.create_source_file(
         relative_filepath="src/foo.py",
@@ -593,9 +569,7 @@ def test_repeated_arguments_are_accepted(
         _ = venv_manager.create_record(
             site_packages_path=site_packages_path,
             dependency_name=dependency_name,
-            contents=[
-                f"{dependency_name}/__init__.py,sha256=4skFj_sdo33SWqTefV1JBAvZiT4MY_pB5yaRL5DMNVs,240"
-            ],
+            contents=[f"{dependency_name.replace('-', '_')}/__init__.py,sha256=x,1"],
         )
 
     source_files: list[Path] = []
@@ -740,7 +714,6 @@ def test_dependency_with_prerelease_version_found(
     # Simulate common import pattern for google cloud libraries
     import_name_parts = ["google", "cloud", "storage"]
     import_name = ".".join(import_name_parts)
-    top_level_import_name = import_name_parts[0]  # Often just 'google' in top_level.txt
 
     venv_path, site_packages_path = venv_manager.create_venv()
 
@@ -756,10 +729,10 @@ def test_dependency_with_prerelease_version_found(
     )
 
     # Create the dist-info with the specific pre-release version
-    _ = venv_manager.create_top_level_txt(
+    _ = venv_manager.create_record(
         site_packages_path=site_packages_path,
         dependency_name=dependency_name,
-        contents=[top_level_import_name],  # Simulate top_level.txt content
+        contents=[f"{'/'.join(import_name_parts)}/__init__.py,sha256=x,1"],
         version=version,  # Pass the specific version
     )
 
@@ -883,7 +856,7 @@ def test_top_level_module_named_unlike_dependency(
         site_packages_path=site_packages_path,
         dependency_name="lru_dict",
         contents=[
-            "lru.cpython-312-x86_64-linux-gnu.so,sha256=x,1",
+            f"lru{EXTENSION_SUFFIXES[0]},sha256=x,1",
             "lru_dict-1.2.3.dist-info/RECORD,,",
         ],
     )
@@ -927,7 +900,7 @@ def test_top_level_module_named_unlike_dependency(
     "source",
     [
         pytest.param("import win32api", id="module in win32"),
-        pytest.param("import pywintypes", id="module in win32\\lib"),
+        pytest.param("import pywintypes", id="module in win32/lib"),
     ],
 )
 def test_modules_in_pth_dirs(
@@ -946,11 +919,14 @@ def test_modules_in_pth_dirs(
             "pywin32.pth,sha256=x,1",
             "pywin32-1.2.3.dist-info/RECORD,,",
             "win32/lib/pywintypes.py,sha256=x,1",
-            "win32/win32api.pyd,sha256=x,1",
+            "win32/lib/pywin32_bootstrap.py,sha256=x,1",
+            f"win32/win32api{EXTENSION_SUFFIXES[0]},sha256=x,1",
         ],
     )
     _ = (site_packages_path / "pywin32.pth").write_text(
-        "\n".join(["# comment", "win32", "win32\\lib", "import pywin32_bootstrap"])
+        "\n".join(
+            ["# comment", "win32", f"win32{os.sep}lib", "import pywin32_bootstrap"]
+        )
     )
     deps_filepath = venv_manager.create_deps_file(
         relative_filepath="pyproject.toml",
@@ -1230,15 +1206,15 @@ def test_django_feature_finds_no_unused_deps(
     )
 
     # Simulate installed packages
-    venv_manager.create_top_level_txt(
+    _ = venv_manager.create_record(
         site_packages_path=site_packages_path,
         dependency_name="django-debug-toolbar",
-        contents=["debug_toolbar"],
+        contents=["debug_toolbar/__init__.py,sha256=x,1"],
     )
-    venv_manager.create_top_level_txt(
+    _ = venv_manager.create_record(
         site_packages_path=site_packages_path,
         dependency_name="loguru",
-        contents=["loguru"],
+        contents=["loguru/__init__.py,sha256=x,1"],
     )
 
     args = [
@@ -1773,10 +1749,10 @@ def test_format_json(
         dependency_name="loguru",
         contents=["loguru/__init__.py,sha256=abc,240"],
     )
-    _ = venv_manager.create_top_level_txt(
+    venv_manager.create_editable(
         site_packages_path=site_packages_path,
         dependency_name="dotty_dict",
-        contents=["dotty_dict"],
+        import_name="dotty_dict",
     )
     _ = venv_manager.create_record(
         site_packages_path=site_packages_path,
