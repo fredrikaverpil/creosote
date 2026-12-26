@@ -4,12 +4,14 @@ import re
 import textwrap
 import tomllib
 from collections import deque
-from collections.abc import Generator
+from collections.abc import Generator, Mapping
 from pathlib import Path
 from typing import TypeGuard, cast
 
 from loguru import logger
+from packaging.dependency_groups import CyclicDependencyGroup, DependencyGroupResolver
 from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
 from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
     RequirementsFile,
 )
@@ -104,6 +106,60 @@ def is_requirements_deps_file(deps_file: str) -> bool:
 
 def is_supported_section(section: str) -> bool:
     return section.startswith(TOML_SECTION_PREFIXES)
+
+
+# errors in a group's includes, which make the group unusable
+DEPENDENCY_GROUP_INCLUDE_ERRORS = (LookupError, CyclicDependencyGroup)
+
+
+def find_dependency_group_error(deps_file: str, section: str) -> str | None:
+    """Return why the includes of a dependency-groups.<name> section don't resolve.
+
+    Only the named group and the groups it includes are checked.
+    """
+    group = section.removeprefix("dependency-groups.")
+    if group == section:
+        return None
+    with open(deps_file, "rb") as infile:
+        groups = tomllib.load(infile).get("dependency-groups")
+    if not is_dict_of_objects(groups) or group not in groups:
+        return None
+    try:
+        _ = DependencyGroupResolver(cast(PEP735Type2, groups)).resolve(group)
+    except ExceptionGroup as e:
+        if errors := e.subgroup(DEPENDENCY_GROUP_INCLUDE_ERRORS):
+            return f"invalid include in {section}: {errors.exceptions[0]}"
+    return None
+
+
+def get_pep735_dep_strings(
+    dependency_groups: Mapping[str, object], group: GroupName
+) -> list[str]:
+    """Return the dependency strings of a PEP 735 group and the groups it includes.
+
+    Entries that are neither a string nor an include, and groups that are
+    missing or not a list, are skipped.
+    """
+    groups = {canonicalize_name(name): v for name, v in dependency_groups.items()}
+    visited: set[str] = set()
+
+    def walk(name: str) -> list[str]:
+        name = canonicalize_name(name)
+        items = groups.get(name)
+        if name in visited or not isinstance(items, list):
+            return []
+        visited.add(name)
+        dep_strings: list[str] = []
+        for item in cast(list[object], items):
+            if isinstance(item, str):
+                dep_strings.append(item)
+            elif is_dict_of_objects(item) and item.keys() == {"include-group"}:
+                include = item["include-group"]
+                if isinstance(include, str):
+                    dep_strings.extend(walk(include))
+        return dep_strings
+
+    return walk(group)
 
 
 def is_list_type(var: AllSupportedTypes) -> TypeGuard[PEP621Type1]:
@@ -253,6 +309,28 @@ class DependencyReader:
 
         return self.get_deps_from_dep_strings(dep_strings)
 
+    def get_deps_from_pep735_group(
+        self, dependency_groups: PEP735Type2, group: GroupName
+    ) -> list[PackageName]:
+        """Get dependency names from a PEP 735 group and the groups it includes.
+
+        Errors in includes are raised; find_dependency_group_error reports
+        them. Other invalid entries and groups are skipped, with a warning.
+        """
+        try:
+            requirements = DependencyGroupResolver(dependency_groups).resolve(group)
+        except ExceptionGroup as e:
+            if e.subgroup(DEPENDENCY_GROUP_INCLUDE_ERRORS):
+                raise
+            for error in e.exceptions:
+                # get_deps_from_dep_strings warns of these
+                if not isinstance(error, InvalidRequirement):
+                    logger.warning(f"Ignoring invalid dependency-groups data: {error}")
+            dep_strings = get_pep735_dep_strings(dependency_groups, group)
+        else:
+            dep_strings = [str(r) for r in requirements]
+        return self.get_deps_from_dep_strings(dep_strings)
+
     def get_deps_from_dep_strings(self, dep_strings: list[str]) -> list[PackageName]:
         """Get dependency names from PEP 508 dependency strings."""
         section_deps: list[PackageName] = []
@@ -321,6 +399,12 @@ class DependencyReader:
                 logger.debug(f"Detected PDM toml section in {deps_file}")
                 section_dep_names = self.get_deps_from_pep621_toml(
                     cast(PEP621Types, section_contents)
+                )
+            elif section.startswith("dependency-groups."):
+                logger.debug(f"Detected PEP-735 toml section in {deps_file}")
+                section_dep_names = self.get_deps_from_pep735_group(
+                    cast(PEP735Type2, contents["dependency-groups"]),
+                    section.removeprefix("dependency-groups."),
                 )
             elif section.startswith("dependency-groups"):
                 logger.debug(f"Detected PEP-735 toml section in {deps_file}")

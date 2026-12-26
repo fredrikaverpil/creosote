@@ -99,21 +99,25 @@ def test_get_redundant_excludes(
         ),
         pytest.param(
             ["--section", "dependency-groups.missing-include"],
-            # BUG: want (2, [
-            #     "invalid include in dependency-groups.missing-include: "
-            #     "Dependency group 'missing' not found"
-            # ])
-            (0, []),
+            (
+                2,
+                [
+                    "invalid include in dependency-groups.missing-include: "
+                    + "Dependency group 'missing' not found"
+                ],
+            ),
             id="include of missing dependency group",
         ),
         pytest.param(
             ["--section", "dependency-groups.cyclic-include"],
-            # BUG: want (2, [
-            #     "invalid include in dependency-groups.cyclic-include: "
-            #     "Cyclic dependency group include while resolving "
-            #     "cyclic-include: cyclic-include includes itself"
-            # ])
-            (0, []),
+            (
+                2,
+                [
+                    "invalid include in dependency-groups.cyclic-include: "
+                    + "Cyclic dependency group include while resolving "
+                    + "cyclic-include: cyclic-include includes itself"
+                ],
+            ),
             id="cyclic dependency group include",
         ),
         pytest.param(

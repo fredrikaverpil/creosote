@@ -63,8 +63,7 @@ def test_read_toml_pep621(
         ),
         (
             ["dependency-groups.typing-test"],
-            # BUG: want coverage, mypy, pytest, types-requests, useful-types
-            ["useful-types"],
+            ["coverage", "mypy", "pytest", "types-requests", "useful-types"],
         ),
     ],
 )
@@ -87,33 +86,47 @@ def test_read_toml_pep735(
             "dev = ['a', {include-group = 'test'}]\n"
             + "test = ['b', {include-group = 'lint'}]\n"
             + "lint = ['c']\n",
-            # BUG: want (["a", "b", "c"], [])
-            (["a"], []),
+            (["a", "b", "c"], []),
             id="nested includes",
         ),
         pytest.param(
             "dev = ['a', {include-group = 'Test_Group'}]\ntest-group = ['b']\n",
-            # BUG: want (["a", "b"], [])
-            (["a"], []),
+            (["a", "b"], []),
             id="include with unnormalized name",
         ),
         pytest.param(
             "dev = ['a', {foo = 'bar'}, {include-group = 'test'}]\ntest = ['b']\n",
-            # BUG: want (["a", "b"], [
-            #     "Ignoring invalid dependency-groups data: "
-            #     "Invalid dependency group item: {'foo': 'bar'}"
-            # ])
-            (["a"], []),
+            (
+                ["a", "b"],
+                [
+                    "Ignoring invalid dependency-groups data: "
+                    + "Invalid dependency group item: {'foo': 'bar'}"
+                ],
+            ),
             id="unknown entry",
         ),
         pytest.param(
             "dev = ['a', {include-group = 'test'}]\ntest = 'b'\n",
-            # BUG: want (["a"], [
-            #     "Ignoring invalid dependency-groups data: "
-            #     "Dependency group 'test' contained a string rather than a list."
-            # ])
-            (["a"], []),
+            (
+                ["a"],
+                [
+                    "Ignoring invalid dependency-groups data: "
+                    + "Dependency group 'test' contained a string rather than a list."
+                ],
+            ),
             id="included group not a list",
+        ),
+        pytest.param(
+            "dev = 'a'\n",
+            (
+                [],
+                [
+                    "Ignoring invalid dependency-groups data: "
+                    + "Dependency group 'dev' contained a string rather than a list.",
+                    "No dependencies found in section dependency-groups.dev",
+                ],
+            ),
+            id="requested group not a list",
         ),
         pytest.param(
             "dev = ['a', 'b!!']\n",
@@ -122,14 +135,12 @@ def test_read_toml_pep735(
         ),
         pytest.param(
             "dev = ['a', 'b!!', {include-group = 'test'}]\ntest = ['c']\n",
-            # BUG: want (["a", "c"], ["Could not parse dependency string: b!!"])
-            (["a"], ["Could not parse dependency string: b!!"]),
+            (["a", "c"], ["Could not parse dependency string: b!!"]),
             id="invalid requirement with includes",
         ),
         pytest.param(
             "dev = ['a', {include-group = 'test'}]\ntest = ['b!!', 'c']\n",
-            # BUG: want (["a", "c"], ["Could not parse dependency string: b!!"])
-            (["a"], []),
+            (["a", "c"], ["Could not parse dependency string: b!!"]),
             id="invalid requirement in included group",
         ),
     ],
@@ -156,26 +167,6 @@ def test_read_toml_pep735_includes(
 
     # assert
     assert (dependencies, caplog.messages) == want
-
-
-def test_read_toml_pep735_group_not_a_list(tmp_path: Path) -> None:
-    # arrange
-    deps_file = tmp_path / "pyproject.toml"
-    _ = deps_file.write_text("[dependency-groups]\ndev = 'a'\n")
-    reader = DependencyReader(
-        deps_file=str(deps_file),
-        sections=["dependency-groups.dev"],
-        exclude_deps=[],
-    )
-
-    # act, assert
-    # BUG: want ([], [
-    #     "Ignoring invalid dependency-groups data: "
-    #     "Dependency group 'dev' contained a string rather than a list.",
-    #     "No dependencies found in section dependency-groups.dev",
-    # ])
-    with pytest.raises(TypeError, match="Unexpected dependency format"):
-        _ = reader.read()
 
 
 @pytest.mark.parametrize(
