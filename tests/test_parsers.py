@@ -274,6 +274,19 @@ def test_relative_imports(tmp_path: Path) -> None:
     ]
 
 
+def test_utf8_bom_imports(tmp_path: Path) -> None:
+    """A UTF-8 BOM, as Windows editors write it, is not part of the source."""
+    # arrange
+    path = tmp_path / "example.py"
+    _ = path.write_text("import mod_a\n", encoding="utf-8-sig")
+
+    # act
+    imports = list(get_module_info_from_python_file(str(path)))
+
+    # assert
+    assert imports == [ImportInfo(module=(), name=("mod_a",), alias=None)]
+
+
 def write_notebook(
     path: Path, cells: list[dict[str, object]], encoding: str = "utf-8"
 ) -> None:
@@ -653,6 +666,11 @@ def test_notebook_unreadable(
             ["a", "b"],
             id="extend_method_then_reference",
         ),
+        pytest.param(
+            "\ufeffINSTALLED_APPS = ['a']",
+            ["a"],
+            id="utf8_bom",
+        ),
     ],
 )
 def test_get_modules_from_django_settings(
@@ -876,19 +894,3 @@ def test_get_marked_deps_which_are_not_installed(
 
     # assert
     assert got == want
-
-
-def test_get_module_info_from_python_file_with_utf8_bom(tmp_path: Path) -> None:
-    path = tmp_path / "bom.py"
-    _ = path.write_bytes(b"\xef\xbb\xbfimport mod_a\n")
-
-    imports = list(get_module_info_from_python_file(str(path)))
-
-    assert imports == [ImportInfo(module=(), name=("mod_a",), alias=None)]
-
-
-def test_get_modules_from_django_settings_with_utf8_bom(tmp_path: Path) -> None:
-    settings_file = tmp_path / "settings.py"
-    _ = settings_file.write_bytes(b"\xef\xbb\xbfINSTALLED_APPS = ['a']\n")
-
-    assert get_modules_from_django_settings(settings_file) == ["a"]
