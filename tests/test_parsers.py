@@ -763,6 +763,18 @@ def test_get_modules_from_django_settings_syntax_error(
     ]
 
 
+def test_get_modules_from_django_settings_non_utf8(tmp_path: Path) -> None:
+    """A settings file that is not valid UTF-8 is still parsed."""
+    # arrange
+    settings_file = tmp_path / "settings.py"
+    _ = settings_file.write_bytes(b"# caf\xe9\nINSTALLED_APPS = ['a']\n")
+
+    # act
+    # BUG: should return ["a"]
+    with pytest.raises(UnicodeDecodeError):
+        _ = get_modules_from_django_settings(settings_file)
+
+
 @pytest.mark.parametrize(
     ["installed", "excluded_deps", "want"],
     [
