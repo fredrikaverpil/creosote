@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/fredrikaverpil/creosote
-    rev: v5.3.1 # x-release-please-version
+    rev: v6.0.0 # x-release-please-version
     hooks:
       - id: creosote
         args:
