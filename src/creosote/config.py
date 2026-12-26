@@ -264,6 +264,8 @@ def find_deps_file_error(config: Config) -> str | None:
         for section in config.sections:
             if not parsers.is_supported_section(section):
                 return f"unsupported section: {section}"
+            if error := parsers.find_dependency_group_error(config.deps_file, section):
+                return error
     elif not parsers.is_requirements_deps_file(config.deps_file):
         return f"unsupported deps file: {config.deps_file}"
     return None

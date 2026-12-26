@@ -24,7 +24,7 @@ classifiers = [
 ]
 dependencies = [
   "loguru>=0.6.0",
-  "packaging>=22.0",
+  "packaging>=26.1",
   "pip-requirements-parser>=32.0.1",
   "typing-extensions>=4.4.0",
 ]

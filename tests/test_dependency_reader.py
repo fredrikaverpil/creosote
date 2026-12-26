@@ -2,6 +2,7 @@ import re
 from pathlib import Path
 
 import pytest
+from loguru import logger
 
 from creosote.models import DepName
 from creosote.parsers import DependencyReader, get_dotted
@@ -62,7 +63,7 @@ def test_read_toml_pep621(
         ),
         (
             ["dependency-groups.typing-test"],
-            ["useful-types"],
+            ["coverage", "mypy", "pytest", "types-requests", "useful-types"],
         ),
     ],
 )
@@ -76,6 +77,96 @@ def test_read_toml_pep735(
     )
     dependencies = reader.read()
     assert dependencies == expected_dependencies
+
+
+@pytest.mark.parametrize(
+    ["contents", "want"],
+    [
+        pytest.param(
+            "dev = ['a', {include-group = 'test'}]\n"
+            + "test = ['b', {include-group = 'lint'}]\n"
+            + "lint = ['c']\n",
+            (["a", "b", "c"], []),
+            id="nested includes",
+        ),
+        pytest.param(
+            "dev = ['a', {include-group = 'Test_Group'}]\ntest-group = ['b']\n",
+            (["a", "b"], []),
+            id="include with unnormalized name",
+        ),
+        pytest.param(
+            "dev = ['a', {foo = 'bar'}, {include-group = 'test'}]\ntest = ['b']\n",
+            (
+                ["a", "b"],
+                [
+                    "Ignoring invalid dependency-groups data: "
+                    + "Invalid dependency group item: {'foo': 'bar'}"
+                ],
+            ),
+            id="unknown entry",
+        ),
+        pytest.param(
+            "dev = ['a', {include-group = 'test'}]\ntest = 'b'\n",
+            (
+                ["a"],
+                [
+                    "Ignoring invalid dependency-groups data: "
+                    + "Dependency group 'test' contained a string rather than a list."
+                ],
+            ),
+            id="included group not a list",
+        ),
+        pytest.param(
+            "dev = 'a'\n",
+            (
+                [],
+                [
+                    "Ignoring invalid dependency-groups data: "
+                    + "Dependency group 'dev' contained a string rather than a list.",
+                    "No dependencies found in section dependency-groups.dev",
+                ],
+            ),
+            id="requested group not a list",
+        ),
+        pytest.param(
+            "dev = ['a', 'b!!']\n",
+            (["a"], ["Could not parse dependency string: b!!"]),
+            id="invalid requirement without includes",
+        ),
+        pytest.param(
+            "dev = ['a', 'b!!', {include-group = 'test'}]\ntest = ['c']\n",
+            (["a", "c"], ["Could not parse dependency string: b!!"]),
+            id="invalid requirement with includes",
+        ),
+        pytest.param(
+            "dev = ['a', {include-group = 'test'}]\ntest = ['b!!', 'c']\n",
+            (["a", "c"], ["Could not parse dependency string: b!!"]),
+            id="invalid requirement in included group",
+        ),
+    ],
+)
+def test_read_toml_pep735_includes(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    contents: str,
+    want: tuple[list[str], list[str]],
+) -> None:
+    # arrange
+    logger.remove()
+    _ = logger.add(caplog.handler, level="WARNING", format="{message}")
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text("[dependency-groups]\n" + contents)
+    reader = DependencyReader(
+        deps_file=str(deps_file),
+        sections=["dependency-groups.dev"],
+        exclude_deps=[],
+    )
+
+    # act
+    dependencies = reader.read()
+
+    # assert
+    assert (dependencies, caplog.messages) == want
 
 
 @pytest.mark.parametrize(

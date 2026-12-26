@@ -313,9 +313,10 @@ Release PR: [#459](https://github.com/fredrikaverpil/creosote/pull/459)
   values on the command line to keep them.
 - Configuration errors exit with code 2 and an error message: a missing
   `--deps-file`, `--path`, `--venv` or `--django-settings` path, an unsupported
-  deps file or section, unknown keys or invalid values in `[tool.creosote]`, a
-  `[tool]` or `[tool.creosote]` that is not a table, and invalid TOML in
-  `pyproject.toml`.
+  deps file or section, an include of a missing group or a cycle of includes in
+  a `dependency-groups.<GROUP>` section, unknown keys or invalid values in
+  `[tool.creosote]`, a `[tool]` or `[tool.creosote]` that is not a table, and
+  invalid TOML in `pyproject.toml`.
 - `get_module_info_from_python_file` and `get_module_names_from_code` no longer
   take `include_deferred`.
 
