@@ -742,6 +742,26 @@ def test_get_modules_from_django_settings_not_a_list_warning(
     )
 
 
+def test_get_modules_from_django_settings_syntax_error(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A settings file that cannot be AST-parsed does not crash the run."""
+    # arrange
+    logger.remove()
+    _ = logger.add(caplog.handler, format="{message}", level="WARNING")
+    settings_file = tmp_path / "settings.py"
+    _ = settings_file.write_text("INSTALLED_APPS = [\n", encoding="utf-8")
+
+    # act
+    # BUG: should return [] and warn
+    # "Syntax error, cannot AST-parse {settings_file}: '[' was never closed ..."
+    with pytest.raises(SyntaxError, match=r"'\[' was never closed"):
+        _ = get_modules_from_django_settings(settings_file)
+
+    # assert
+    assert caplog.messages == []
+
+
 @pytest.mark.parametrize(
     ["installed", "excluded_deps", "want"],
     [
