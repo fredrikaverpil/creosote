@@ -4,3 +4,4 @@ __pycache__
 htmlcov
 .coverage
 *.egg-info
+e2e/work
