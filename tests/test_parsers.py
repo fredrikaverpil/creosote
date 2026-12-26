@@ -770,9 +770,10 @@ def test_get_modules_from_django_settings_non_utf8(tmp_path: Path) -> None:
     _ = settings_file.write_bytes(b"# caf\xe9\nINSTALLED_APPS = ['a']\n")
 
     # act
-    # BUG: should return ["a"]
-    with pytest.raises(UnicodeDecodeError):
-        _ = get_modules_from_django_settings(settings_file)
+    modules = get_modules_from_django_settings(settings_file)
+
+    # assert
+    assert modules == ["a"]
 
 
 @pytest.mark.parametrize(

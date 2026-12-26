@@ -791,7 +791,7 @@ def get_modules_from_django_settings(settings_file: str | Path) -> list[str]:
         return []
 
     logger.debug(f"Parsing Django settings file: {settings_path}")
-    content = settings_path.read_text(encoding="utf-8-sig")
+    content = settings_path.read_text(encoding="utf-8-sig", errors="replace")
     try:
         tree = ast.parse(content, filename=str(settings_path))
     except SyntaxError as e:
