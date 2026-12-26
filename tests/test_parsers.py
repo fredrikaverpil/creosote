@@ -274,6 +274,19 @@ def test_relative_imports(tmp_path: Path) -> None:
     ]
 
 
+def test_utf8_bom_imports(tmp_path: Path) -> None:
+    """A UTF-8 BOM, as Windows editors write it, is not part of the source."""
+    # arrange
+    path = tmp_path / "example.py"
+    _ = path.write_text("import mod_a\n", encoding="utf-8-sig")
+
+    # act
+    imports = list(get_module_info_from_python_file(str(path)))
+
+    # assert
+    assert imports == [ImportInfo(module=(), name=("mod_a",), alias=None)]
+
+
 def write_notebook(
     path: Path, cells: list[dict[str, object]], encoding: str = "utf-8"
 ) -> None:
@@ -652,6 +665,11 @@ def test_notebook_unreadable(
             ("APPS = ['a']\nAPPS.extend(['b'])\nINSTALLED_APPS = APPS"),
             ["a", "b"],
             id="extend_method_then_reference",
+        ),
+        pytest.param(
+            "\ufeffINSTALLED_APPS = ['a']",
+            ["a"],
+            id="utf8_bom",
         ),
     ],
 )

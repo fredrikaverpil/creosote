@@ -475,7 +475,7 @@ def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, N
     if Path(path).suffix == ".ipynb":
         sources = read_notebook_cells(path)
     else:
-        with open(path, encoding="utf-8", errors="replace") as fh:
+        with open(path, encoding="utf-8-sig", errors="replace") as fh:
             sources = {path: fh.read()}
 
     for name, source in sources.items():
@@ -791,7 +791,7 @@ def get_modules_from_django_settings(settings_file: str | Path) -> list[str]:
         return []
 
     logger.debug(f"Parsing Django settings file: {settings_path}")
-    content = settings_path.read_text(encoding="utf-8")
+    content = settings_path.read_text(encoding="utf-8-sig")
     tree = ast.parse(content, filename=str(settings_path))
 
     visitor = DjangoSettingsVisitor()
