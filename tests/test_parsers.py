@@ -753,13 +753,14 @@ def test_get_modules_from_django_settings_syntax_error(
     _ = settings_file.write_text("INSTALLED_APPS = [\n", encoding="utf-8")
 
     # act
-    # BUG: should return [] and warn
-    # "Syntax error, cannot AST-parse {settings_file}: '[' was never closed ..."
-    with pytest.raises(SyntaxError, match=r"'\[' was never closed"):
-        _ = get_modules_from_django_settings(settings_file)
+    modules = get_modules_from_django_settings(settings_file)
 
     # assert
-    assert caplog.messages == []
+    assert modules == []
+    assert caplog.messages == [
+        f"Syntax error, cannot AST-parse {settings_file}: "
+        + "'[' was never closed (settings.py, line 1)"
+    ]
 
 
 @pytest.mark.parametrize(
