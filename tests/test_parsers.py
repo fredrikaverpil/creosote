@@ -876,3 +876,19 @@ def test_get_marked_deps_which_are_not_installed(
 
     # assert
     assert got == want
+
+
+def test_get_module_info_from_python_file_with_utf8_bom(tmp_path: Path) -> None:
+    path = tmp_path / "bom.py"
+    _ = path.write_bytes(b"\xef\xbb\xbfimport mod_a\n")
+
+    imports = list(get_module_info_from_python_file(str(path)))
+
+    assert imports == [ImportInfo(module=(), name=("mod_a",), alias=None)]
+
+
+def test_get_modules_from_django_settings_with_utf8_bom(tmp_path: Path) -> None:
+    settings_file = tmp_path / "settings.py"
+    _ = settings_file.write_bytes(b"\xef\xbb\xbfINSTALLED_APPS = ['a']\n")
+
+    assert get_modules_from_django_settings(settings_file) == ["a"]
