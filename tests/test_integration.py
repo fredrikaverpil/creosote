@@ -1246,6 +1246,42 @@ def test_django_feature_finds_no_unused_deps(
         assert exit_code == 1
 
 
+def test_django_settings_syntax_error(venv_manager: VenvManager) -> None:
+    """Test a Django settings file that cannot be parsed."""
+
+    # arrange
+    venv_path, _ = venv_manager.create_venv()
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=["[project]", "dependencies = []"],
+    )
+    settings_filepath = venv_manager.create_source_file(
+        relative_filepath="myproject/settings.py",
+        contents=["INSTALLED_APPS = ["],
+    )
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/main.py",
+        contents=["import loguru"],
+    )
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--django-settings",
+        str(settings_filepath),
+        "--format",
+        "no-color",
+    ]
+
+    # act, assert
+    # BUG: should warn "Syntax error, cannot AST-parse <settings>: ..." and skip it
+    with pytest.raises(SyntaxError):
+        _ = cli.main(args)
+
+
 @pytest.mark.parametrize(
     argnames=["dep_in_spec", "has_import", "dep_installed", "want_warning"],
     argvalues=[
