@@ -250,7 +250,8 @@ stderr and may change in any release.
 `--format json` (unstable) prints the whole run as JSON on stdout: the
 configuration, each dependency with the import names found for it and the
 imports that matched, and the results. Its shape follows Creosote's internal
-data structures and may change in any release.
+data structures and may change in any release. On exit code 2 it prints
+nothing on stdout.
 
 ### Which Python should run Creosote?
 
