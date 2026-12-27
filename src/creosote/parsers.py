@@ -17,7 +17,7 @@ from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
 )
 from typing_extensions import override
 
-from creosote.models import DepName, ImportInfo
+from creosote.models import DepName, ImportInfo, ParsedCode, UnparsableSource
 
 GroupName = str
 PackageName = str
@@ -466,23 +466,33 @@ def iter_statements(root: ast.AST) -> Generator[ast.AST, None, None]:
         )
 
 
-def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, None]:
+def get_module_info_from_python_file(path: str) -> ParsedCode:
     """Get imports, based on given filepath.
+
+    A source that cannot be parsed is skipped with a warning, and listed as
+    unparsable; a notebook cell with a cell magic, whose body may not be Python,
+    only warns.
 
     Credit:
         https://stackoverflow.com/a/9049549/2448495
     """
+    cell_magics: set[str] = set()
     if Path(path).suffix == ".ipynb":
-        sources = read_notebook_cells(path)
+        cells = read_notebook_cells(path)
+        sources = {name: cell_as_python(cell) for name, cell in cells.items()}
+        cell_magics = {name for name, cell in cells.items() if is_cell_magic(cell)}
     else:
         with open(path, encoding="utf-8-sig", errors="replace") as fh:
             sources = {path: fh.read()}
 
+    parsed = ParsedCode()
     for name, source in sources.items():
         try:
             root = ast.parse(source, path)
         except SyntaxError as e:
             logger.warning(f"Syntax error, cannot AST-parse {name}: {e}")
+            if name not in cell_magics:
+                parsed.unparsable.append(UnparsableSource(name, e.msg, e.lineno))
             continue
 
         for node in iter_statements(root):
@@ -493,12 +503,15 @@ def get_module_info_from_python_file(path: str) -> Generator[ImportInfo, None, N
             else:
                 continue  # not an import, or a relative one (a local module)
 
-            for n in node.names:
-                yield ImportInfo(
+            parsed.imports.extend(
+                ImportInfo(
                     module=module,
                     name=tuple(n.name.split(".")),
                     alias=n.asname,
                 )
+                for n in node.names
+            )
+    return parsed
 
 
 def as_list(value: object) -> list[object]:
@@ -507,7 +520,7 @@ def as_list(value: object) -> list[object]:
 
 
 def read_notebook_cells(path: str) -> dict[str, str]:
-    """Return the code cells of a Jupyter notebook as Python sources.
+    """Return the sources of the code cells of a Jupyter notebook.
 
     Keys are `<path> (cell <n>)`, counting all cells from 1. Returns an empty
     dict, with a warning, if the file cannot be read as a notebook.
@@ -538,8 +551,14 @@ def read_notebook_cells(path: str) -> dict[str, str]:
         source = cell.get("source", cell.get("input"))
         if not isinstance(source, str):  # a list of lines
             source = "".join(line for line in as_list(source) if isinstance(line, str))
-        sources[f"{path} (cell {number})"] = cell_as_python(source)
+        sources[f"{path} (cell {number})"] = source
     return sources
+
+
+def is_cell_magic(source: str) -> bool:
+    """Return whether a notebook cell starts with a cell magic, like `%%bash`."""
+    first_line = source.replace("\r", "\n").split("\n", 1)[0]
+    return first_line.lstrip().startswith("%%")
 
 
 def cell_as_python(source: str) -> str:
@@ -549,8 +568,8 @@ def cell_as_python(source: str) -> str:
     statements, and their `\\` continuation lines comments.
     """
     lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    if lines[0].lstrip().startswith("%%"):
-        lines[0] = ""  # cell magic; the rest of the cell is its body
+    if is_cell_magic(source):
+        lines[0] = ""  # the rest of the cell is its body
     lines = textwrap.dedent("\n".join(lines)).split("\n")
 
     continued = False
@@ -577,9 +596,10 @@ def get_local_module_names(root: Path) -> set[str]:
     return modules | packages
 
 
-def get_module_names_from_code(paths: list[str]) -> list[ImportInfo]:
+def get_module_names_from_code(paths: list[str]) -> ParsedCode:
+    """Return the imports in the source code; see get_module_info_from_python_file."""
     resolved_paths: list[Path] = []
-    imports: list[ImportInfo] = []
+    parsed = ParsedCode()
 
     for path in paths:
         if Path(path).is_dir():
@@ -592,16 +612,15 @@ def get_module_names_from_code(paths: list[str]) -> list[ImportInfo]:
 
     for resolved_path in resolved_paths:
         logger.debug(f"Parsing {resolved_path}")
-        for import_info in get_module_info_from_python_file(path=str(resolved_path)):
-            imports.append(import_info)
+        parsed.extend(get_module_info_from_python_file(path=str(resolved_path)))
 
-    imports_with_dupes_removed = list(dict.fromkeys(imports))
+    parsed.imports = list(dict.fromkeys(parsed.imports))
 
     logger.debug("Imports found in code:")
-    for imp in imports_with_dupes_removed:
+    for imp in parsed.imports:
         logger.debug(f"- {imp}")
 
-    return imports_with_dupes_removed
+    return parsed
 
 
 def get_marked_deps_which_are_not_installed(
@@ -783,12 +802,16 @@ class DjangoSettingsVisitor(ast.NodeVisitor):
         }
 
 
-def get_modules_from_django_settings(settings_file: str | Path) -> list[str]:
-    """Parse a Django settings file and extract modules from INSTALLED_APPS."""
+def get_modules_from_django_settings(settings_file: str | Path) -> ParsedCode:
+    """Parse a Django settings file and extract modules from INSTALLED_APPS.
+
+    A file that cannot be parsed is skipped with a warning, and listed as
+    unparsable.
+    """
     settings_path = Path(settings_file)
     if not settings_path.is_file():
         logger.warning(f"Django settings file not found: {settings_path}")
-        return []
+        return ParsedCode()
 
     logger.debug(f"Parsing Django settings file: {settings_path}")
     content = settings_path.read_text(encoding="utf-8-sig")
@@ -796,7 +819,9 @@ def get_modules_from_django_settings(settings_file: str | Path) -> list[str]:
         tree = ast.parse(content, filename=str(settings_path))
     except SyntaxError as e:
         logger.warning(f"Syntax error, cannot AST-parse {settings_path}: {e}")
-        return []
+        return ParsedCode(
+            unparsable=[UnparsableSource(str(settings_path), e.msg, e.lineno)]
+        )
 
     visitor = DjangoSettingsVisitor()
     visitor.visit(tree)
@@ -815,4 +840,4 @@ def get_modules_from_django_settings(settings_file: str | Path) -> list[str]:
         module_count = len(found_modules)
         logger.info(f"Found {module_count} Django modules in {settings_path}.")
 
-    return list(found_modules)
+    return ParsedCode(imports=[ImportInfo.from_module_name(m) for m in found_modules])

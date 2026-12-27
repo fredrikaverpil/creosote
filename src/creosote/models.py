@@ -17,6 +17,27 @@ class ImportInfo:
         return cls(module=(), name=(module_name,), alias=None)
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class UnparsableSource:
+    """A source that cannot be parsed: a file, a notebook cell or Django settings."""
+
+    name: str
+    error: str
+    line: int | None
+
+
+@dataclasses.dataclass(slots=True)
+class ParsedCode:
+    """The imports found in code, and the sources that cannot be parsed."""
+
+    imports: list[ImportInfo] = dataclasses.field(default_factory=list)
+    unparsable: list[UnparsableSource] = dataclasses.field(default_factory=list)
+
+    def extend(self, other: "ParsedCode") -> None:
+        self.imports.extend(other.imports)
+        self.unparsable.extend(other.unparsable)
+
+
 @dataclasses.dataclass(frozen=True, slots=True, eq=False)
 class DepName:
     """A dependency name, e.g. from pyproject.toml, --exclude-dep or a dist-info folder.

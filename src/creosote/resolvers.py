@@ -34,6 +34,38 @@ DIST_INFO_PATTERN = re.compile(
 STDLIB_MODULE_NAMES = sys.stdlib_module_names | {"test"}
 
 
+# Major and minor version, as in "3.14.10" or "3.12.1.final.0"
+PYTHON_VERSION_PATTERN = re.compile(r"(\d+)\.(\d+)")
+# The venv's lib folder, as in "python3.14" or "python3.14t"
+LIB_PYTHON_PATTERN = re.compile(r"python(\d+)\.(\d+)t?")
+
+
+def get_venv_python_version(venv: str) -> tuple[int, int] | None:
+    """Return the major and minor version of the venv's Python, or None if unknown.
+
+    Reads `version_info` or `version` in pyvenv.cfg, else the name of the
+    `lib/pythonX.Y` folder.
+    """
+    try:
+        cfg = Path(venv, "pyvenv.cfg").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        cfg = ""
+    for line in cfg.splitlines():
+        key, sep, value = line.partition("=")
+        if (
+            sep
+            and key.strip() in {"version_info", "version"}
+            and (match := PYTHON_VERSION_PATTERN.match(value.strip()))
+        ):
+            return int(match[1]), int(match[2])
+    versions = [
+        (int(match[1]), int(match[2]))
+        for lib in Path(venv, "lib").glob("python*")
+        if (match := LIB_PYTHON_PATTERN.fullmatch(lib.name))
+    ]
+    return max(versions, default=None)
+
+
 def find_dist_infos(venv: str) -> list[tuple[DepName, Path]]:
     """Return the dependency name and path of each dist-info folder in the venv.
 

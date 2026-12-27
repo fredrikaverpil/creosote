@@ -26,6 +26,8 @@ from _pytest.capture import CaptureFixture
 from creosote import cli
 from tests.fixtures.integration import VenvManager
 
+OWN_PYTHON = f"{sys.version_info.major}.{sys.version_info.minor}"
+
 
 def test_creosote_project_success(
     venv_manager: VenvManager,
@@ -1998,6 +2000,7 @@ def test_format_json(
                     "associated_imports": [],
                 },
             ],
+            "unparsable_sources": [],
             "skipped": ["appnope"],
             "excluded_and_not_installed": ["foo", "toml"],
             "redundant_excludes": ["foo", "toml"],
@@ -2005,5 +2008,183 @@ def test_format_json(
             "failed_features": [],
             "exit_code": 1,
         },
+        "",
+    )
+
+
+NEW_PY_WARNING = "Syntax error, cannot AST-parse {new}: invalid syntax (new.py, line 2)"
+SETTINGS_WARNING = (
+    "Syntax error, cannot AST-parse {settings}: '[' was never closed "
+    + "(settings.py, line 1)"
+)
+VENV_WARNING = (
+    f"Creosote runs on Python {OWN_PYTHON}, the venv {{venv}} on 3.99: "
+    + "try running Creosote on Python 3.99 or newer"
+)
+FOUND_IDNA = "Found dependencies in {deps}: idna"
+
+
+@pytest.mark.parametrize(
+    ["venv_python", "django", "want"],
+    [
+        pytest.param(
+            "3.99",
+            False,
+            (
+                1,
+                [
+                    NEW_PY_WARNING,
+                    VENV_WARNING,
+                    FOUND_IDNA,
+                    "Oh no, bloated venv! 🤢 🪣",
+                    "Unused dependencies found: idna",
+                ],
+            ),
+            id="venv newer",
+        ),
+        pytest.param(
+            OWN_PYTHON,
+            False,
+            (
+                1,
+                [
+                    NEW_PY_WARNING,
+                    FOUND_IDNA,
+                    "Oh no, bloated venv! 🤢 🪣",
+                    "Unused dependencies found: idna",
+                ],
+            ),
+            id="venv same",
+        ),
+        pytest.param(
+            "3.99",
+            True,
+            (
+                0,
+                [
+                    SETTINGS_WARNING,
+                    VENV_WARNING,
+                    FOUND_IDNA,
+                    "No unused dependencies found! ✨",
+                ],
+            ),
+            id="venv newer, django settings",
+        ),
+    ],
+)
+def test_syntax_error_by_venv_python(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    venv_python: str,
+    django: bool,
+    want: tuple[int, list[str]],
+) -> None:
+    """Test a file that cannot be parsed, by the venv's Python version."""
+
+    # arrange
+    venv_path, site_packages_path = venv_manager.create_venv()
+    _ = (venv_path / "pyvenv.cfg").write_text(f"version_info = {venv_python}.0\n")
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="idna",
+        contents=["idna/__init__.py,sha256=x,1"],
+    )
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=["[project]", 'dependencies = ["idna"]'],
+    )
+    new_file = venv_manager.create_source_file(
+        relative_filepath="src/new.py",
+        contents=["import idna", "def f(:"],
+    )
+    main_file = venv_manager.create_source_file(
+        relative_filepath="src/main.py",
+        contents=["import idna"],
+    )
+    settings_filepath = venv_manager.create_source_file(
+        relative_filepath="myproject/settings.py",
+        contents=["INSTALLED_APPS = ["],
+    )
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(main_file if django else new_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--format",
+        "no-color",
+        *(["--django-settings", str(settings_filepath)] if django else []),
+    ]
+    paths = {
+        "new": new_file,
+        "settings": settings_filepath,
+        "venv": venv_path,
+        "deps": deps_filepath,
+    }
+
+    # act
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+    assert (exit_code, actual_output) == (
+        want[0],
+        [line.format(**paths) for line in want[1]],
+    )
+
+
+def test_format_json_unparsable_sources(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+) -> None:
+    """List the sources that cannot be parsed in the JSON output."""
+
+    # arrange
+    venv_path, _ = venv_manager.create_venv()
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=["[project]", "dependencies = []"],
+    )
+    source_dir = venv_manager.create_source_file(
+        relative_filepath="src/new.py",
+        contents=["def f(:"],
+    ).parent
+    settings_filepath = venv_manager.create_source_file(
+        relative_filepath="myproject/settings.py",
+        contents=["INSTALLED_APPS = ["],
+    )
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_dir),
+        "--deps-file",
+        str(deps_filepath),
+        "--django-settings",
+        str(settings_filepath),
+        "--format",
+        "json",
+    ]
+
+    # act
+    exit_code = cli.main(args)
+    captured = capsys.readouterr()
+
+    # assert
+    assert (
+        exit_code,
+        json.loads(captured.out)["unparsable_sources"],
+        captured.err,
+    ) == (
+        0,
+        [
+            {"name": str(source_dir / "new.py"), "error": "invalid syntax", "line": 1},
+            {
+                "name": str(settings_filepath),
+                "error": "'[' was never closed",
+                "line": 1,
+            },
+        ],
         "",
     )

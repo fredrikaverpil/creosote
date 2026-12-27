@@ -249,9 +249,9 @@ stderr and may change in any release.
 
 `--format json` (unstable) prints the whole run as JSON on stdout: the
 configuration, each dependency with the import names found for it and the
-imports that matched, and the results. Its shape follows Creosote's internal
-data structures and may change in any release. On exit code 2 it prints
-nothing on stdout.
+imports that matched, the sources that cannot be parsed, and the results. Its
+shape follows Creosote's internal data structures and may change in any release.
+On exit code 2 it prints nothing on stdout.
 
 ### Which Python should run Creosote?
 
@@ -263,6 +263,8 @@ syntax.
 
 If syntax cannot be parsed, Creosote logs a warning and skips the file, so
 its imports are missed and dependencies imported only there are reported unused.
+If a venv's Python is newer than Creosote's, it also suggests running Creosote
+on that Python.
 
 ### Can I run Creosote in a GitHub Action workflow?
 
@@ -329,8 +331,9 @@ Release PR: [#459](https://github.com/fredrikaverpil/creosote/pull/459)
   a `dependency-groups.<GROUP>` section, unknown keys or invalid values in
   `[tool.creosote]`, a `[tool]` or `[tool.creosote]` that is not a table, and
   invalid TOML in `pyproject.toml`.
-- `get_module_info_from_python_file` and `get_module_names_from_code` no longer
-  take `include_deferred`.
+- Many of Creosote's internals have changed, including function names, arguments
+  and return values. There was never a guarantee that changes to internal
+  functions are tracked, or can easily be mapped from one release to the next.
 
 </details>
 
