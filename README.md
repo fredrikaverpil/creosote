@@ -134,8 +134,7 @@ Enable using `--use-feature <FEATURE>`. Use at your own risk!
 ### 😤 Known limitations
 
 - `importlib` imports are not detected by the AST parser (a great first
-  contribution for anyone inclined 😄, reach out or start looking at
-  `parsers.py:get_module_info_from_python_file`.
+  contribution for anyone inclined 😄, reach out!).
 
 ## 🥧 History and ambition
 

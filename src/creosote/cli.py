@@ -47,7 +47,7 @@ def warn_newer_venvs(venvs: list[str]) -> None:
             )
 
 
-def main(args_: Sequence[str] | None = None) -> int:  # noqa: PLR0915
+def main(args_: Sequence[str] | None = None) -> int:
     args = parse_args(args_)
     formatters.configure_logger(verbose=args.verbose, format_=args.format)
 
@@ -61,9 +61,7 @@ def main(args_: Sequence[str] | None = None) -> int:  # noqa: PLR0915
     fail_redundant = Features.FAIL_REDUNDANT_EXCLUDES in args.features
 
     # Get imports from source code and the Django settings file
-    parsed = parsers.get_module_names_from_code(args.paths)
-    if args.django_settings:
-        parsed.extend(parsers.get_modules_from_django_settings(args.django_settings))
+    parsed = parsers.parse_code(args.paths, args.django_settings)
 
     # Unparsable code may need a newer Python
     if parsed.unparsable:

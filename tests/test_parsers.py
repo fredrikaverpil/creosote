@@ -10,15 +10,15 @@ from creosote.parsers import (
     get_excluded_deps_which_are_not_installed,
     get_local_module_names,
     get_marked_deps_which_are_not_installed,
-    get_module_info_from_python_file,
-    get_module_names_from_code,
-    get_modules_from_django_settings,
     is_cell_magic,
+    parse_code,
+    parse_django_settings,
+    parse_file,
 )
 from creosote.resolvers import find_dist_infos
 
 
-def test_get_module_names_from_code_scans_directory_in_sorted_order(
+def test_parse_code_scans_directory_in_sorted_order(
     tmp_path: Path,
 ) -> None:
     for relative_path in ["z.py", "m.py", "a/b.py"]:
@@ -26,7 +26,7 @@ def test_get_module_names_from_code_scans_directory_in_sorted_order(
         path.parent.mkdir(exist_ok=True)
         _ = path.write_text(f"import {path.stem}\n")
 
-    result = get_module_names_from_code([str(tmp_path)]).imports
+    result = parse_code([str(tmp_path)]).imports
 
     assert result == [
         ImportInfo(module=(), name=("b",)),
@@ -56,12 +56,12 @@ def test_get_local_module_names(tmp_path: Path) -> None:
     assert result == {"Click", "tests", "yaml"}
 
 
-def test_get_module_names_from_code_scans_stub_files(tmp_path: Path) -> None:
+def test_parse_code_scans_stub_files(tmp_path: Path) -> None:
     _ = (tmp_path / "module.py").write_text("import a\n")
     (tmp_path / "sub").mkdir()
     _ = (tmp_path / "sub" / "module.pyi").write_text("import b\nfrom c import d\n")
 
-    result = get_module_names_from_code([str(tmp_path)]).imports
+    result = parse_code([str(tmp_path)]).imports
 
     assert result == [
         ImportInfo(module=(), name=("a",)),
@@ -70,7 +70,7 @@ def test_get_module_names_from_code_scans_stub_files(tmp_path: Path) -> None:
     ]
 
 
-def test_get_module_names_from_code_skips_directories_named_like_sources(
+def test_parse_code_skips_directories_named_like_sources(
     tmp_path: Path,
 ) -> None:
     for relative_path in [
@@ -84,7 +84,7 @@ def test_get_module_names_from_code_skips_directories_named_like_sources(
     _ = (tmp_path / "fixture.py" / "nested.py").write_text("import nested\n")
     _ = (tmp_path / "real.py").write_text("import real\n")
 
-    result = get_module_names_from_code([str(tmp_path)]).imports
+    result = parse_code([str(tmp_path)]).imports
 
     assert result == [
         ImportInfo(module=(), name=("nested",)),
@@ -92,7 +92,7 @@ def test_get_module_names_from_code_skips_directories_named_like_sources(
     ]
 
 
-def test_get_module_names_from_code_dedupes_in_first_seen_order(
+def test_parse_code_dedupes_in_first_seen_order(
     tmp_path: Path,
 ) -> None:
     first = tmp_path / "first.py"
@@ -100,7 +100,7 @@ def test_get_module_names_from_code_dedupes_in_first_seen_order(
     second = tmp_path / "second.py"
     second.write_text("import sys\nfrom pathlib import Path\nimport os as o\n")
 
-    result = get_module_names_from_code([str(first), str(second)]).imports
+    result = parse_code([str(first), str(second)]).imports
 
     assert [(i.module, i.name, i.alias) for i in result] == [
         ((), ("os",), None),
@@ -108,6 +108,32 @@ def test_get_module_names_from_code_dedupes_in_first_seen_order(
         ((), ("os",), "o"),
         ((), ("sys",), None),
     ]
+
+
+def test_parse_code_with_django_settings(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    # arrange
+    logger.remove()
+    _ = logger.add(caplog.handler, format="{message}")
+    code = tmp_path / "code.py"
+    _ = code.write_text("import django\nimport rest_framework\n")
+    settings = tmp_path / "settings.py"
+    _ = settings.write_text("INSTALLED_APPS = ['rest_framework']\n")
+    broken = tmp_path / "broken.py"
+    _ = broken.write_text("x = (\n")
+
+    # act
+    parsed = parse_code([str(code), str(broken)], django_settings=settings)
+
+    # assert
+    assert parsed == ParsedCode(
+        imports=[
+            ImportInfo(module=(), name=("django",)),
+            ImportInfo(module=(), name=("rest_framework",)),
+        ],
+        unparsable=[UnparsableSource(str(broken.resolve()), "'(' was never closed", 1)],
+    )
 
 
 @pytest.fixture()
@@ -130,7 +156,7 @@ def python_file(tmp_path: Path) -> Path:
 
 def test_function_and_method_imports(python_file: Path) -> None:
     """All imports are detected."""
-    imports = get_module_info_from_python_file(str(python_file)).imports
+    imports = parse_file(str(python_file)).imports
 
     import_names = [i.name[0] for i in imports]
     assert sorted(import_names) == ["mod_a", "mod_b", "something"]
@@ -142,7 +168,7 @@ def test_function_from_import(tmp_path: Path) -> None:
     path = tmp_path / "example.py"
     _ = path.write_text(content)
 
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
     assert len(imports) == 1
     assert imports[0].module == ("os", "path")
     assert imports[0].name == ("join",)
@@ -154,7 +180,7 @@ def test_nested_function_import(tmp_path: Path) -> None:
     path = tmp_path / "example.py"
     _ = path.write_text(content)
 
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
     assert len(imports) == 1
     assert imports[0].name == ("deeply_nested",)
 
@@ -177,7 +203,7 @@ def test_conditional_imports(tmp_path: Path) -> None:
     _ = path.write_text(content)
 
     # act
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
 
     # assert
     assert imports == [
@@ -227,7 +253,7 @@ def test_compound_statement_imports(tmp_path: Path) -> None:
     _ = path.write_text(content)
 
     # act
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
 
     # assert
     assert imports == [
@@ -266,7 +292,7 @@ def test_relative_imports(tmp_path: Path) -> None:
     _ = path.write_text(content)
 
     # act
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
 
     # assert
     assert imports == [
@@ -282,7 +308,7 @@ def test_utf8_bom_imports(tmp_path: Path) -> None:
     _ = path.write_text("import mod_a\n", encoding="utf-8-sig")
 
     # act
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
 
     # assert
     assert imports == [ImportInfo(module=(), name=("mod_a",), alias=None)]
@@ -328,7 +354,7 @@ def test_notebook_imports(tmp_path: Path) -> None:
     )
 
     # act
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
 
     # assert
     assert imports == [
@@ -372,7 +398,7 @@ def test_notebook_v3_imports(tmp_path: Path) -> None:
     _ = path.write_text(json.dumps(notebook), encoding="utf-8")
 
     # act
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
 
     # assert
     assert imports == [
@@ -402,7 +428,7 @@ def test_notebook_ipython_syntax(tmp_path: Path) -> None:
     )
 
     # act
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
 
     # assert
     assert imports == [
@@ -429,7 +455,7 @@ def test_notebook_syntax_error_cell(
     )
 
     # act
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
 
     # assert
     assert imports == [
@@ -491,7 +517,7 @@ def test_syntax_error_unparsable(  # noqa: PLR0913
         _ = path.write_text(cells[0])
 
     # act
-    parsed = get_module_info_from_python_file(str(path))
+    parsed = parse_file(str(path))
 
     # assert
     assert (parsed, caplog.messages) == (
@@ -543,7 +569,7 @@ def test_notebook_quirks(
     write_notebook(path, cells, encoding)
 
     # act
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
 
     # assert
     assert imports == [ImportInfo(module=(), name=("mod_a",), alias=None)]
@@ -566,7 +592,7 @@ def test_notebook_unreadable(
     _ = path.write_text(content, encoding="utf-8")
 
     # act
-    imports = get_module_info_from_python_file(str(path)).imports
+    imports = parse_file(str(path)).imports
 
     # assert
     assert imports == []
@@ -758,7 +784,7 @@ def test_notebook_unreadable(
         ),
     ],
 )
-def test_get_modules_from_django_settings(
+def test_parse_django_settings(
     tmp_path: Path,
     content: str,
     expected_modules: list[str],
@@ -774,7 +800,7 @@ def test_get_modules_from_django_settings(
     settings_file = tmp_path / "settings.py"
     _ = settings_file.write_text(content, encoding="utf-8")
 
-    parsed = get_modules_from_django_settings(settings_file)
+    parsed = parse_django_settings(settings_file)
 
     assert (sorted(imp.name for imp in parsed.imports), parsed.unparsable) == (
         sorted((module,) for module in expected_modules),
@@ -782,7 +808,7 @@ def test_get_modules_from_django_settings(
     )
 
 
-def test_get_modules_from_django_settings_file_not_found(
+def test_parse_django_settings_file_not_found(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Test parsing a non-existent Django settings file."""
@@ -790,13 +816,13 @@ def test_get_modules_from_django_settings_file_not_found(
     _ = logger.add(caplog.handler, format="{message}")
     non_existent_file = Path("non_existent_settings.py")
 
-    parsed = get_modules_from_django_settings(non_existent_file)
+    parsed = parse_django_settings(non_existent_file)
 
     assert parsed == ParsedCode()
     assert f"Django settings file not found: {non_existent_file}" in caplog.text
 
 
-def test_get_modules_from_django_settings_syntax_error(
+def test_parse_django_settings_syntax_error(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """A Django settings file that cannot be parsed is unparsable."""
@@ -807,7 +833,7 @@ def test_get_modules_from_django_settings_syntax_error(
     _ = settings_file.write_text("INSTALLED_APPS = [")
 
     # act
-    parsed = get_modules_from_django_settings(settings_file)
+    parsed = parse_django_settings(settings_file)
 
     # assert
     assert (parsed, caplog.messages) == (
@@ -822,7 +848,7 @@ def test_get_modules_from_django_settings_syntax_error(
     )
 
 
-def test_get_modules_from_django_settings_no_apps_found_warning(
+def test_parse_django_settings_no_apps_found_warning(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Test that a warning is logged if INSTALLED_APPS is not found."""
@@ -831,7 +857,7 @@ def test_get_modules_from_django_settings_no_apps_found_warning(
     settings_file = tmp_path / "settings.py"
     _ = settings_file.write_text("SECRET_KEY = '123'", encoding="utf-8")
 
-    _ = get_modules_from_django_settings(settings_file)
+    _ = parse_django_settings(settings_file)
 
     assert (
         f"Could not find INSTALLED_APPS or MIDDLEWARE in {settings_file}."
@@ -839,7 +865,7 @@ def test_get_modules_from_django_settings_no_apps_found_warning(
     )
 
 
-def test_get_modules_from_django_settings_not_a_list_warning(
+def test_parse_django_settings_not_a_list_warning(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Test that a warning is logged if INSTALLED_APPS is not a list/tuple."""
@@ -848,7 +874,7 @@ def test_get_modules_from_django_settings_not_a_list_warning(
     settings_file = tmp_path / "settings.py"
     _ = settings_file.write_text("INSTALLED_APPS = 'not-a-list'", encoding="utf-8")
 
-    _ = get_modules_from_django_settings(settings_file)
+    _ = parse_django_settings(settings_file)
 
     assert (
         f"Could not find INSTALLED_APPS or MIDDLEWARE in {settings_file}."

@@ -466,8 +466,8 @@ def iter_statements(root: ast.AST) -> Generator[ast.AST, None, None]:
         )
 
 
-def get_module_info_from_python_file(path: str) -> ParsedCode:
-    """Get imports, based on given filepath.
+def parse_file(path: str) -> ParsedCode:
+    """Parse a source file or notebook for imports.
 
     A source that cannot be parsed is skipped with a warning, and listed as
     unparsable; a notebook cell with a cell magic, whose body may not be Python,
@@ -596,8 +596,13 @@ def get_local_module_names(root: Path) -> set[str]:
     return modules | packages
 
 
-def get_module_names_from_code(paths: list[str]) -> ParsedCode:
-    """Return the imports in the source code; see get_module_info_from_python_file."""
+def parse_code(
+    paths: list[str], django_settings: str | Path | None = None
+) -> ParsedCode:
+    """Parse the source code and the Django settings file for imports.
+
+    See parse_file and parse_django_settings.
+    """
     resolved_paths: list[Path] = []
     parsed = ParsedCode()
 
@@ -612,7 +617,9 @@ def get_module_names_from_code(paths: list[str]) -> ParsedCode:
 
     for resolved_path in resolved_paths:
         logger.debug(f"Parsing {resolved_path}")
-        parsed.extend(get_module_info_from_python_file(path=str(resolved_path)))
+        parsed.extend(parse_file(path=str(resolved_path)))
+    if django_settings:
+        parsed.extend(parse_django_settings(django_settings))
 
     parsed.imports = list(dict.fromkeys(parsed.imports))
 
@@ -802,7 +809,7 @@ class DjangoSettingsVisitor(ast.NodeVisitor):
         }
 
 
-def get_modules_from_django_settings(settings_file: str | Path) -> ParsedCode:
+def parse_django_settings(settings_file: str | Path) -> ParsedCode:
     """Parse a Django settings file and extract modules from INSTALLED_APPS.
 
     A file that cannot be parsed is skipped with a warning, and listed as
