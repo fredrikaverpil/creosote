@@ -252,6 +252,17 @@ configuration, each dependency with the import names found for it and the
 imports that matched, and the results. Its shape follows Creosote's internal
 data structures and may change in any release.
 
+### Which Python should run Creosote?
+
+Creosote finds your imports by parsing your source code with the `ast` module of
+the Python it runs on, and that parser only knows the syntax of its own Python
+version and earlier ones. Python almost never removes syntax, so a newer Python
+parses code written for an older one, at most with a warning for deprecated
+syntax.
+
+If syntax cannot be parsed, Creosote logs a warning and skips the file, so
+its imports are missed and dependencies imported only there are reported unused.
+
 ### Can I run Creosote in a GitHub Action workflow?
 
 Yes, run it in a step after your virtual environment is set up, e.g.
