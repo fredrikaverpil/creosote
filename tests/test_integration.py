@@ -1246,7 +1246,10 @@ def test_django_feature_finds_no_unused_deps(
         assert exit_code == 1
 
 
-def test_django_settings_syntax_error(venv_manager: VenvManager) -> None:
+def test_django_settings_syntax_error(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+) -> None:
     """Test a Django settings file that cannot be parsed."""
 
     # arrange
@@ -1276,10 +1279,21 @@ def test_django_settings_syntax_error(venv_manager: VenvManager) -> None:
         "no-color",
     ]
 
-    # act, assert
-    # BUG: should warn "Syntax error, cannot AST-parse <settings>: ..." and skip it
-    with pytest.raises(SyntaxError):
-        _ = cli.main(args)
+    # act
+    exit_code = cli.main(args)
+    actual_output = capsys.readouterr().err.splitlines()
+
+    # assert
+    assert (exit_code, actual_output) == (
+        0,
+        [
+            f"Syntax error, cannot AST-parse {settings_filepath}: "
+            + "'[' was never closed (settings.py, line 1)",
+            "No dependencies found in section project.dependencies",
+            f"Found dependencies in {deps_filepath}: ",
+            "No unused dependencies found! ✨",
+        ],
+    )
 
 
 @pytest.mark.parametrize(
