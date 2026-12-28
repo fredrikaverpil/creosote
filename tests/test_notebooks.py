@@ -28,7 +28,7 @@ def test_notebook_imports(tmp_path: Path) -> None:
     )
 
     # act
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
 
     # assert
     assert imports == [
@@ -72,7 +72,7 @@ def test_notebook_v3_imports(tmp_path: Path) -> None:
     _ = path.write_text(json.dumps(notebook), encoding="utf-8")
 
     # act
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
 
     # assert
     assert imports == [
@@ -102,7 +102,7 @@ def test_notebook_ipython_syntax(tmp_path: Path) -> None:
     )
 
     # act
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
 
     # assert
     assert imports == [
@@ -129,7 +129,7 @@ def test_notebook_syntax_error_cell(
     )
 
     # act
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
 
     # assert
     assert imports == [
@@ -179,7 +179,7 @@ def test_notebook_quirks(
     write_notebook(path, cells, encoding)
 
     # act
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
 
     # assert
     assert imports == [ImportInfo(module=(), name=("mod_a",), alias=None)]
@@ -202,7 +202,7 @@ def test_notebook_unreadable(
     _ = path.write_text(content, encoding="utf-8")
 
     # act
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
 
     # assert
     assert imports == []

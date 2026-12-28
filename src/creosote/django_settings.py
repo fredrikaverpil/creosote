@@ -130,13 +130,12 @@ class DjangoSettingsVisitor(ast.NodeVisitor):
         }
 
 
-def parse_django_settings(settings_file: str | Path) -> ParsedCode:
+def parse_django_settings(settings_path: Path) -> ParsedCode:
     """Parse a Django settings file and extract modules from INSTALLED_APPS.
 
     A file that cannot be parsed is skipped with a warning, and listed as
     unparsable.
     """
-    settings_path = Path(settings_file)
     if not settings_path.is_file():
         logger.warning(f"Django settings file not found: {settings_path}")
         return ParsedCode()

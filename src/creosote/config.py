@@ -258,13 +258,14 @@ def find_expected_value(name: str, value: object) -> str | None:
 
 def find_deps_file_error(config: Config) -> str | None:
     """Return why the deps file or a section in config cannot be used."""
-    if not Path(config.deps_file).is_file():
+    deps_file = Path(config.deps_file)
+    if not deps_file.is_file():
         return f"deps file not found: {config.deps_file}"
-    if dependencies.is_toml_deps_file(config.deps_file):
+    if dependencies.is_toml_deps_file(deps_file):
         for section in config.sections:
             if not dependencies.is_supported_section(section):
                 return f"unsupported section: {section}"
-    elif not dependencies.is_requirements_deps_file(config.deps_file):
+    elif not dependencies.is_requirements_deps_file(deps_file):
         return f"unsupported deps file: {config.deps_file}"
     return None
 

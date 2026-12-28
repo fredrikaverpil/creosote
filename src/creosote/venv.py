@@ -16,14 +16,14 @@ PYTHON_VERSION_PATTERN = re.compile(r"(\d+)\.(\d+)")
 LIB_PYTHON_PATTERN = re.compile(r"python(\d+)\.(\d+)t?")
 
 
-def get_venv_python_version(venv: str) -> tuple[int, int] | None:
+def get_venv_python_version(venv: Path) -> tuple[int, int] | None:
     """Return the major and minor version of the venv's Python, or None if unknown.
 
     Reads `version_info` or `version` in pyvenv.cfg, else the name of the
     `lib/pythonX.Y` folder.
     """
     try:
-        cfg = Path(venv, "pyvenv.cfg").read_text(encoding="utf-8", errors="replace")
+        cfg = (venv / "pyvenv.cfg").read_text(encoding="utf-8", errors="replace")
     except OSError:
         cfg = ""
     for line in cfg.splitlines():
@@ -36,13 +36,13 @@ def get_venv_python_version(venv: str) -> tuple[int, int] | None:
             return int(match[1]), int(match[2])
     versions = [
         (int(match[1]), int(match[2]))
-        for lib in Path(venv, "lib").glob("python*")
+        for lib in (venv / "lib").glob("python*")
         if (match := LIB_PYTHON_PATTERN.fullmatch(lib.name))
     ]
     return max(versions, default=None)
 
 
-def warn_newer_venvs(venvs: list[str]) -> None:
+def warn_newer_venvs(venvs: list[Path]) -> None:
     """Warn about each venv whose Python is newer than Creosote's."""
     own = sys.version_info[:2]
     for venv in venvs:
@@ -75,7 +75,7 @@ DIST_INFO_PATTERN = re.compile(
 )
 
 
-def find_dist_infos(venv: str) -> list[tuple[DepName, Path]]:
+def find_dist_infos(venv: Path) -> list[tuple[DepName, Path]]:
     """Return the dependency name and path of each dist-info folder in the venv.
 
     Note:
@@ -84,7 +84,7 @@ def find_dist_infos(venv: str) -> list[tuple[DepName, Path]]:
     """
     logger.debug(f"Gathering all *.dist-info folders in venv {venv}...")
     dist_infos: list[tuple[DepName, Path]] = []
-    for root, dirnames, _ in os.walk(Path(venv)):
+    for root, dirnames, _ in os.walk(venv):
         dist_info_dirnames = [d for d in dirnames if d.endswith(".dist-info")]
         # site-packages: dist-info folders below it are vendored
         if dist_info_dirnames:
@@ -189,7 +189,7 @@ def import_names_from_record_lines(
 
 def get_marked_deps_which_are_not_installed(
     declared_deps: list[DeclaredDep],
-    dist_infos: dict[str, list[tuple[DepName, Path]]],
+    dist_infos: dict[Path, list[tuple[DepName, Path]]],
 ) -> list[DepName]:
     """Return dependencies declared with a marker, installed in none of the venvs.
 

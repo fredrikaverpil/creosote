@@ -45,15 +45,20 @@ def run(args: Config) -> Result:
     fail_not_installed = Features.FAIL_EXCLUDED_AND_NOT_INSTALLED in args.features
     fail_redundant = Features.FAIL_REDUNDANT_EXCLUDES in args.features
 
+    paths = [Path(p) for p in args.paths]
+    deps_file = Path(args.deps_file)
+    venvs = [Path(v) for v in args.venvs]
+    django_settings = Path(args.django_settings) if args.django_settings else None
+
     # Get imports from source code and the Django settings file
-    parsed = parse_code(args.paths, args.django_settings)
+    parsed = parse_code(paths, django_settings)
 
     # Unparsable code may need a newer Python
     if parsed.unparsable:
-        warn_newer_venvs(args.venvs)
+        warn_newer_venvs(venvs)
 
     # Drop imports of the project's own modules, next to the deps file
-    imports = drop_first_party_imports(parsed.imports, Path(args.deps_file).parent)
+    imports = drop_first_party_imports(parsed.imports, deps_file.parent)
 
     # Read dependencies from pyproject.toml or requirements.txt
     exclude_deps = [
@@ -61,13 +66,13 @@ def run(args: Config) -> Result:
     ]
     excluded = set(exclude_deps)
     declared_deps = dependencies.read_dependencies(
-        deps_file=args.deps_file, sections=args.sections
+        deps_file=deps_file, sections=args.sections
     )
     found = ", ".join(d.name.given for d in declared_deps if d.name not in excluded)
-    logger.info(f"Found dependencies in {args.deps_file}: {found}")
+    logger.info(f"Found dependencies in {deps_file}: {found}")
 
     # dist-info folders per venv
-    dist_infos = {venv: find_dist_infos(venv) for venv in args.venvs}
+    dist_infos = {venv: find_dist_infos(venv) for venv in venvs}
 
     # Skip dependencies whose environment marker likely doesn't hold, also in
     # exclude checks: their excludes may be needed elsewhere
@@ -102,7 +107,7 @@ def run(args: Config) -> Result:
             all_dep_names={d.name for d in declared_deps},
             unused_dep_names=set(unused_dep_names),
             exclude_deps=checked_exclude_deps,
-            deps_file=args.deps_file,
+            deps_file=deps_file,
             warn=not args.suppress_exclude_warnings or fail_redundant,
         )
         if args.exclude_deps

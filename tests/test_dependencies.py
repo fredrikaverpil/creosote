@@ -42,7 +42,7 @@ def test_read_toml_pep621(
     sections: list[str], expected_dependencies: list[str]
 ) -> None:
     declared_deps = read_dependencies(
-        deps_file="tests/deps_files/pyproject.pep621.toml",
+        deps_file=Path("tests/deps_files/pyproject.pep621.toml"),
         sections=sections,
     )
     dependencies = [d.name.given for d in declared_deps]
@@ -78,7 +78,7 @@ def test_read_toml_pep735(
     sections: list[str], expected_dependencies: list[str]
 ) -> None:
     declared_deps = read_dependencies(
-        deps_file="tests/deps_files/pyproject.pep735.toml",
+        deps_file=Path("tests/deps_files/pyproject.pep735.toml"),
         sections=sections,
     )
     dependencies = [d.name.given for d in declared_deps]
@@ -157,7 +157,7 @@ def test_read_toml_pep735_includes(
 
     # act
     declared_deps = read_dependencies(
-        deps_file=str(deps_file),
+        deps_file=deps_file,
         sections=["dependency-groups.dev"],
     )
     dependencies = [d.name.given for d in declared_deps]
@@ -187,7 +187,7 @@ def test_read_toml_poetry(
     sections: list[str], expected_dependencies: list[str]
 ) -> None:
     declared_deps = read_dependencies(
-        deps_file="tests/deps_files/pyproject.poetry.toml",
+        deps_file=Path("tests/deps_files/pyproject.poetry.toml"),
         sections=sections,
     )
     dependencies = [d.name.given for d in declared_deps]
@@ -343,7 +343,7 @@ def test_read_toml_poetry_group(
 
     # act
     declared_deps = read_dependencies(
-        deps_file=str(deps_file),
+        deps_file=deps_file,
         sections=[section],
     )
     dependencies = [d.name.given for d in declared_deps]
@@ -380,7 +380,7 @@ def test_read_toml_dev_dependencies(
     _ = deps_file.write_text(contents)
 
     # act
-    declared_deps = read_dependencies(deps_file=str(deps_file), sections=[section])
+    declared_deps = read_dependencies(deps_file=deps_file, sections=[section])
     got = [d.name.given for d in declared_deps]
 
     # assert
@@ -398,7 +398,7 @@ def test_read_toml_pipfile(
     sections: list[str], expected_dependencies: list[str]
 ) -> None:
     declared_deps = read_dependencies(
-        deps_file="tests/deps_files/Pipfile",
+        deps_file=Path("tests/deps_files/Pipfile"),
         sections=sections,
     )
     dependencies = [d.name.given for d in declared_deps]
@@ -514,7 +514,7 @@ def test_get_dotted_missing(dotted_key: str) -> None:
 def test_non_existing_sections_are_ignored() -> None:
     """Test that non-existing sections are ignored gracefully."""
     declared_deps = read_dependencies(
-        deps_file="tests/deps_files/pyproject.pep621.toml",
+        deps_file=Path("tests/deps_files/pyproject.pep621.toml"),
         sections=["project.dependencies", "project.optional-dependencies.doesnotexist"],
     )
 
@@ -527,7 +527,7 @@ def test_non_existing_sections_are_ignored() -> None:
 def test_all_non_existing_sections_returns_empty_list() -> None:
     """Test that when all sections are non-existing, an empty list is returned."""
     declared_deps = read_dependencies(
-        deps_file="tests/deps_files/pyproject.pep621.toml",
+        deps_file=Path("tests/deps_files/pyproject.pep621.toml"),
         sections=[
             "project.optional-dependencies.doesnotexist",
             "project.dependencies.another",
@@ -575,7 +575,7 @@ def test_read_declared_more_than_once(
     _ = deps_file.write_text(contents)
 
     # act
-    declared_deps = read_dependencies(deps_file=str(deps_file), sections=sections)
+    declared_deps = read_dependencies(deps_file=deps_file, sections=sections)
     got = [d.name.given for d in declared_deps]
 
     # assert
@@ -671,7 +671,7 @@ def test_read_marked(
     _ = deps_file.write_text(contents)
 
     # act
-    declared_deps = read_dependencies(deps_file=str(deps_file), sections=sections)
+    declared_deps = read_dependencies(deps_file=deps_file, sections=sections)
     got = [d.name.given for d in declared_deps if d.marked]
 
     # assert

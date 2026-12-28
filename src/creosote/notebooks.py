@@ -1,6 +1,7 @@
 import json
 import re
 import textwrap
+from pathlib import Path
 from typing import cast
 
 from loguru import logger
@@ -27,7 +28,7 @@ def as_list(value: object) -> list[object]:
     return cast(list[object], value) if isinstance(value, list) else []
 
 
-def read_notebook_cells(path: str) -> dict[str, str]:
+def read_notebook_cells(path: Path) -> dict[str, str]:
     """Return the sources of the code cells of a Jupyter notebook.
 
     Keys are `<path> (cell <n>)`, counting all cells from 1. Returns an empty

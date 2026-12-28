@@ -26,7 +26,7 @@ def iter_statements(root: ast.AST) -> Generator[ast.AST, None, None]:
         )
 
 
-def parse_file(path: str) -> ParsedCode:
+def parse_file(path: Path) -> ParsedCode:
     """Parse a source file or notebook for imports.
 
     A source that cannot be parsed is skipped with a warning, and listed as
@@ -37,13 +37,13 @@ def parse_file(path: str) -> ParsedCode:
         https://stackoverflow.com/a/9049549/2448495
     """
     cell_magics: set[str] = set()
-    if Path(path).suffix == ".ipynb":
+    if path.suffix == ".ipynb":
         cells = read_notebook_cells(path)
         sources = {name: cell_as_python(cell) for name, cell in cells.items()}
         cell_magics = {name for name, cell in cells.items() if is_cell_magic(cell)}
     else:
         with open(path, encoding="utf-8-sig", errors="replace") as fh:
-            sources = {path: fh.read()}
+            sources = {str(path): fh.read()}
 
     parsed = ParsedCode()
     for name, source in sources.items():
@@ -109,9 +109,7 @@ def drop_first_party_imports(imports: list[ImportInfo], root: Path) -> list[Impo
     return [i for i in imports if (i.module or i.name)[0] not in first_party_names]
 
 
-def parse_code(
-    paths: list[str], django_settings: str | Path | None = None
-) -> ParsedCode:
+def parse_code(paths: list[Path], django_settings: Path | None = None) -> ParsedCode:
     """Parse the source code and the Django settings file for imports.
 
     See parse_file and parse_django_settings.
@@ -120,17 +118,17 @@ def parse_code(
     parsed = ParsedCode()
 
     for path in paths:
-        if Path(path).is_dir():
+        if path.is_dir():
             for pattern in ("**/*.py", "**/*.pyi", "**/*.ipynb"):
                 resolved_paths.extend(
-                    sorted(p for p in Path(path).glob(pattern) if p.is_file())
+                    sorted(p for p in path.glob(pattern) if p.is_file())
                 )
         else:
-            resolved_paths.append(Path(path).resolve())
+            resolved_paths.append(path.resolve())
 
     for resolved_path in resolved_paths:
         logger.debug(f"Parsing {resolved_path}")
-        parsed.extend(parse_file(path=str(resolved_path)))
+        parsed.extend(parse_file(resolved_path))
     if django_settings:
         parsed.extend(parse_django_settings(django_settings))
 

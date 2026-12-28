@@ -282,7 +282,7 @@ def test_resolve_unused_dependencies_across_venvs(
         imports=[ImportInfo.from_module_name(name) for _, _, name in installs],
         dependency_names=[DepName("PyYAML"), DepName("fake-dist")],
         dist_infos=[
-            d for venv, _, _ in installs for d in find_dist_infos(str(tmp_path / venv))
+            d for venv, _, _ in installs for d in find_dist_infos(tmp_path / venv)
         ],
     )
 
@@ -327,7 +327,7 @@ def test_resolve_unused_dependencies_record_and_top_level(
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name("bar")],
         dependency_names=[DepName("foo")],
-        dist_infos=find_dist_infos(str(tmp_path)),
+        dist_infos=find_dist_infos(tmp_path),
     )
 
     # act
@@ -359,7 +359,7 @@ def test_resolve_unused_dependencies_relative_venv(
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name("bar")],
         dependency_names=[DepName("foo")],
-        dist_infos=find_dist_infos(venv),
+        dist_infos=find_dist_infos(Path(venv)),
     )
 
     # act
