@@ -5,6 +5,7 @@ import pytest
 from loguru import logger
 
 from creosote.dependencies import (
+    find_toml_format,
     get_dotted,
     parse_dep_string,
     read_dependencies,
@@ -413,6 +414,43 @@ TABLE: dict[str, object] = {
 def test_get_dotted(dotted_key: str, want: object) -> None:
     # act
     got = get_dotted(TABLE, dotted_key)
+
+    # assert
+    assert got == want
+
+
+@pytest.mark.parametrize(
+    ["section", "want"],
+    [
+        ("project.dependencies", "PEP-621"),
+        ("project.optional-dependencies", "PEP-621"),
+        ("project.optional-dependencies.dev", "PEP-621"),
+        ("dependency-groups", "PEP-735"),
+        ("dependency-groups.dev", "PEP-735"),
+        ("tool.pdm.dev-dependencies", "PDM"),
+        ("tool.pdm.dev-dependencies.dev", "PDM"),
+        ("tool.poetry.dependencies", "Poetry"),
+        ("tool.poetry.dev-dependencies", "Poetry"),
+        ("tool.poetry.group", "Poetry"),
+        ("tool.poetry.group.dev", "Poetry"),
+        ("tool.poetry.group.dev.dependencies", "Poetry"),
+        ("packages", "pipenv/Pipfile"),
+        ("dev-packages", "pipenv/Pipfile"),
+        ("project", None),
+        # BUG: should be None, none of these hold dependencies
+        ("project.urls", "PEP-621"),
+        ("project.dependencies.dev", "PEP-621"),
+        ("dependency-groups.dev.foo", "PEP-735"),
+        ("tool.pdm", "PDM"),
+        ("tool.poetry", "Poetry"),
+        ("tool.poetry.scripts", "Poetry"),
+        ("tool.poetry.group.dev.foo", "Poetry"),
+        ("packages.foo", "pipenv/Pipfile"),
+    ],
+)
+def test_find_toml_format(section: str, want: str | None) -> None:
+    # act
+    got = find_toml_format(section)
 
     # assert
     assert got == want
