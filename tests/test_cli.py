@@ -68,7 +68,7 @@ def test_get_deps_to_scan(
 ) -> None:
     # act
     got = cli.get_deps_to_scan(
-        all_dep_names, dependency_names, [DepName(n) for n in exclude_deps]
+        all_dep_names, dependency_names, {DepName(n) for n in exclude_deps}
     )
 
     # assert
