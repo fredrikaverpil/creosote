@@ -394,34 +394,9 @@ class DependencyReader:
 
             logger.debug(f"{sections}: {section_contents}")
 
-            toml_format = find_toml_format(section)
-            if toml_format is None:
-                raise TypeError("Unsupported dependency format.")
-            logger.debug(f"Detected {toml_format} toml section in {deps_file}")
-            match toml_format:
-                case "PEP-621" | "PDM":
-                    section_dep_names = self.get_deps_from_pep621_toml(
-                        cast(PEP621Types, section_contents)
-                    )
-                case "PEP-735" if section.startswith("dependency-groups."):
-                    section_dep_names = self.get_deps_from_pep735_group(
-                        cast(PEP735Type2, contents["dependency-groups"]),
-                        section.removeprefix("dependency-groups."),
-                    )
-                case "PEP-735":
-                    section_dep_names = self.get_deps_from_pep735_toml(
-                        cast(PEP735Types, section_contents)
-                    )
-                case "Poetry":
-                    section_dep_names = self.get_deps_from_toml_section_keys(
-                        cast(PoetryTypes, section_contents), POETRY_MARKER_KEYS
-                    )
-                case "pipenv/Pipfile":
-                    section_dep_names = self.get_deps_from_toml_section_keys(
-                        cast(PipfileTypes, section_contents), PIPFILE_MARKER_KEYS
-                    )
-                case _:
-                    assert_never(toml_format)
+            section_dep_names = self.read_toml_section(
+                contents, section, section_contents
+            )
 
             if not section_dep_names:
                 logger.warning(f"No dependencies found in section {section}")
@@ -429,6 +404,43 @@ class DependencyReader:
                 dep_names.extend(section_dep_names)
 
         return sorted(dep_names)
+
+    def read_toml_section(
+        self,
+        contents: dict[str, object],
+        section: str,
+        section_contents: AllSupportedTypes,
+    ) -> list[PackageName]:
+        """Read dependency names from a section of a toml spec file."""
+        toml_format = find_toml_format(section)
+        if toml_format is None:
+            raise TypeError("Unsupported dependency format.")
+        logger.debug(f"Detected {toml_format} toml section in {self.deps_file}")
+        match toml_format:
+            case "PEP-621" | "PDM":
+                section_dep_names = self.get_deps_from_pep621_toml(
+                    cast(PEP621Types, section_contents)
+                )
+            case "PEP-735" if section.startswith("dependency-groups."):
+                section_dep_names = self.get_deps_from_pep735_group(
+                    cast(PEP735Type2, contents["dependency-groups"]),
+                    section.removeprefix("dependency-groups."),
+                )
+            case "PEP-735":
+                section_dep_names = self.get_deps_from_pep735_toml(
+                    cast(PEP735Types, section_contents)
+                )
+            case "Poetry":
+                section_dep_names = self.get_deps_from_toml_section_keys(
+                    cast(PoetryTypes, section_contents), POETRY_MARKER_KEYS
+                )
+            case "pipenv/Pipfile":
+                section_dep_names = self.get_deps_from_toml_section_keys(
+                    cast(PipfileTypes, section_contents), PIPFILE_MARKER_KEYS
+                )
+            case _:
+                assert_never(toml_format)
+        return section_dep_names
 
     def read_requirements(self, deps_file: str) -> list[str]:
         """Read dependency names from requirements.txt-format file."""
