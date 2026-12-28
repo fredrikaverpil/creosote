@@ -257,6 +257,21 @@ def test_parse_django_settings_syntax_error(
     )
 
 
+def test_parse_django_settings_not_utf8(tmp_path: Path) -> None:
+    """Parse a Django settings file in another encoding than UTF-8."""
+    # arrange
+    settings_file = tmp_path / "settings.py"
+    _ = settings_file.write_text(
+        "# -*- coding: latin-1 -*-\nCITY = 'Malmö'\nINSTALLED_APPS = ['a']\n",
+        encoding="latin-1",
+    )
+
+    # act, assert
+    # BUG: should read the file and find the module `a`
+    with pytest.raises(UnicodeDecodeError):
+        _ = parse_django_settings(settings_file)
+
+
 def test_parse_django_settings_no_apps_found_warning(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
