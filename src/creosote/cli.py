@@ -118,12 +118,11 @@ def run(args: Config) -> Result:
         config=args,
         dependencies=deps_resolver.dependencies,
         unparsable_sources=parsed.unparsable,
-        skipped=[d.given for d in skipped],
-        excluded_and_not_installed=excluded_deps_and_not_installed,
+        marked_deps_not_installed=[d.given for d in skipped],
+        excluded_deps_not_installed=excluded_deps_and_not_installed,
         redundant_excludes=redundant_excludes,
-        unused=[d.given for d in reported_dep_names],
+        unused_deps=[d.given for d in reported_dep_names],
         failed_features=failed_features,
-        exit_code=1 if reported_dep_names or failed_features else 0,
     )
 
 
@@ -139,7 +138,7 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     formatters.print_results(result)
 
-    return result.exit_code
+    return 1 if result.unused_deps or result.failed_features else 0
 
 
 if __name__ == "__main__":

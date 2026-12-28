@@ -11,9 +11,8 @@ class Result:
     config: Config
     dependencies: list[models.DependencyInfo]
     unparsable_sources: list[models.UnparsableSource]
-    skipped: list[str]
-    excluded_and_not_installed: list[str]
+    marked_deps_not_installed: list[str]
+    excluded_deps_not_installed: list[str]
     redundant_excludes: list[str]
-    unused: list[str]
+    unused_deps: list[str]
     failed_features: list[str]
-    exit_code: int

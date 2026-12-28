@@ -40,8 +40,8 @@ are given per project on the command line; the clone is never modified.
 
 Each run asserts two things:
 
-1. **Outcome**: Creosote's JSON output, exit code included, equals the
-   committed expected file for the project and OS (`git diff`).
+1. **Outcome**: Creosote's JSON output equals the committed expected file for
+   the project and OS (`git diff`).
 2. **Cross-check**: an independent scan (`e2e/probe.py`, run with the venv's
    Python) agrees with Creosote on which installed dependencies are used. It
    locates each import as Python's path finder would, without running any
