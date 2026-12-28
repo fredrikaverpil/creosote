@@ -18,18 +18,26 @@ PackageName = str
 PEP621Type1 = list[PackageName]
 PEP621Type2 = dict[GroupName, list[PackageName]]
 PEP621Types = PEP621Type1 | PEP621Type2
+# {"include-group": <group name>}
+PEP735Include = dict[str, GroupName]
 PEP735Type1 = dict[GroupName, list[PackageName]]
-PEP735Type2 = dict[GroupName, list[dict[str, PackageName] | str]]
-PEP735Type3 = list[dict[str, PackageName] | str]
+PEP735Type2 = dict[GroupName, list[PEP735Include | str]]
+PEP735Type3 = list[PEP735Include | str]
 PEP735Types = PEP735Type1 | PEP735Type2 | PEP735Type3
+# Keys Creosote reads: POETRY_MARKER_KEYS; all keys:
+# https://github.com/python-poetry/poetry-core/blob/main/src/poetry/core/json/schemas/poetry-schema.json
+PoetryTable = dict[str, object]
 PoetryType1 = dict[PackageName, str]
-PoetryType2 = dict[PackageName, dict[str, str]]
-PoetryType3 = dict[PackageName, str | dict[str, str]]
-PoetryType4 = dict[PackageName, list[dict[str, str]]]
+PoetryType2 = dict[PackageName, PoetryTable]
+PoetryType3 = dict[PackageName, str | PoetryTable]
+PoetryType4 = dict[PackageName, list[str | PoetryTable]]
 PoetryTypes = PoetryType1 | PoetryType2 | PoetryType3 | PoetryType4
+# Keys Creosote reads: PIPFILE_MARKER_KEYS; all keys:
+# https://pipenv.pypa.io/en/latest/specifiers.html
+PipfileTable = dict[str, object]
 PipfileType1 = dict[PackageName, str]
-PipfileType2 = dict[PackageName, dict[str, str]]
-PipfileType3 = dict[PackageName, str | dict[str, str]]
+PipfileType2 = dict[PackageName, PipfileTable]
+PipfileType3 = dict[PackageName, str | PipfileTable]
 PipfileTypes = PipfileType1 | PipfileType2 | PipfileType3
 # Keys of a Poetry dependency table that make it conditional
 POETRY_MARKER_KEYS = frozenset({"markers", "python", "platform"})
@@ -359,7 +367,8 @@ class DependencyReader:
 
     @staticmethod
     def has_marker_key(
-        spec: str | dict[str, str] | list[dict[str, str]], marker_keys: frozenset[str]
+        spec: str | PoetryTable | PipfileTable | list[str | PoetryTable],
+        marker_keys: frozenset[str],
     ) -> bool:
         """Return whether every table of a dependency has a marker key."""
         specs = spec if isinstance(spec, list) else [spec]
@@ -409,7 +418,7 @@ class DependencyReader:
                     )
                 case "pipenv/Pipfile":
                     section_dep_names = self.get_deps_from_toml_section_keys(
-                        cast(PipfileType1, section_contents), PIPFILE_MARKER_KEYS
+                        cast(PipfileTypes, section_contents), PIPFILE_MARKER_KEYS
                     )
                 case _:
                     assert_never(toml_format)
