@@ -74,8 +74,9 @@ def run(args: Config) -> Result:
     skipped = get_marked_deps_which_are_not_installed(
         declared_deps=declared_deps, dist_infos=dist_infos
     )
-    checked_dep_names = [d.name for d in declared_deps if d.name not in skipped]
-    checked_exclude_deps = [d for d in exclude_deps if d not in skipped]
+    skipped_names = set(skipped)  # fast lookups
+    checked_dep_names = [d.name for d in declared_deps if d.name not in skipped_names]
+    checked_exclude_deps = [d for d in exclude_deps if d not in skipped_names]
 
     # Find excluded dependencies that are not installed
     excluded_deps_and_not_installed = (
