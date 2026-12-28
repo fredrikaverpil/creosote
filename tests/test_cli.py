@@ -75,6 +75,11 @@ def test_get_failed_features(
             id="unsupported section",
         ),
         pytest.param(
+            ["--section", "tool.poetry"],
+            (2, ["unsupported section: tool.poetry"]),
+            id="parent of dependency sections",
+        ),
+        pytest.param(
             ["--path", "missing"],
             (2, ["path not found: missing"]),
             id="missing path",
@@ -100,7 +105,8 @@ def test_main_invalid_configuration(
 ) -> None:
     # arrange
     _ = (tmp_path / "pyproject.toml").write_text(
-        "[project]\ndependencies = []\n\n[tool.foo]\nx = 1\n"
+        "[project]\ndependencies = []\n\n[tool.foo]\nx = 1\n\n"
+        + '[tool.poetry]\nname = "foo"\n'
     )
     _ = (tmp_path / "deps.cfg").write_text("")
     (tmp_path / "src").mkdir()
