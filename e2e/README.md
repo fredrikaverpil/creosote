@@ -149,8 +149,9 @@ can show them.
 Left to tests in `tests/`, where a small fixture can show them:
 
 - PEP 621 `project.optional-dependencies`, PEP 735 `dependency-groups` and
-  their `{include-group = "..."}` entries, Poetry groups, PDM
-  `tool.pdm.dev-dependencies`, Pipfile `dev-packages`.
+  their `{include-group = "..."}` entries, Poetry groups and legacy
+  `tool.poetry.dev-dependencies`, PDM `tool.pdm.dev-dependencies`, uv's legacy
+  `tool.uv.dev-dependencies`, Pipfile `dev-packages`.
 - pip-tools `requirements.in`; requirements files with `-r`/`-c` includes,
   `-e`, hashes or markers.
 - Direct URL, VCS or local path dependencies; a self-referencing extra

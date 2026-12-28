@@ -32,6 +32,10 @@ from creosote.dependencies import (
                 "typing_extensions",
             ],
         ),
+        (
+            ["project.optional-dependencies.directrefs"],
+            ["typing_extensions"],
+        ),
     ],
 )
 def test_read_toml_pep621(
@@ -346,6 +350,41 @@ def test_read_toml_poetry_group(
 
     # assert
     assert (dependencies, caplog.messages) == want
+
+
+@pytest.mark.parametrize(
+    ["section", "contents", "want"],
+    [
+        pytest.param(
+            "tool.pdm.dev-dependencies.test",
+            "[tool.pdm.dev-dependencies]\n"
+            + 'test = ["pytest", "tox"]\n'
+            + 'lint = ["ruff"]\n',
+            ["pytest", "tox"],
+            id="one pdm group",
+        ),
+        pytest.param(
+            "tool.poetry.dev-dependencies",
+            "[tool.poetry.dependencies]\nloguru = '*'\n\n"
+            + "[tool.poetry.dev-dependencies]\npytest = '*'\ntox = '*'\n",
+            ["pytest", "tox"],
+            id="legacy poetry",
+        ),
+    ],
+)
+def test_read_toml_dev_dependencies(
+    tmp_path: Path, section: str, contents: str, want: list[str]
+) -> None:
+    # arrange
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text(contents)
+
+    # act
+    declared_deps = read_dependencies(deps_file=str(deps_file), sections=[section])
+    got = [d.name.given for d in declared_deps]
+
+    # assert
+    assert got == want
 
 
 @pytest.mark.parametrize(
