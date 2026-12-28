@@ -8,7 +8,6 @@ from creosote.dependencies import (
     DependencyReader,
     get_dotted,
 )
-from creosote.models import DepName
 
 
 @pytest.mark.parametrize(
@@ -39,7 +38,6 @@ def test_read_toml_pep621(
     reader = DependencyReader(
         deps_file="tests/deps_files/pyproject.pep621.toml",
         sections=sections,
-        exclude_deps=[],
     )
     dependencies = reader.read()
     assert dependencies == expected_dependencies
@@ -76,7 +74,6 @@ def test_read_toml_pep735(
     reader = DependencyReader(
         deps_file="tests/deps_files/pyproject.pep735.toml",
         sections=sections,
-        exclude_deps=[],
     )
     dependencies = reader.read()
     assert dependencies == expected_dependencies
@@ -154,7 +151,6 @@ def test_read_toml_pep735_includes(
     reader = DependencyReader(
         deps_file=str(deps_file),
         sections=["dependency-groups.dev"],
-        exclude_deps=[],
     )
 
     # act
@@ -187,7 +183,6 @@ def test_read_toml_poetry(
     reader = DependencyReader(
         deps_file="tests/deps_files/pyproject.poetry.toml",
         sections=sections,
-        exclude_deps=[],
     )
     dependencies = reader.read()
     assert dependencies == expected_dependencies
@@ -342,7 +337,6 @@ def test_read_toml_poetry_group(
     reader = DependencyReader(
         deps_file=str(deps_file),
         sections=[section],
-        exclude_deps=[],
     )
 
     # act
@@ -365,7 +359,6 @@ def test_read_toml_pipfile(
     reader = DependencyReader(
         deps_file="tests/deps_files/Pipfile",
         sections=sections,
-        exclude_deps=[],
     )
     dependencies = reader.read()
     assert dependencies == expected_dependencies
@@ -443,7 +436,6 @@ def test_non_existing_sections_are_ignored() -> None:
     reader = DependencyReader(
         deps_file="tests/deps_files/pyproject.pep621.toml",
         sections=["project.dependencies", "project.optional-dependencies.doesnotexist"],
-        exclude_deps=[],
     )
 
     dependencies = reader.read()
@@ -460,7 +452,6 @@ def test_all_non_existing_sections_returns_empty_list() -> None:
             "project.optional-dependencies.doesnotexist",
             "project.dependencies.another",
         ],
-        exclude_deps=[],
     )
 
     dependencies = reader.read()
@@ -469,56 +460,19 @@ def test_all_non_existing_sections_returns_empty_list() -> None:
     assert dependencies == []
 
 
-@pytest.mark.parametrize(
-    ["exclude_deps", "want"],
-    [
-        pytest.param(
-            ["PyYAML", "typing-extensions"],
-            ["loguru"],
-            id="same spelling",
-        ),
-        pytest.param(
-            ["pyyaml", "typing_extensions"],
-            ["loguru"],
-            id="different case and separators",
-        ),
-    ],
-)
-def test_read_with_exclude_deps(
-    tmp_path: Path, exclude_deps: list[str], want: list[str]
-) -> None:
-    # arrange
-    deps_file = tmp_path / "pyproject.toml"
-    _ = deps_file.write_text(
-        '[project]\ndependencies = ["PyYAML", "loguru", "typing-extensions"]\n'
-    )
-    reader = DependencyReader(
-        deps_file=str(deps_file),
-        sections=["project.dependencies"],
-        exclude_deps=[DepName(d) for d in exclude_deps],
-    )
-
-    # act
-    got = reader.read()
-
-    # assert
-    assert got == want
-
-
-def test_read_all_parses_once(tmp_path: Path) -> None:
+def test_read_parses_once(tmp_path: Path) -> None:
     # arrange
     deps_file = tmp_path / "pyproject.toml"
     _ = deps_file.write_text('[project]\ndependencies = ["loguru"]\n')
     reader = DependencyReader(
         deps_file=str(deps_file),
         sections=["project.dependencies"],
-        exclude_deps=[],
     )
     _ = reader.read()
     _ = deps_file.write_text('[project]\ndependencies = ["requests"]\n')
 
     # act
-    got = reader.read_all()
+    got = reader.read()
 
     # assert
     assert got == ["loguru"]
@@ -557,9 +511,7 @@ def test_read_declared_more_than_once(
     # arrange
     deps_file = tmp_path / "pyproject.toml"
     _ = deps_file.write_text(contents)
-    reader = DependencyReader(
-        deps_file=str(deps_file), sections=sections, exclude_deps=[]
-    )
+    reader = DependencyReader(deps_file=str(deps_file), sections=sections)
 
     # act
     got = reader.read()
@@ -645,9 +597,7 @@ def test_read_marked(
     # arrange
     deps_file = tmp_path / filename
     _ = deps_file.write_text(contents)
-    reader = DependencyReader(
-        deps_file=str(deps_file), sections=sections, exclude_deps=[]
-    )
+    reader = DependencyReader(deps_file=str(deps_file), sections=sections)
 
     # act
     got = reader.read_marked()

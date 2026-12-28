@@ -36,6 +36,8 @@ PipfileType1 = dict[PackageName, str]
 PipfileType2 = dict[PackageName, PipfileTable]
 PipfileType3 = dict[PackageName, str | PipfileTable]
 PipfileTypes = PipfileType1 | PipfileType2 | PipfileType3
+# The project's Python version in Poetry's dependencies, not a dependency
+PYTHON = DepName("python")
 # Keys of a Poetry dependency table that make it conditional
 POETRY_MARKER_KEYS = frozenset({"markers", "python", "platform"})
 # Keys of a Pipfile dependency table that make it conditional: `markers` and
@@ -268,43 +270,24 @@ def get_dotted(table: dict[str, object], dotted_key: str) -> object:
 class DependencyReader:
     """Read dependencies from various dependency file formats."""
 
-    def __init__(
-        self,
-        deps_file: str,
-        sections: list[str],
-        exclude_deps: list[DepName],
-    ) -> None:
-        always_excluded_deps = [DepName("python")]  # occurs in Poetry setup
-
+    def __init__(self, deps_file: str, sections: list[str]) -> None:
         self.deps_file: str = deps_file
         self.sections: list[str] = sections
-        self.exclude_deps: list[DepName] = exclude_deps + always_excluded_deps
-        self._all_dep_names: list[str] | None = None
+        self._dep_names: list[str] | None = None
         # (name, has a marker) per declaration
         self._declarations: list[tuple[str, bool]] = []
 
     def read(self) -> list[str]:
-        """Read dependency names from the spec file, with exclusions applied."""
-        logger.debug(f"Parsing {self.deps_file} for dependencies...")
-
-        excluded = set(self.exclude_deps)
-        dep_names = [d for d in self.read_all() if DepName(d) not in excluded]
-
-        found = ", ".join(dep_names)
-        logger.info(f"Found dependencies in {self.deps_file}: {found}")
-
-        return dep_names
-
-    def read_all(self) -> list[str]:
-        """Read dependency names from the spec file, without exclusions applied.
+        """Read dependency names from the spec file.
 
         The file is parsed on the first call only. Each dependency appears
-        once, in order, as first spelled.
+        once, in order, as first spelled; `python` is left out.
         """
-        if self._all_dep_names is None:
+        if self._dep_names is None:
+            logger.debug(f"Parsing {self.deps_file} for dependencies...")
             unique = dict.fromkeys(DepName(d) for d in self._parse())
-            self._all_dep_names = [d.given for d in unique]
-        return self._all_dep_names
+            self._dep_names = [d.given for d in unique if d != PYTHON]
+        return self._dep_names
 
     def read_marked(self) -> list[str]:
         """Read names of dependencies declared only with an environment marker.
@@ -319,7 +302,7 @@ class DependencyReader:
 
         https://packaging.python.org/en/latest/specifications/dependency-specifiers/#environment-markers
         """
-        _ = self.read_all()
+        _ = self.read()
         unmarked = {
             DepName(n) for n, has_marker in self._declarations if not has_marker
         }

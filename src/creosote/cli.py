@@ -16,21 +16,6 @@ from creosote.venv import (
 )
 
 
-def get_deps_to_scan(
-    all_dep_names: list[str],
-    dependency_names: list[str],
-    excluded: set[models.DepName],
-) -> list[str]:
-    """Return the deps to scan for imports, in declared order.
-
-    These are dependency_names, and the excluded deps among all_dep_names:
-    whether an excluded dep is imported tells if its exclude is redundant.
-    """
-    excluded_direct_deps = [d for d in all_dep_names if models.DepName(d) in excluded]
-    scanned = {*dependency_names, *excluded_direct_deps}
-    return [d for d in all_dep_names if d in scanned]
-
-
 def get_failed_features(
     features: list[str],
     excluded_deps_and_not_installed: list[str],
@@ -72,12 +57,13 @@ def run(args: Config) -> Result:
 
     # Read dependencies from pyproject.toml or requirements.txt
     exclude_deps = [models.DepName(d) for d in args.exclude_deps]
+    excluded = set(exclude_deps)
     deps_reader = dependencies.DependencyReader(
-        deps_file=args.deps_file,
-        sections=args.sections,
-        exclude_deps=exclude_deps,
+        deps_file=args.deps_file, sections=args.sections
     )
     dependency_names = deps_reader.read()
+    found = ", ".join(d for d in dependency_names if models.DepName(d) not in excluded)
+    logger.info(f"Found dependencies in {args.deps_file}: {found}")
 
     # dist-info folders per venv
     dist_infos = {venv: find_dist_infos(venv) for venv in args.venvs}
@@ -102,14 +88,10 @@ def run(args: Config) -> Result:
         )
     )
 
-    # Resolve
-    all_dep_names = deps_reader.read_all()
-    excluded = set(exclude_deps)
+    # Resolve, excluded dependencies too: an imported one has a redundant exclude
     deps_resolver = resolvers.DepsResolver(
         imports=imports,
-        dependency_names=get_deps_to_scan(
-            all_dep_names, checked_dependency_names, set(checked_exclude_deps)
-        ),
+        dependency_names=checked_dependency_names,
         dist_infos=[d for infos in dist_infos.values() for d in infos],
     )
     all_unused = deps_resolver.resolve_unused_dependency_names()
@@ -119,7 +101,7 @@ def run(args: Config) -> Result:
     # Check for redundant excludes (experimental feature)
     redundant_excludes = (
         excludes.get_redundant_excludes(
-            all_dep_names={models.DepName(d) for d in all_dep_names},
+            all_dep_names={models.DepName(d) for d in dependency_names},
             unused_dep_names=set(unused),
             exclude_deps=checked_exclude_deps,
             deps_file=args.deps_file,
