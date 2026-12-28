@@ -205,8 +205,7 @@ def test_read_toml_poetry(
             "tool.poetry.group.dev",
             "[tool.poetry.group.dev]\noptional = true\n\n"
             + "[tool.poetry.group.dev.dependencies]\ntox = '*'\n",
-            # BUG: want (["tox"], []): the group's dependencies
-            (["dependencies", "optional"], []),
+            (["tox"], []),
             id="group table",
         ),
         pytest.param(
@@ -214,8 +213,7 @@ def test_read_toml_poetry(
             "[tool.poetry.group.dev]\noptional = true\n\n"
             + "[tool.poetry.group.dev.dependencies]\ntox = '*'\n\n"
             + "[tool.poetry.group.test.dependencies]\npytest = '*'\n",
-            # BUG: want (["pytest", "tox"], []): every group's dependencies
-            (["dev", "test"], []),
+            (["pytest", "tox"], []),
             id="all groups",
         ),
     ],

@@ -130,6 +130,30 @@ def find_dependency_group_error(deps_file: str, section: str) -> str | None:
     return None
 
 
+def get_groups(contents: dict[str, object], dotted_key: str) -> dict[str, object]:
+    """Return the groups in the table at a dotted key, by normalized name."""
+    try:
+        table = get_dotted(contents, dotted_key)
+    except KeyError:
+        return {}
+    if not is_dict_of_objects(table):
+        return {}
+    return {canonicalize_name(name): value for name, value in table.items()}
+
+
+def find_poetry_groups(
+    contents: dict[str, object], section: str
+) -> list[GroupName] | None:
+    """Return the Poetry groups a section names, or None if it names none.
+
+    tool.poetry.group names every group, tool.poetry.group.<name> one.
+    """
+    if section == "tool.poetry.group":
+        return list(get_groups(contents, "tool.poetry.group"))
+    group = section.removeprefix("tool.poetry.group.")
+    return [group] if group != section and "." not in group else None
+
+
 def get_pep735_dep_strings(
     dependency_groups: Mapping[str, object], group: GroupName
 ) -> list[str]:
@@ -335,6 +359,23 @@ class DependencyReader:
             dep_strings = [str(r) for r in requirements]
         return self.get_deps_from_dep_strings(dep_strings)
 
+    def get_deps_from_poetry_groups(
+        self, contents: dict[str, object], groups: list[GroupName]
+    ) -> list[PackageName]:
+        """Get dependency names from the dependencies tables of Poetry groups."""
+        poetry_groups = get_groups(contents, "tool.poetry.group")
+        dep_names: list[PackageName] = []
+        for group in groups:
+            group_table = poetry_groups.get(canonicalize_name(group))
+            if is_dict_of_objects(group_table) and "dependencies" in group_table:
+                dep_names.extend(
+                    self.get_deps_from_toml_section_keys(
+                        cast(PoetryTypes, group_table["dependencies"]),
+                        POETRY_MARKER_KEYS,
+                    )
+                )
+        return dep_names
+
     def get_deps_from_dep_strings(self, dep_strings: list[str]) -> list[PackageName]:
         """Get dependency names from PEP 508 dependency strings."""
         section_deps: list[PackageName] = []
@@ -430,6 +471,10 @@ class DependencyReader:
                 section_dep_names = self.get_deps_from_pep735_toml(
                     cast(PEP735Types, section_contents)
                 )
+            case "Poetry" if (
+                groups := find_poetry_groups(contents, section)
+            ) is not None:
+                section_dep_names = self.get_deps_from_poetry_groups(contents, groups)
             case "Poetry":
                 section_dep_names = self.get_deps_from_toml_section_keys(
                     cast(PoetryTypes, section_contents), POETRY_MARKER_KEYS
