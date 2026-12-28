@@ -1,4 +1,3 @@
-import dataclasses
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -9,6 +8,7 @@ from creosote import dependencies, excludes, formatters, models, resolvers
 from creosote.__about__ import __version__
 from creosote.config import Config, Features, parse_args
 from creosote.imports import drop_local_imports, parse_code
+from creosote.result import Result
 from creosote.venv import (
     find_dist_infos,
     get_marked_deps_which_are_not_installed,
@@ -51,21 +51,6 @@ def get_failed_features(
             f"{Features.FAIL_REDUNDANT_EXCLUDES}: redundant exclusions found"
         )
     return failed_features
-
-
-@dataclasses.dataclass
-class Result:
-    """What a run found: the keys of --format json, in order."""
-
-    config: Config
-    dependencies: list[models.DependencyInfo]
-    unparsable_sources: list[models.UnparsableSource]
-    skipped: list[str]
-    excluded_and_not_installed: list[str]
-    redundant_excludes: list[str]
-    unused: list[str]
-    failed_features: list[str]
-    exit_code: int
 
 
 def run(args: Config) -> Result:
@@ -168,12 +153,7 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     result = run(args)
 
-    # Print final results
-    formatters.print_results(unused_dependency_names=result.unused, format_=args.format)
-    for failed_feature in result.failed_features:
-        logger.error(f"Failing due to {failed_feature}")
-    if args.format == "json":
-        formatters.print_json(dataclasses.asdict(result))
+    formatters.print_results(result)
 
     return result.exit_code
 

@@ -1,7 +1,10 @@
+import dataclasses
 import json
 import sys
 
 from loguru import logger
+
+from creosote.result import Result
 
 
 def configure_logger(verbose: bool, format_: str) -> None:
@@ -27,18 +30,20 @@ def configure_logger(verbose: bool, format_: str) -> None:
         )
 
 
-def print_results(unused_dependency_names: list[str], format_: str) -> None:
-    if unused_dependency_names:
-        if format_ == "porcelain":
-            print("\n".join(unused_dependency_names))
+def print_results(result: Result) -> None:
+    """Print what the run found, in the format of its config."""
+    if result.config.format == "json":
+        print(json.dumps(dataclasses.asdict(result), indent=2))
+        return
+    if result.unused:
+        if result.config.format == "porcelain":
+            print("\n".join(result.unused))
         else:
             logger.error(
                 "Oh no, bloated venv! 🤢 🪣\n"
-                + f"Unused dependencies found: {', '.join(unused_dependency_names)}"
+                + f"Unused dependencies found: {', '.join(result.unused)}"
             )
     else:
         logger.info("No unused dependencies found! ✨")
-
-
-def print_json(result: dict[str, object]) -> None:
-    print(json.dumps(result, indent=2))
+    for failed_feature in result.failed_features:
+        logger.error(f"Failing due to {failed_feature}")
