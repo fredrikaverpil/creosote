@@ -1,7 +1,6 @@
 import tomllib
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass
-from typing import TypeGuard, cast
+from collections.abc import Mapping
+from typing import Literal, TypeGuard, assert_never, cast
 
 from loguru import logger
 from packaging.dependency_groups import CyclicDependencyGroup, DependencyGroupResolver
@@ -68,71 +67,23 @@ AllSupportedTypes = (
 )
 
 
-@dataclass(frozen=True)
-class TomlSection:
-    prefix: str
-    label: str
-    # reader, file contents, section name, section contents
-    read: Callable[["DependencyReader", dict[str, object], str, object], list[str]]
+TomlFormat = Literal["PEP-621", "PDM", "PEP-735", "Poetry", "pipenv/Pipfile"]
+
+# supported TOML section prefixes
+TOML_SECTIONS: dict[str, TomlFormat] = {
+    "project.": "PEP-621",
+    "tool.pdm": "PDM",
+    "dependency-groups": "PEP-735",
+    "tool.poetry": "Poetry",
+    "packages": "pipenv/Pipfile",
+    "dev-packages": "pipenv/Pipfile",
+}
 
 
-# first match wins
-TOML_SECTIONS = (
-    TomlSection(
-        "project.",
-        "PEP-621",
-        lambda reader, contents, section, value: reader.get_deps_from_pep621_toml(
-            cast(PEP621Types, value)
-        ),
-    ),
-    TomlSection(
-        "tool.pdm",
-        "PDM",
-        lambda reader, contents, section, value: reader.get_deps_from_pep621_toml(
-            cast(PEP621Types, value)
-        ),
-    ),
-    TomlSection(
-        "dependency-groups.",
-        "PEP-735",
-        lambda reader, contents, section, value: reader.get_deps_from_pep735_group(
-            cast(PEP735Type2, contents["dependency-groups"]),
-            section.removeprefix("dependency-groups."),
-        ),
-    ),
-    TomlSection(
-        "dependency-groups",
-        "PEP-735",
-        lambda reader, contents, section, value: reader.get_deps_from_pep735_toml(
-            cast(PEP735Types, value)
-        ),
-    ),
-    TomlSection(
-        "tool.poetry",
-        "Poetry",
-        lambda reader, contents, section, value: reader.get_deps_from_toml_section_keys(
-            cast(PoetryTypes, value), POETRY_MARKER_KEYS
-        ),
-    ),
-    TomlSection(
-        "packages",
-        "pipenv/Pipfile",
-        lambda reader, contents, section, value: reader.get_deps_from_toml_section_keys(
-            cast(PipfileType1, value), PIPFILE_MARKER_KEYS
-        ),
-    ),
-    TomlSection(
-        "dev-packages",
-        "pipenv/Pipfile",
-        lambda reader, contents, section, value: reader.get_deps_from_toml_section_keys(
-            cast(PipfileType1, value), PIPFILE_MARKER_KEYS
-        ),
-    ),
-)
-
-
-def find_toml_section(section: str) -> TomlSection | None:
-    return next((s for s in TOML_SECTIONS if section.startswith(s.prefix)), None)
+def find_toml_format(section: str) -> TomlFormat | None:
+    return next(
+        (f for prefix, f in TOML_SECTIONS.items() if section.startswith(prefix)), None
+    )
 
 
 def is_toml_deps_file(deps_file: str) -> bool:
@@ -144,7 +95,7 @@ def is_requirements_deps_file(deps_file: str) -> bool:
 
 
 def is_supported_section(section: str) -> bool:
-    return find_toml_section(section) is not None
+    return find_toml_format(section) is not None
 
 
 # errors in a group's includes, which make the group unusable
@@ -423,13 +374,34 @@ class DependencyReader:
 
             logger.debug(f"{sections}: {section_contents}")
 
-            toml_section = find_toml_section(section)
-            if toml_section is None:
+            toml_format = find_toml_format(section)
+            if toml_format is None:
                 raise TypeError("Unsupported dependency format.")
-            logger.debug(f"Detected {toml_section.label} toml section in {deps_file}")
-            section_dep_names = toml_section.read(
-                self, contents, section, section_contents
-            )
+            logger.debug(f"Detected {toml_format} toml section in {deps_file}")
+            match toml_format:
+                case "PEP-621" | "PDM":
+                    section_dep_names = self.get_deps_from_pep621_toml(
+                        cast(PEP621Types, section_contents)
+                    )
+                case "PEP-735" if section.startswith("dependency-groups."):
+                    section_dep_names = self.get_deps_from_pep735_group(
+                        cast(PEP735Type2, contents["dependency-groups"]),
+                        section.removeprefix("dependency-groups."),
+                    )
+                case "PEP-735":
+                    section_dep_names = self.get_deps_from_pep735_toml(
+                        cast(PEP735Types, section_contents)
+                    )
+                case "Poetry":
+                    section_dep_names = self.get_deps_from_toml_section_keys(
+                        cast(PoetryTypes, section_contents), POETRY_MARKER_KEYS
+                    )
+                case "pipenv/Pipfile":
+                    section_dep_names = self.get_deps_from_toml_section_keys(
+                        cast(PipfileType1, section_contents), PIPFILE_MARKER_KEYS
+                    )
+                case _:
+                    assert_never(toml_format)
 
             if not section_dep_names:
                 logger.warning(f"No dependencies found in section {section}")
