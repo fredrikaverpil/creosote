@@ -88,7 +88,9 @@ def run(args: Config) -> Result:
         marked_deps=deps_reader.read_marked(), dist_infos=dist_infos
     )
     skipped = {models.DepName(d) for d in skipped_dep_names}
-    dependency_names = [d for d in dependency_names if models.DepName(d) not in skipped]
+    checked_dependency_names = [
+        d for d in dependency_names if models.DepName(d) not in skipped
+    ]
     checked_exclude_deps = [d for d in exclude_deps if d not in skipped]
 
     # Find excluded dependencies that are not installed
@@ -105,7 +107,9 @@ def run(args: Config) -> Result:
     excluded = set(exclude_deps)
     deps_resolver = resolvers.DepsResolver(
         imports=imports,
-        dependency_names=get_deps_to_scan(all_dep_names, dependency_names, excluded),
+        dependency_names=get_deps_to_scan(
+            all_dep_names, checked_dependency_names, excluded
+        ),
         dist_infos=[d for infos in dist_infos.values() for d in infos],
     )
     all_unused = deps_resolver.resolve_unused_dependency_names()
