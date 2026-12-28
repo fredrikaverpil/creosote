@@ -5,7 +5,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from creosote import formatters, models, parsers, resolvers
+from creosote import dependencies, formatters, models, parsers, resolvers
 from creosote.__about__ import __version__
 from creosote.config import Features, parse_args
 from creosote.imports import get_local_module_names, parse_code
@@ -82,7 +82,7 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     # Read dependencies from pyproject.toml or requirements.txt
     exclude_deps = [models.DepName(d) for d in args.exclude_deps]
-    deps_reader = parsers.DependencyReader(
+    deps_reader = dependencies.DependencyReader(
         deps_file=args.deps_file,
         sections=args.sections,
         exclude_deps=exclude_deps,

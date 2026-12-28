@@ -1,0 +1,426 @@
+import tomllib
+from collections.abc import Mapping
+from typing import TypeGuard, cast
+
+from loguru import logger
+from packaging.dependency_groups import CyclicDependencyGroup, DependencyGroupResolver
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
+from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
+    RequirementsFile,
+)
+
+from creosote.guards import is_dict_of_objects
+from creosote.models import DepName
+
+GroupName = str
+PackageName = str
+PEP621Type1 = list[PackageName]
+PEP621Type2 = dict[GroupName, list[PackageName]]
+PEP621Types = PEP621Type1 | PEP621Type2
+PEP735Type1 = dict[GroupName, list[PackageName]]
+PEP735Type2 = dict[GroupName, list[dict[str, PackageName] | str]]
+PEP735Type3 = list[dict[str, PackageName] | str]
+PEP735Types = PEP735Type1 | PEP735Type2 | PEP735Type3
+PoetryType1 = dict[PackageName, str]
+PoetryType2 = dict[PackageName, dict[str, str]]
+PoetryType3 = dict[PackageName, str | dict[str, str]]
+PoetryType4 = dict[PackageName, list[dict[str, str]]]
+PoetryTypes = PoetryType1 | PoetryType2 | PoetryType3 | PoetryType4
+PipfileType1 = dict[PackageName, str]
+PipfileType2 = dict[PackageName, dict[str, str]]
+PipfileType3 = dict[PackageName, str | dict[str, str]]
+PipfileTypes = PipfileType1 | PipfileType2 | PipfileType3
+# Keys of a Poetry dependency table that make it conditional
+POETRY_MARKER_KEYS = frozenset({"markers", "python", "platform"})
+# Keys of a Pipfile dependency table that make it conditional: `markers` and
+# the PEP 508 marker variables
+PIPFILE_MARKER_KEYS = frozenset(
+    {
+        "markers",
+        "implementation_name",
+        "implementation_version",
+        "os_name",
+        "platform_machine",
+        "platform_python_implementation",
+        "platform_release",
+        "platform_system",
+        "platform_version",
+        "python_full_version",
+        "python_version",
+        "sys_platform",
+    }
+)
+AllSupportedTypes = (
+    PEP621Type1
+    | PEP621Type2
+    | PEP735Type1
+    | PEP735Type2
+    | PEP735Type3
+    | PoetryType1
+    | PoetryType2
+    | PoetryType3
+    | PoetryType4
+    | PipfileType1
+    | PipfileType2
+    | PipfileType3
+)
+
+
+TOML_SECTION_PREFIXES = (
+    "project.",
+    "tool.pdm",
+    "dependency-groups",
+    "tool.poetry",
+    "packages",
+    "dev-packages",
+)
+
+
+def is_toml_deps_file(deps_file: str) -> bool:
+    return deps_file.endswith((".toml", "Pipfile"))
+
+
+def is_requirements_deps_file(deps_file: str) -> bool:
+    return deps_file.endswith((".txt", ".in"))
+
+
+def is_supported_section(section: str) -> bool:
+    return section.startswith(TOML_SECTION_PREFIXES)
+
+
+# errors in a group's includes, which make the group unusable
+DEPENDENCY_GROUP_INCLUDE_ERRORS = (LookupError, CyclicDependencyGroup)
+
+
+def find_dependency_group_error(deps_file: str, section: str) -> str | None:
+    """Return why the includes of a dependency-groups.<name> section don't resolve.
+
+    Only the named group and the groups it includes are checked.
+    """
+    group = section.removeprefix("dependency-groups.")
+    if group == section:
+        return None
+    with open(deps_file, "rb") as infile:
+        groups = tomllib.load(infile).get("dependency-groups")
+    if not is_dict_of_objects(groups) or group not in groups:
+        return None
+    try:
+        _ = DependencyGroupResolver(cast(PEP735Type2, groups)).resolve(group)
+    except ExceptionGroup as e:
+        if errors := e.subgroup(DEPENDENCY_GROUP_INCLUDE_ERRORS):
+            return f"invalid include in {section}: {errors.exceptions[0]}"
+    return None
+
+
+def get_pep735_dep_strings(
+    dependency_groups: Mapping[str, object], group: GroupName
+) -> list[str]:
+    """Return the dependency strings of a PEP 735 group and the groups it includes.
+
+    Entries that are neither a string nor an include, and groups that are
+    missing or not a list, are skipped.
+    """
+    groups = {canonicalize_name(name): v for name, v in dependency_groups.items()}
+    visited: set[str] = set()
+
+    def walk(name: str) -> list[str]:
+        name = canonicalize_name(name)
+        items = groups.get(name)
+        if name in visited or not isinstance(items, list):
+            return []
+        visited.add(name)
+        dep_strings: list[str] = []
+        for item in cast(list[object], items):
+            if isinstance(item, str):
+                dep_strings.append(item)
+            elif is_dict_of_objects(item) and item.keys() == {"include-group"}:
+                include = item["include-group"]
+                if isinstance(include, str):
+                    dep_strings.extend(walk(include))
+        return dep_strings
+
+    return walk(group)
+
+
+def is_list_type(var: AllSupportedTypes) -> TypeGuard[PEP621Type1]:
+    return isinstance(var, list)
+
+
+def is_dict_of_lists(
+    var: AllSupportedTypes,
+) -> TypeGuard[PEP621Type2 | PEP735Type1 | PEP735Type2 | PoetryType4]:
+    return isinstance(var, dict) and all(isinstance(v, list) for v in var.values())
+
+
+def is_pep621_dict_of_lists(
+    var: AllSupportedTypes,
+) -> TypeGuard[PEP621Type2]:
+    """Type guard specifically for PEP621Type2."""
+    return (
+        isinstance(var, dict)
+        and all(isinstance(v, list) for v in var.values())
+        and all(all(isinstance(item, str) for item in v) for v in var.values())
+    )
+
+
+def get_dotted(table: dict[str, object], dotted_key: str) -> object:
+    """Return the value at a dotted key, such as "project.dependencies".
+
+    Raises KeyError if any part of the key is missing.
+    """
+    value: object = table
+    for key in dotted_key.split("."):
+        if not is_dict_of_objects(value) or key not in value:
+            raise KeyError(dotted_key)
+        value = value[key]
+    return value
+
+
+class DependencyReader:
+    """Read dependencies from various dependency file formats."""
+
+    def __init__(
+        self,
+        deps_file: str,
+        sections: list[str],
+        exclude_deps: list[DepName],
+    ) -> None:
+        always_excluded_deps = [DepName("python")]  # occurs in Poetry setup
+
+        self.deps_file: str = deps_file
+        self.sections: list[str] = sections
+        self.exclude_deps: list[DepName] = exclude_deps + always_excluded_deps
+        self._all_dep_names: list[str] | None = None
+        # (name, has a marker) per declaration
+        self._declarations: list[tuple[str, bool]] = []
+
+    def read(self) -> list[str]:
+        """Read dependency names from the spec file, with exclusions applied."""
+        logger.debug(f"Parsing {self.deps_file} for dependencies...")
+
+        excluded = set(self.exclude_deps)
+        dep_names = [d for d in self.read_all() if DepName(d) not in excluded]
+
+        found = ", ".join(dep_names)
+        logger.info(f"Found dependencies in {self.deps_file}: {found}")
+
+        return dep_names
+
+    def read_all(self) -> list[str]:
+        """Read dependency names from the spec file, without exclusions applied.
+
+        The file is parsed on the first call only. Each dependency appears
+        once, in order, as first spelled.
+        """
+        if self._all_dep_names is None:
+            unique = dict.fromkeys(DepName(d) for d in self._parse())
+            self._all_dep_names = [d.given for d in unique]
+        return self._all_dep_names
+
+    def read_marked(self) -> list[str]:
+        """Read names of dependencies declared only with an environment marker."""
+        _ = self.read_all()
+        unmarked = {
+            DepName(n) for n, has_marker in self._declarations if not has_marker
+        }
+        marked = dict.fromkeys(DepName(n) for n, _ in self._declarations)
+        return [d.given for d in marked if d not in unmarked]
+
+    def _parse(self) -> list[str]:
+        if is_toml_deps_file(self.deps_file):
+            return self.read_toml(self.deps_file, self.sections)
+        elif is_requirements_deps_file(self.deps_file):
+            return self.read_requirements(self.deps_file)
+        else:
+            raise NotImplementedError(
+                f"Dependency specs file {self.deps_file} is not supported."
+            )
+
+    def get_deps_from_pep621_toml(
+        self, section_contents: PEP621Types
+    ) -> list[PackageName]:
+        """Get dependency names from toml file using the PEP621 spec.
+
+        The dependency strings are expected to follow PEP508.
+        """
+
+        dep_strings: list[str] = []
+        if is_list_type(section_contents):
+            for dep_string in section_contents:
+                dep_strings.append(dep_string)
+        elif is_pep621_dict_of_lists(section_contents):
+            for _, dep_string_list in section_contents.items():
+                for dep_string in dep_string_list:
+                    dep_strings.append(dep_string)
+        else:
+            raise TypeError("Unexpected dependency format, list expected.")
+
+        return self.get_deps_from_dep_strings(dep_strings)
+
+    def get_deps_from_pep735_toml(
+        self, section_contents: PEP735Types
+    ) -> list[PackageName]:
+        """Get dependency names from toml file using the PEP735 spec.
+
+        The dependency strings are expected to follow PEP508.
+        """
+
+        dep_strings: list[str] = []
+        if is_list_type(section_contents):
+            for item in section_contents:
+                if type(item) is not str:
+                    logger.debug(f"Skipping non-string entry: {item}")
+                    continue
+                dep_strings.append(item)
+        elif is_dict_of_lists(section_contents):
+            for _, dep_string_list in section_contents.items():
+                for dep_string in dep_string_list:
+                    if type(dep_string) is not str:
+                        logger.debug(f"Skipping non-string entry: {dep_string}")
+                        continue
+                    dep_strings.append(dep_string)
+        else:
+            raise TypeError("Unexpected dependency format, list expected.")
+
+        return self.get_deps_from_dep_strings(dep_strings)
+
+    def get_deps_from_pep735_group(
+        self, dependency_groups: PEP735Type2, group: GroupName
+    ) -> list[PackageName]:
+        """Get dependency names from a PEP 735 group and the groups it includes.
+
+        Errors in includes are raised; find_dependency_group_error reports
+        them. Other invalid entries and groups are skipped, with a warning.
+        """
+        try:
+            requirements = DependencyGroupResolver(dependency_groups).resolve(group)
+        except ExceptionGroup as e:
+            if e.subgroup(DEPENDENCY_GROUP_INCLUDE_ERRORS):
+                raise
+            for error in e.exceptions:
+                # get_deps_from_dep_strings warns of these
+                if not isinstance(error, InvalidRequirement):
+                    logger.warning(f"Ignoring invalid dependency-groups data: {error}")
+            dep_strings = get_pep735_dep_strings(dependency_groups, group)
+        else:
+            dep_strings = [str(r) for r in requirements]
+        return self.get_deps_from_dep_strings(dep_strings)
+
+    def get_deps_from_dep_strings(self, dep_strings: list[str]) -> list[PackageName]:
+        """Get dependency names from PEP 508 dependency strings."""
+        section_deps: list[PackageName] = []
+        for dep_string in dep_strings:
+            requirement = self.parse_dep_string(dep_string)
+            if requirement:
+                section_deps.append(requirement.name)
+                self._declarations.append(
+                    (requirement.name, requirement.marker is not None)
+                )
+            else:
+                logger.warning(f"Could not parse dependency string: {dep_string}")
+
+        return section_deps
+
+    def assert_is_dict(self, obj: object) -> None:
+        if not isinstance(obj, dict):
+            raise TypeError("Unexpected dependency format, dict expected.")
+
+    def get_deps_from_toml_section_keys(
+        self,
+        section_contents: PoetryTypes | PipfileTypes,
+        marker_keys: frozenset[str],
+    ) -> list[PackageName]:
+        """Get dependency names from toml section's dict keys."""
+        self.assert_is_dict(section_contents)
+        for name, spec in section_contents.items():
+            self._declarations.append((name, self.has_marker_key(spec, marker_keys)))
+        return list(section_contents.keys())
+
+    @staticmethod
+    def has_marker_key(
+        spec: str | dict[str, str] | list[dict[str, str]], marker_keys: frozenset[str]
+    ) -> bool:
+        """Return whether every table of a dependency has a marker key."""
+        specs = spec if isinstance(spec, list) else [spec]
+        return bool(specs) and all(
+            isinstance(s, dict) and not marker_keys.isdisjoint(s) for s in specs
+        )
+
+    def read_toml(self, deps_file: str, sections: list[str]) -> list[str]:
+        """Read dependency names from toml spec file."""
+        with open(deps_file, "rb") as infile:
+            contents = tomllib.load(infile)
+
+        dep_names: list[str] = []
+
+        for section in sections:
+            try:
+                section_contents = cast(
+                    AllSupportedTypes, get_dotted(contents, section)
+                )
+            except KeyError:
+                logger.warning(f"Ignoring non-existing section: {section}")
+                continue
+
+            logger.debug(f"{sections}: {section_contents}")
+
+            section_dep_names: list[str] = []
+            if section.startswith("project."):
+                logger.debug(f"Detected PEP-621 toml section in {deps_file}")
+                section_dep_names = self.get_deps_from_pep621_toml(
+                    cast(PEP621Types, section_contents)
+                )
+            elif section.startswith("tool.pdm"):
+                logger.debug(f"Detected PDM toml section in {deps_file}")
+                section_dep_names = self.get_deps_from_pep621_toml(
+                    cast(PEP621Types, section_contents)
+                )
+            elif section.startswith("dependency-groups."):
+                logger.debug(f"Detected PEP-735 toml section in {deps_file}")
+                section_dep_names = self.get_deps_from_pep735_group(
+                    cast(PEP735Type2, contents["dependency-groups"]),
+                    section.removeprefix("dependency-groups."),
+                )
+            elif section.startswith("dependency-groups"):
+                logger.debug(f"Detected PEP-735 toml section in {deps_file}")
+                section_dep_names = self.get_deps_from_pep735_toml(
+                    cast(PEP735Types, section_contents)
+                )
+            elif section.startswith("tool.poetry"):
+                logger.debug(f"Detected Poetry toml section in {deps_file}")
+                section_dep_names = self.get_deps_from_toml_section_keys(
+                    cast(PoetryTypes, section_contents), POETRY_MARKER_KEYS
+                )
+            elif section.startswith("packages") or section.startswith("dev-packages"):
+                logger.debug(f"Detected pipenv/Pipfile toml section in {deps_file}")
+                section_dep_names = self.get_deps_from_toml_section_keys(
+                    cast(PipfileType1, section_contents), PIPFILE_MARKER_KEYS
+                )
+            else:
+                raise TypeError("Unsupported dependency format.")
+
+            if not section_dep_names:
+                logger.warning(f"No dependencies found in section {section}")
+            else:
+                dep_names.extend(section_dep_names)
+
+        return sorted(dep_names)
+
+    def read_requirements(self, deps_file: str) -> list[str]:
+        """Read dependency names from requirements.txt-format file."""
+        dep_from_req = RequirementsFile.from_file(deps_file).requirements
+        self._declarations.extend(
+            (dep.name, dep.marker is not None)
+            for dep in dep_from_req
+            if dep.name is not None
+        )
+        return sorted([dep.name for dep in dep_from_req if dep.name is not None])
+
+    @staticmethod
+    def parse_dep_string(dep: str) -> Requirement | None:
+        """Return the requirement of a PEP 508 dependency string, or None if invalid."""
+        try:
+            return Requirement(dep)
+        except InvalidRequirement:
+            return None
