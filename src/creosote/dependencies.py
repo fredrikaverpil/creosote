@@ -76,21 +76,36 @@ AllSupportedTypes = (
 
 TomlFormat = Literal["PEP-621", "PDM", "PEP-735", "Poetry", "pipenv/Pipfile"]
 
-# supported TOML section prefixes
+# supported TOML sections; <group> is any group name
 TOML_SECTIONS: dict[str, TomlFormat] = {
-    "project.": "PEP-621",
-    "tool.pdm": "PDM",
+    "project.dependencies": "PEP-621",
+    "project.optional-dependencies": "PEP-621",
+    "project.optional-dependencies.<group>": "PEP-621",
     "dependency-groups": "PEP-735",
-    "tool.poetry": "Poetry",
+    "dependency-groups.<group>": "PEP-735",
+    "tool.pdm.dev-dependencies": "PDM",
+    "tool.pdm.dev-dependencies.<group>": "PDM",
+    "tool.poetry.dependencies": "Poetry",
+    "tool.poetry.dev-dependencies": "Poetry",
+    "tool.poetry.group": "Poetry",
+    "tool.poetry.group.<group>": "Poetry",
+    "tool.poetry.group.<group>.dependencies": "Poetry",
     "packages": "pipenv/Pipfile",
     "dev-packages": "pipenv/Pipfile",
 }
 
 
 def find_toml_format(section: str) -> TomlFormat | None:
-    return next(
-        (f for prefix, f in TOML_SECTIONS.items() if section.startswith(prefix)), None
-    )
+    """Return the format of a section in TOML_SECTIONS, or None if not in it."""
+    keys = section.split(".")
+    for supported, toml_format in TOML_SECTIONS.items():
+        supported_keys = supported.split(".")
+        if len(keys) == len(supported_keys) and all(
+            want in (key, "<group>")
+            for key, want in zip(keys, supported_keys, strict=True)
+        ):
+            return toml_format
+    return None
 
 
 def is_toml_deps_file(deps_file: str) -> bool:

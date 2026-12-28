@@ -75,9 +75,8 @@ def test_get_failed_features(
             id="unsupported section",
         ),
         pytest.param(
-            # BUG: should be an unsupported section: name is read as a dependency
             ["--section", "tool.poetry"],
-            (1, []),
+            (2, ["unsupported section: tool.poetry"]),
             id="parent of dependency sections",
         ),
         pytest.param(

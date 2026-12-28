@@ -166,6 +166,10 @@ depending on your objectives.
 | [PEP-621](https://peps.python.org/pep-0621/)                                                                                |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`                                                                                                          |
 | [PEP-735](https://peps.python.org/pep-0735/)                                                                                |    ✅     | `pyproject.toml`              | `dependency-groups`                                                                                                                                                         |
 
+Only the sections in the table and those described here are accepted.
+`project.optional-dependencies` and `tool.pdm.dev-dependencies` read every
+group; add `.<GROUP>` to read one.
+
 A group section is read with the groups it includes: `dependency-groups` reads
 every group, `dependency-groups.<GROUP>` one group and the groups it includes.
 Poetry groups work the same: `tool.poetry.group.<GROUP>` reads the group's
@@ -338,6 +342,9 @@ Release PR: [#459](https://github.com/fredrikaverpil/creosote/pull/459)
   deps file or section, unknown keys or invalid values in `[tool.creosote]`, a
   `[tool]` or `[tool.creosote]` that is not a table, and invalid TOML in
   `pyproject.toml`.
+- `--section` accepts only the
+  [supported sections](#which-dependency-specification-toolingstandards-are-supported),
+  not any table below `project`, `tool.pdm` or `tool.poetry`.
 - Many of Creosote's internals have changed, including function names, arguments
   and return values. There was never a guarantee that changes to internal
   functions are tracked, or can easily be mapped from one release to the next.

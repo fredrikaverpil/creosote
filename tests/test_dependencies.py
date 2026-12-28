@@ -437,15 +437,14 @@ def test_get_dotted(dotted_key: str, want: object) -> None:
         ("packages", "pipenv/Pipfile"),
         ("dev-packages", "pipenv/Pipfile"),
         ("project", None),
-        # BUG: should be None, none of these hold dependencies
-        ("project.urls", "PEP-621"),
-        ("project.dependencies.dev", "PEP-621"),
-        ("dependency-groups.dev.foo", "PEP-735"),
-        ("tool.pdm", "PDM"),
-        ("tool.poetry", "Poetry"),
-        ("tool.poetry.scripts", "Poetry"),
-        ("tool.poetry.group.dev.foo", "Poetry"),
-        ("packages.foo", "pipenv/Pipfile"),
+        ("project.urls", None),
+        ("project.dependencies.dev", None),
+        ("dependency-groups.dev.foo", None),
+        ("tool.pdm", None),
+        ("tool.poetry", None),
+        ("tool.poetry.scripts", None),
+        ("tool.poetry.group.dev.foo", None),
+        ("packages.foo", None),
     ],
 )
 def test_find_toml_format(section: str, want: str | None) -> None:
