@@ -5,23 +5,15 @@ from pathlib import Path
 
 from loguru import logger
 
-from creosote import dependencies, excludes, formatters, models, parsers, resolvers
+from creosote import dependencies, excludes, formatters, models, resolvers
 from creosote.__about__ import __version__
 from creosote.config import Features, parse_args
 from creosote.imports import get_local_module_names, parse_code
-
-
-def warn_newer_venvs(venvs: list[str]) -> None:
-    """Warn about each venv whose Python is newer than Creosote's."""
-    own = sys.version_info[:2]
-    for venv in venvs:
-        version = resolvers.get_venv_python_version(venv)
-        if version is not None and own < version:
-            newer = f"{version[0]}.{version[1]}"
-            logger.warning(
-                f"Creosote runs on Python {own[0]}.{own[1]}, the venv {venv} on "
-                + f"{newer}: try running Creosote on Python {newer} or newer"
-            )
+from creosote.venv import (
+    find_dist_infos,
+    get_marked_deps_which_are_not_installed,
+    warn_newer_venvs,
+)
 
 
 def main(args_: Sequence[str] | None = None) -> int:
@@ -66,11 +58,11 @@ def main(args_: Sequence[str] | None = None) -> int:
     dependency_names = deps_reader.read()
 
     # dist-info folders per venv
-    dist_infos = {venv: resolvers.find_dist_infos(venv) for venv in args.venvs}
+    dist_infos = {venv: find_dist_infos(venv) for venv in args.venvs}
 
     # Skip dependencies whose marker likely doesn't hold, also in exclude checks:
     # their excludes may be needed elsewhere
-    skipped_dep_names = parsers.get_marked_deps_which_are_not_installed(
+    skipped_dep_names = get_marked_deps_which_are_not_installed(
         marked_deps=deps_reader.read_marked(), dist_infos=dist_infos
     )
     skipped = {models.DepName(d) for d in skipped_dep_names}

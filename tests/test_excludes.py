@@ -8,7 +8,7 @@ from creosote.excludes import (
     get_redundant_excludes,
 )
 from creosote.models import DepName
-from creosote.resolvers import find_dist_infos
+from creosote.venv import find_dist_infos
 
 
 @pytest.mark.parametrize(
