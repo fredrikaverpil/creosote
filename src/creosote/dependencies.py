@@ -154,6 +154,26 @@ def find_poetry_groups(
     return [group] if group != section and "." not in group else None
 
 
+def get_pep735_entries(group: object) -> list[str | PEP735Include]:
+    """Return the dependency strings and includes of a PEP 735 group, in order.
+
+    Other entries, and a group that is not a list, are skipped.
+    """
+    if not isinstance(group, list):
+        return []
+    entries: list[str | PEP735Include] = []
+    for item in cast(list[object], group):
+        if isinstance(item, str):
+            entries.append(item)
+        elif (
+            is_dict_of_objects(item)
+            and item.keys() == {"include-group"}
+            and isinstance(item["include-group"], str)
+        ):
+            entries.append(cast(PEP735Include, item))
+    return entries
+
+
 def get_pep735_dep_strings(
     dependency_groups: Mapping[str, object], group: GroupName
 ) -> list[str]:
@@ -167,18 +187,15 @@ def get_pep735_dep_strings(
 
     def walk(name: str) -> list[str]:
         name = canonicalize_name(name)
-        items = groups.get(name)
-        if name in visited or not isinstance(items, list):
+        if name in visited:
             return []
         visited.add(name)
         dep_strings: list[str] = []
-        for item in cast(list[object], items):
-            if isinstance(item, str):
-                dep_strings.append(item)
-            elif is_dict_of_objects(item) and item.keys() == {"include-group"}:
-                include = item["include-group"]
-                if isinstance(include, str):
-                    dep_strings.extend(walk(include))
+        for entry in get_pep735_entries(groups.get(name)):
+            if isinstance(entry, str):
+                dep_strings.append(entry)
+            else:
+                dep_strings.extend(walk(entry["include-group"]))
         return dep_strings
 
     return walk(group)
