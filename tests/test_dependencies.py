@@ -199,6 +199,53 @@ def test_read_toml_poetry(
 
 
 @pytest.mark.parametrize(
+    ["section", "contents", "want"],
+    [
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\noptional = true\n\n"
+            + "[tool.poetry.group.dev.dependencies]\ntox = '*'\n",
+            # BUG: want (["tox"], []): the group's dependencies
+            (["dependencies", "optional"], []),
+            id="group table",
+        ),
+        pytest.param(
+            "tool.poetry.group",
+            "[tool.poetry.group.dev]\noptional = true\n\n"
+            + "[tool.poetry.group.dev.dependencies]\ntox = '*'\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n",
+            # BUG: want (["pytest", "tox"], []): every group's dependencies
+            (["dev", "test"], []),
+            id="all groups",
+        ),
+    ],
+)
+def test_read_toml_poetry_group(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    section: str,
+    contents: str,
+    want: tuple[list[str], list[str]],
+) -> None:
+    # arrange
+    logger.remove()
+    _ = logger.add(caplog.handler, level="WARNING", format="{message}")
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text(contents)
+    reader = DependencyReader(
+        deps_file=str(deps_file),
+        sections=[section],
+        exclude_deps=[],
+    )
+
+    # act
+    dependencies = reader.read()
+
+    # assert
+    assert (dependencies, caplog.messages) == want
+
+
+@pytest.mark.parametrize(
     ["sections", "expected_dependencies"],
     [
         (["packages"], ["dotty-dict", "loguru", "toml"]),
