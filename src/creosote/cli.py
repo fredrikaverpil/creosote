@@ -7,7 +7,7 @@ from loguru import logger
 
 from creosote import dependencies, excludes, formatters, models, resolvers
 from creosote.__about__ import __version__
-from creosote.config import Features, parse_args
+from creosote.config import Config, Features, parse_args
 from creosote.imports import drop_local_imports, parse_code
 from creosote.venv import (
     find_dist_infos,
@@ -54,14 +54,23 @@ def get_failed_features(
     return failed_features
 
 
-def main(args_: Sequence[str] | None = None) -> int:
-    args = parse_args(args_)
-    formatters.configure_logger(verbose=args.verbose, format_=args.format)
+@dataclasses.dataclass
+class Result:
+    """What a run found: the keys of --format json, in order."""
 
-    logger.debug(f"Creosote version: {__version__}")
-    logger.debug(f"Command: creosote {' '.join(sys.argv[1:])}")
-    logger.debug(f"Arguments: {args}")
+    config: Config
+    dependencies: list[models.DependencyInfo]
+    unparsable_sources: list[models.UnparsableSource]
+    skipped: list[str]
+    excluded_and_not_installed: list[str]
+    redundant_excludes: list[str]
+    unused: list[str]
+    failed_features: list[str]
+    exit_code: int
 
+
+def run(args: Config) -> Result:
+    """Find the unused dependencies, logging what is found along the way."""
     if args.features:
         logger.info(f"Feature(s) enabled: {', '.join(args.features)}")
     fail_not_installed = Features.FAIL_EXCLUDED_AND_NOT_INSTALLED in args.features
@@ -135,40 +144,42 @@ def main(args_: Sequence[str] | None = None) -> int:
         else []
     )
 
-    # Print final results
-    formatters.print_results(
-        unused_dependency_names=unused_dependency_names, format_=args.format
-    )
-
     # Name the features that fail the run
     failed_features = get_failed_features(
         args.features, excluded_deps_and_not_installed, redundant_excludes
     )
-    for failed_feature in failed_features:
+
+    return Result(
+        config=args,
+        dependencies=deps_resolver.dependencies,
+        unparsable_sources=parsed.unparsable,
+        skipped=skipped_dep_names,
+        excluded_and_not_installed=excluded_deps_and_not_installed,
+        redundant_excludes=redundant_excludes,
+        unused=unused_dependency_names,
+        failed_features=failed_features,
+        exit_code=1 if unused_dependency_names or failed_features else 0,
+    )
+
+
+def main(args_: Sequence[str] | None = None) -> int:
+    args = parse_args(args_)
+    formatters.configure_logger(verbose=args.verbose, format_=args.format)
+
+    logger.debug(f"Creosote version: {__version__}")
+    logger.debug(f"Command: creosote {' '.join(sys.argv[1:])}")
+    logger.debug(f"Arguments: {args}")
+
+    result = run(args)
+
+    # Print final results
+    formatters.print_results(unused_dependency_names=result.unused, format_=args.format)
+    for failed_feature in result.failed_features:
         logger.error(f"Failing due to {failed_feature}")
-
-    exit_code = 1 if unused_dependency_names or failed_features else 0
-
     if args.format == "json":
-        formatters.print_json(
-            {
-                "config": dataclasses.asdict(args),
-                "dependencies": [
-                    dataclasses.asdict(d) for d in deps_resolver.dependencies
-                ],
-                "unparsable_sources": [
-                    dataclasses.asdict(u) for u in parsed.unparsable
-                ],
-                "skipped": skipped_dep_names,
-                "excluded_and_not_installed": excluded_deps_and_not_installed,
-                "redundant_excludes": redundant_excludes,
-                "unused": unused_dependency_names,
-                "failed_features": failed_features,
-                "exit_code": exit_code,
-            }
-        )
+        formatters.print_json(dataclasses.asdict(result))
 
-    return exit_code
+    return result.exit_code
 
 
 if __name__ == "__main__":
