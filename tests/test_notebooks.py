@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
+from creosote.imports import parse_file
 from creosote.models import ImportInfo
 from creosote.notebooks import is_cell_magic
-from creosote.parsers import parse_file
 from tests.fixtures.notebook import code_cell, write_notebook
 
 

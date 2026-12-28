@@ -8,6 +8,7 @@ from loguru import logger
 from creosote import formatters, models, parsers, resolvers
 from creosote.__about__ import __version__
 from creosote.config import Features, parse_args
+from creosote.imports import get_local_module_names, parse_code
 
 
 def get_redundant_excludes(
@@ -61,7 +62,7 @@ def main(args_: Sequence[str] | None = None) -> int:
     fail_redundant = Features.FAIL_REDUNDANT_EXCLUDES in args.features
 
     # Get imports from source code and the Django settings file
-    parsed = parsers.parse_code(args.paths, args.django_settings)
+    parsed = parse_code(args.paths, args.django_settings)
 
     # Unparsable code may need a newer Python
     if parsed.unparsable:
@@ -69,7 +70,7 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     # Imports of the project's own modules, next to the deps file
     root = Path(args.deps_file).parent
-    local_names = parsers.get_local_module_names(root)
+    local_names = get_local_module_names(root)
     local_imports = [
         i for i in parsed.imports if (i.module or i.name)[0] in local_names
     ]

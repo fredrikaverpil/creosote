@@ -1,7 +1,5 @@
-import ast
 import tomllib
-from collections import deque
-from collections.abc import Generator, Mapping
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TypeGuard, cast
 
@@ -13,10 +11,8 @@ from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
     RequirementsFile,
 )
 
-from creosote.django_settings import parse_django_settings
 from creosote.guards import is_dict_of_objects
-from creosote.models import DepName, ImportInfo, ParsedCode, UnparsableSource
-from creosote.notebooks import cell_as_python, is_cell_magic, read_notebook_cells
+from creosote.models import DepName
 
 GroupName = str
 PackageName = str
@@ -429,115 +425,6 @@ class DependencyReader:
             return Requirement(dep)
         except InvalidRequirement:
             return None
-
-
-def iter_statements(root: ast.AST) -> Generator[ast.AST, None, None]:
-    """Yield root and every statement nested in it, in ast.walk order.
-
-    Skips expressions, as they never contain statements.
-    """
-    todo = deque([root])
-    while todo:
-        node = todo.popleft()
-        yield node
-        todo.extend(
-            child
-            for child in ast.iter_child_nodes(node)
-            if isinstance(child, (ast.stmt, ast.excepthandler, ast.match_case))
-        )
-
-
-def parse_file(path: str) -> ParsedCode:
-    """Parse a source file or notebook for imports.
-
-    A source that cannot be parsed is skipped with a warning, and listed as
-    unparsable; a notebook cell with a cell magic, whose body may not be Python,
-    only warns.
-
-    Credit:
-        https://stackoverflow.com/a/9049549/2448495
-    """
-    cell_magics: set[str] = set()
-    if Path(path).suffix == ".ipynb":
-        cells = read_notebook_cells(path)
-        sources = {name: cell_as_python(cell) for name, cell in cells.items()}
-        cell_magics = {name for name, cell in cells.items() if is_cell_magic(cell)}
-    else:
-        with open(path, encoding="utf-8-sig", errors="replace") as fh:
-            sources = {path: fh.read()}
-
-    parsed = ParsedCode()
-    for name, source in sources.items():
-        try:
-            root = ast.parse(source, path)
-        except SyntaxError as e:
-            logger.warning(f"Syntax error, cannot AST-parse {name}: {e}")
-            if name not in cell_magics:
-                parsed.unparsable.append(UnparsableSource(name, e.msg, e.lineno))
-            continue
-
-        for node in iter_statements(root):
-            if isinstance(node, ast.Import):
-                module: tuple[str, ...] = ()
-            elif isinstance(node, ast.ImportFrom) and node.level == 0:
-                module = tuple(node.module.split(".")) if node.module else ()
-            else:
-                continue  # not an import, or a relative one (a local module)
-
-            parsed.imports.extend(
-                ImportInfo(
-                    module=module,
-                    name=tuple(n.name.split(".")),
-                    alias=n.asname,
-                )
-                for n in node.names
-            )
-    return parsed
-
-
-def get_local_module_names(root: Path) -> set[str]:
-    """Return the names of the top-level modules and regular packages in root.
-
-    They come first on sys.path, so they shadow installed ones. A directory
-    without __init__.py does not: a regular package found later wins.
-    """
-    modules = {p.stem for p in root.glob("*.py") if p.is_file()}
-    packages = {p.parent.name for p in root.glob("*/__init__.py") if p.is_file()}
-    return modules | packages
-
-
-def parse_code(
-    paths: list[str], django_settings: str | Path | None = None
-) -> ParsedCode:
-    """Parse the source code and the Django settings file for imports.
-
-    See parse_file and parse_django_settings.
-    """
-    resolved_paths: list[Path] = []
-    parsed = ParsedCode()
-
-    for path in paths:
-        if Path(path).is_dir():
-            for pattern in ("**/*.py", "**/*.pyi", "**/*.ipynb"):
-                resolved_paths.extend(
-                    sorted(p for p in Path(path).glob(pattern) if p.is_file())
-                )
-        else:
-            resolved_paths.append(Path(path).resolve())
-
-    for resolved_path in resolved_paths:
-        logger.debug(f"Parsing {resolved_path}")
-        parsed.extend(parse_file(path=str(resolved_path)))
-    if django_settings:
-        parsed.extend(parse_django_settings(django_settings))
-
-    parsed.imports = list(dict.fromkeys(parsed.imports))
-
-    logger.debug("Imports found in code:")
-    for imp in parsed.imports:
-        logger.debug(f"- {imp}")
-
-    return parsed
 
 
 def get_marked_deps_which_are_not_installed(
