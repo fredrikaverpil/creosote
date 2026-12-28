@@ -174,10 +174,10 @@ def test_resolve_skips_namespace_parent_in_import_name_guess() -> None:
 
     # act
     resolver.resolve()
-    resolver.get_unused_dependencies()
+    unused_deps = resolver.get_unused_dependencies()
 
     # assert
-    assert [d.name.given for d in resolver.unused_deps] == ["acme"]
+    assert [d.name.given for d in unused_deps] == ["acme"]
 
 
 def test_resolve_prefers_record_names_and_dedupes_candidates() -> None:
@@ -202,10 +202,10 @@ def test_resolve_prefers_record_names_and_dedupes_candidates() -> None:
 
     # act
     resolver.resolve()
-    resolver.get_unused_dependencies()
+    unused_deps = resolver.get_unused_dependencies()
 
     # assert
-    assert resolver.unused_deps == [mixed]
+    assert unused_deps == [mixed]
     assert requests.associated_imports == [requests_imp]
 
 
@@ -251,10 +251,10 @@ def test_resolve_modules_in_namespace_package(
 
     # act
     resolver.resolve()
-    resolver.get_unused_dependencies()
+    unused_deps = resolver.get_unused_dependencies()
 
     # assert
-    assert [d.name.given for d in resolver.unused_deps] == want_unused
+    assert [d.name.given for d in unused_deps] == want_unused
 
 
 @pytest.mark.parametrize(

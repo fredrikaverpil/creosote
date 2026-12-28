@@ -38,7 +38,6 @@ class DepsResolver:
         self.dist_info_dirs: defaultdict[DepName, list[Path]] = defaultdict(list)
         for name, dirpath in dist_infos:
             self.dist_info_dirs[name].append(dirpath)
-        self.unused_deps: list[DependencyInfo] = []
 
     def map_dep_to_import_via_top_level_txt_file(
         self, dep_info: DependencyInfo
@@ -156,8 +155,8 @@ class DepsResolver:
             for import_name in dict.fromkeys(import_names):
                 self.associate_dep_with_import(dep_info, import_name)
 
-    def get_unused_dependencies(self) -> None:
-        self.unused_deps = [
+    def get_unused_dependencies(self) -> list[DependencyInfo]:
+        return [
             dep_info
             for dep_info in self.dependencies
             if not dep_info.associated_imports
@@ -166,7 +165,7 @@ class DepsResolver:
     def resolve_unused_dependency_names(self) -> list[str]:
         self.populate_dependency_info()
         self.resolve()
-        self.get_unused_dependencies()
+        unused_deps = self.get_unused_dependencies()
 
         logger.debug(
             "Dependencies with populated 'associated_import' attribute are used in "
@@ -176,7 +175,7 @@ class DepsResolver:
             logger.debug(f"- {dep_info}")
 
         unused_dependency_names = sorted(
-            [dep_info.name.given for dep_info in self.unused_deps]
+            [dep_info.name.given for dep_info in unused_deps]
         )
 
         return unused_dependency_names
