@@ -8,7 +8,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from creosote.models import DepName
+from creosote.models import DeclaredDep, DepName
 
 # Major and minor version, as in "3.14.10" or "3.12.1.final.0"
 PYTHON_VERSION_PATTERN = re.compile(r"(\d+)\.(\d+)")
@@ -188,16 +188,17 @@ def import_names_from_record_lines(
 
 
 def get_marked_deps_which_are_not_installed(
-    marked_deps: list[str], dist_infos: dict[str, list[tuple[DepName, Path]]]
-) -> list[str]:
+    declared_deps: list[DeclaredDep],
+    dist_infos: dict[str, list[tuple[DepName, Path]]],
+) -> list[DepName]:
     """Return dependencies declared with a marker, installed in none of the venvs.
 
     Their marker likely doesn't hold, and their import names are unknown.
     """
-    if not marked_deps:
-        return []
     installed = {name for infos in dist_infos.values() for name, _ in infos}
-    not_installed = [d for d in marked_deps if DepName(d) not in installed]
+    not_installed = [
+        d.name for d in declared_deps if d.marked and d.name not in installed
+    ]
     for dep in not_installed:
-        logger.info(f"Skipping {dep}: declared with a marker, not installed")
+        logger.info(f"Skipping {dep.given}: declared with a marker, not installed")
     return not_installed

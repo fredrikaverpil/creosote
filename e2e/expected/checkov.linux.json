@@ -2200,8 +2200,8 @@
   ],
   "unparsable_sources": [],
   "skipped": [
-    "pyston-autoload",
-    "pyston"
+    "pyston",
+    "pyston-autoload"
   ],
   "excluded_and_not_installed": [],
   "redundant_excludes": [],

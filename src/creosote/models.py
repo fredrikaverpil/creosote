@@ -74,6 +74,23 @@ class DepName:
         return hash(self.normalized)
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class DeclaredDep:
+    """A dependency declared in the dependencies specification file.
+
+    It is marked if declared only with an environment marker: a condition on
+    the environment a dependency is installed in, after the `;` of a PEP 508
+    dependency specifier. E.g. `pywin32; sys_platform == 'win32'` is
+    installed on Windows only. Poetry and Pipfile tables state it with keys
+    instead, e.g. `pywin32 = { version = "*", platform = "win32" }`.
+
+    https://packaging.python.org/en/latest/specifications/dependency-specifiers/#environment-markers
+    """
+
+    name: DepName
+    marked: bool
+
+
 @dataclasses.dataclass(slots=True)
 class DependencyInfo:
     name: DepName  # as defined in the dependencies specification file

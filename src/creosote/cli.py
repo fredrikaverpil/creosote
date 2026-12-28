@@ -61,8 +61,8 @@ def run(args: Config) -> Result:
     deps_reader = dependencies.DependencyReader(
         deps_file=args.deps_file, sections=args.sections
     )
-    dependency_names = deps_reader.read()
-    found = ", ".join(d for d in dependency_names if models.DepName(d) not in excluded)
+    declared_deps = deps_reader.read()
+    found = ", ".join(d.name.given for d in declared_deps if d.name not in excluded)
     logger.info(f"Found dependencies in {args.deps_file}: {found}")
 
     # dist-info folders per venv
@@ -70,13 +70,10 @@ def run(args: Config) -> Result:
 
     # Skip dependencies whose environment marker likely doesn't hold, also in
     # exclude checks: their excludes may be needed elsewhere
-    skipped_dep_names = get_marked_deps_which_are_not_installed(
-        marked_deps=deps_reader.read_marked(), dist_infos=dist_infos
+    skipped = get_marked_deps_which_are_not_installed(
+        declared_deps=declared_deps, dist_infos=dist_infos
     )
-    skipped = {models.DepName(d) for d in skipped_dep_names}
-    checked_dependency_names = [
-        d for d in dependency_names if models.DepName(d) not in skipped
-    ]
+    checked_deps = [d.name for d in declared_deps if d.name not in skipped]
     checked_exclude_deps = [d for d in exclude_deps if d not in skipped]
 
     # Find excluded dependencies that are not installed
@@ -91,7 +88,7 @@ def run(args: Config) -> Result:
     # Resolve, excluded dependencies too: an imported one has a redundant exclude
     deps_resolver = resolvers.DepsResolver(
         imports=imports,
-        dependency_names=checked_dependency_names,
+        dependency_names=[d.given for d in checked_deps],
         dist_infos=[d for infos in dist_infos.values() for d in infos],
     )
     all_unused = deps_resolver.resolve_unused_dependency_names()
@@ -101,7 +98,7 @@ def run(args: Config) -> Result:
     # Check for redundant excludes (experimental feature)
     redundant_excludes = (
         excludes.get_redundant_excludes(
-            all_dep_names={models.DepName(d) for d in dependency_names},
+            all_dep_names={d.name for d in declared_deps},
             unused_dep_names=set(unused),
             exclude_deps=checked_exclude_deps,
             deps_file=args.deps_file,
@@ -120,7 +117,7 @@ def run(args: Config) -> Result:
         config=args,
         dependencies=deps_resolver.dependencies,
         unparsable_sources=parsed.unparsable,
-        skipped=skipped_dep_names,
+        skipped=[d.given for d in skipped],
         excluded_and_not_installed=excluded_deps_and_not_installed,
         redundant_excludes=redundant_excludes,
         unused=unused_dependency_names,

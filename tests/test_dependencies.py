@@ -39,7 +39,7 @@ def test_read_toml_pep621(
         deps_file="tests/deps_files/pyproject.pep621.toml",
         sections=sections,
     )
-    dependencies = reader.read()
+    dependencies = [d.name.given for d in reader.read()]
     assert dependencies == expected_dependencies
 
 
@@ -75,7 +75,7 @@ def test_read_toml_pep735(
         deps_file="tests/deps_files/pyproject.pep735.toml",
         sections=sections,
     )
-    dependencies = reader.read()
+    dependencies = [d.name.given for d in reader.read()]
     assert dependencies == expected_dependencies
 
 
@@ -154,7 +154,7 @@ def test_read_toml_pep735_includes(
     )
 
     # act
-    dependencies = reader.read()
+    dependencies = [d.name.given for d in reader.read()]
 
     # assert
     assert (dependencies, caplog.messages) == want
@@ -184,7 +184,7 @@ def test_read_toml_poetry(
         deps_file="tests/deps_files/pyproject.poetry.toml",
         sections=sections,
     )
-    dependencies = reader.read()
+    dependencies = [d.name.given for d in reader.read()]
     assert dependencies == expected_dependencies
 
 
@@ -340,7 +340,7 @@ def test_read_toml_poetry_group(
     )
 
     # act
-    dependencies = reader.read()
+    dependencies = [d.name.given for d in reader.read()]
 
     # assert
     assert (dependencies, caplog.messages) == want
@@ -360,7 +360,7 @@ def test_read_toml_pipfile(
         deps_file="tests/deps_files/Pipfile",
         sections=sections,
     )
-    dependencies = reader.read()
+    dependencies = [d.name.given for d in reader.read()]
     assert dependencies == expected_dependencies
 
 
@@ -438,7 +438,7 @@ def test_non_existing_sections_are_ignored() -> None:
         sections=["project.dependencies", "project.optional-dependencies.doesnotexist"],
     )
 
-    dependencies = reader.read()
+    dependencies = [d.name.given for d in reader.read()]
 
     # Should only get dependencies from existing section
     assert dependencies == ["dotty-dict", "loguru", "toml"]
@@ -454,28 +454,10 @@ def test_all_non_existing_sections_returns_empty_list() -> None:
         ],
     )
 
-    dependencies = reader.read()
+    dependencies = [d.name.given for d in reader.read()]
 
     # Should return empty list when no sections exist
     assert dependencies == []
-
-
-def test_read_parses_once(tmp_path: Path) -> None:
-    # arrange
-    deps_file = tmp_path / "pyproject.toml"
-    _ = deps_file.write_text('[project]\ndependencies = ["loguru"]\n')
-    reader = DependencyReader(
-        deps_file=str(deps_file),
-        sections=["project.dependencies"],
-    )
-    _ = reader.read()
-    _ = deps_file.write_text('[project]\ndependencies = ["requests"]\n')
-
-    # act
-    got = reader.read()
-
-    # assert
-    assert got == ["loguru"]
 
 
 @pytest.mark.parametrize(
@@ -514,7 +496,7 @@ def test_read_declared_more_than_once(
     reader = DependencyReader(deps_file=str(deps_file), sections=sections)
 
     # act
-    got = reader.read()
+    got = [d.name.given for d in reader.read()]
 
     # assert
     assert got == want
@@ -600,7 +582,7 @@ def test_read_marked(
     reader = DependencyReader(deps_file=str(deps_file), sections=sections)
 
     # act
-    got = reader.read_marked()
+    got = [d.name.given for d in reader.read() if d.marked]
 
     # assert
     assert got == want

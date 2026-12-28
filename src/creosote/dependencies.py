@@ -9,7 +9,7 @@ from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
 )
 
 from creosote.guards import is_dict_of_objects
-from creosote.models import DepName
+from creosote.models import DeclaredDep, DepName
 
 GroupName = str
 PackageName = str
@@ -273,43 +273,20 @@ class DependencyReader:
     def __init__(self, deps_file: str, sections: list[str]) -> None:
         self.deps_file: str = deps_file
         self.sections: list[str] = sections
-        self._dep_names: list[str] | None = None
-        # (name, has a marker) per declaration
-        self._declarations: list[tuple[str, bool]] = []
 
-    def read(self) -> list[str]:
-        """Read dependency names from the spec file.
+    def read(self) -> list[DeclaredDep]:
+        """Read the declared dependencies from the spec file, sorted by name.
 
-        The file is parsed on the first call only. Each dependency appears
-        once, in order, as first spelled; `python` is left out.
+        A dependency declared more than once appears once, as first spelled,
+        and is marked only if every declaration is. `python` is left out.
         """
-        if self._dep_names is None:
-            logger.debug(f"Parsing {self.deps_file} for dependencies...")
-            unique = dict.fromkeys(DepName(d) for d in self._parse())
-            self._dep_names = [d.given for d in unique if d != PYTHON]
-        return self._dep_names
+        logger.debug(f"Parsing {self.deps_file} for dependencies...")
+        marked: dict[DepName, bool] = {}
+        for dep in sorted(self._parse(), key=lambda dep: dep.name.given):
+            marked[dep.name] = dep.marked and marked.get(dep.name, True)
+        return [DeclaredDep(n, marked=m) for n, m in marked.items() if n != PYTHON]
 
-    def read_marked(self) -> list[str]:
-        """Read names of dependencies declared only with an environment marker.
-
-        An environment marker is a condition on the environment a dependency
-        is installed in, after the `;` of a PEP 508 dependency specifier:
-        e.g. `pywin32; sys_platform == 'win32'` is installed on Windows only.
-        Poetry and Pipfile tables state it with keys instead, e.g.
-        `pywin32 = { version = "*", platform = "win32" }` (see
-        POETRY_MARKER_KEYS and PIPFILE_MARKER_KEYS). A dependency declared
-        more than once is marked only if every declaration has a marker.
-
-        https://packaging.python.org/en/latest/specifications/dependency-specifiers/#environment-markers
-        """
-        _ = self.read()
-        unmarked = {
-            DepName(n) for n, has_marker in self._declarations if not has_marker
-        }
-        marked = dict.fromkeys(DepName(n) for n, _ in self._declarations)
-        return [d.given for d in marked if d not in unmarked]
-
-    def _parse(self) -> list[str]:
+    def _parse(self) -> list[DeclaredDep]:
         if is_toml_deps_file(self.deps_file):
             return self.read_toml(self.deps_file, self.sections)
         elif is_requirements_deps_file(self.deps_file):
@@ -321,8 +298,8 @@ class DependencyReader:
 
     def get_deps_from_pep621_toml(
         self, section_contents: PEP621Types
-    ) -> list[PackageName]:
-        """Get dependency names from toml file using the PEP621 spec.
+    ) -> list[DeclaredDep]:
+        """Get dependencies from toml file using the PEP621 spec.
 
         The dependency strings are expected to follow PEP508.
         """
@@ -342,33 +319,35 @@ class DependencyReader:
 
     def get_deps_from_pep735_groups(
         self, contents: dict[str, object], groups: list[GroupName]
-    ) -> list[PackageName]:
-        """Get dependency names from PEP 735 groups and the groups they include."""
+    ) -> list[DeclaredDep]:
+        """Get dependencies from PEP 735 groups and the groups they include."""
         return self.get_deps_from_dep_strings(get_pep735_dep_strings(contents, groups))
 
     def get_deps_from_poetry_groups(
         self, contents: dict[str, object], groups: list[GroupName]
-    ) -> list[PackageName]:
-        """Get dependency names from Poetry groups and the groups they include."""
+    ) -> list[DeclaredDep]:
+        """Get dependencies from Poetry groups and the groups they include."""
         tables, dep_strings = resolve_poetry_groups(contents, groups)
-        dep_names: list[PackageName] = []
+        deps: list[DeclaredDep] = []
         for table in tables:
-            dep_names.extend(
+            deps.extend(
                 self.get_deps_from_toml_section_keys(
                     cast(PoetryTypes, table), POETRY_MARKER_KEYS
                 )
             )
-        return dep_names + self.get_deps_from_dep_strings(dep_strings)
+        return deps + self.get_deps_from_dep_strings(dep_strings)
 
-    def get_deps_from_dep_strings(self, dep_strings: list[str]) -> list[PackageName]:
-        """Get dependency names from PEP 508 dependency strings."""
-        section_deps: list[PackageName] = []
+    def get_deps_from_dep_strings(self, dep_strings: list[str]) -> list[DeclaredDep]:
+        """Get dependencies from PEP 508 dependency strings."""
+        section_deps: list[DeclaredDep] = []
         for dep_string in dep_strings:
             requirement = self.parse_dep_string(dep_string)
             if requirement:
-                section_deps.append(requirement.name)
-                self._declarations.append(
-                    (requirement.name, requirement.marker is not None)
+                section_deps.append(
+                    DeclaredDep(
+                        DepName(requirement.name),
+                        marked=requirement.marker is not None,
+                    )
                 )
             else:
                 logger.warning(f"Could not parse dependency string: {dep_string}")
@@ -383,12 +362,13 @@ class DependencyReader:
         self,
         section_contents: PoetryTypes | PipfileTypes,
         marker_keys: frozenset[str],
-    ) -> list[PackageName]:
-        """Get dependency names from toml section's dict keys."""
+    ) -> list[DeclaredDep]:
+        """Get dependencies from toml section's dict keys."""
         self.assert_is_dict(section_contents)
-        for name, spec in section_contents.items():
-            self._declarations.append((name, self.has_marker_key(spec, marker_keys)))
-        return list(section_contents.keys())
+        return [
+            DeclaredDep(DepName(name), marked=self.has_marker_key(spec, marker_keys))
+            for name, spec in section_contents.items()
+        ]
 
     @staticmethod
     def has_marker_key(
@@ -401,12 +381,12 @@ class DependencyReader:
             isinstance(s, dict) and not marker_keys.isdisjoint(s) for s in specs
         )
 
-    def read_toml(self, deps_file: str, sections: list[str]) -> list[str]:
-        """Read dependency names from toml spec file."""
+    def read_toml(self, deps_file: str, sections: list[str]) -> list[DeclaredDep]:
+        """Read dependencies from toml spec file."""
         with open(deps_file, "rb") as infile:
             contents = tomllib.load(infile)
 
-        dep_names: list[str] = []
+        deps: list[DeclaredDep] = []
 
         for section in sections:
             try:
@@ -419,62 +399,59 @@ class DependencyReader:
 
             logger.debug(f"{sections}: {section_contents}")
 
-            section_dep_names = self.read_toml_section(
-                contents, section, section_contents
-            )
+            section_deps = self.read_toml_section(contents, section, section_contents)
 
-            if not section_dep_names:
+            if not section_deps:
                 logger.warning(f"No dependencies found in section {section}")
             else:
-                dep_names.extend(section_dep_names)
+                deps.extend(section_deps)
 
-        return sorted(dep_names)
+        return deps
 
     def read_toml_section(
         self,
         contents: dict[str, object],
         section: str,
         section_contents: AllSupportedTypes,
-    ) -> list[PackageName]:
-        """Read dependency names from a section of a toml spec file."""
+    ) -> list[DeclaredDep]:
+        """Read dependencies from a section of a toml spec file."""
         toml_format = find_toml_format(section)
         if toml_format is None:
             raise TypeError("Unsupported dependency format.")
         logger.debug(f"Detected {toml_format} toml section in {self.deps_file}")
         match toml_format:
             case "PEP-621" | "PDM":
-                section_dep_names = self.get_deps_from_pep621_toml(
+                section_deps = self.get_deps_from_pep621_toml(
                     cast(PEP621Types, section_contents)
                 )
             case "PEP-735" | "Poetry" if (
                 groups := find_poetry_groups(contents, section)
             ) is not None:
-                section_dep_names = self.get_deps_from_poetry_groups(contents, groups)
+                section_deps = self.get_deps_from_poetry_groups(contents, groups)
             case "PEP-735":
-                section_dep_names = self.get_deps_from_pep735_groups(
+                section_deps = self.get_deps_from_pep735_groups(
                     contents, find_pep735_groups(contents, section)
                 )
             case "Poetry":
-                section_dep_names = self.get_deps_from_toml_section_keys(
+                section_deps = self.get_deps_from_toml_section_keys(
                     cast(PoetryTypes, section_contents), POETRY_MARKER_KEYS
                 )
             case "pipenv/Pipfile":
-                section_dep_names = self.get_deps_from_toml_section_keys(
+                section_deps = self.get_deps_from_toml_section_keys(
                     cast(PipfileTypes, section_contents), PIPFILE_MARKER_KEYS
                 )
             case _:
                 assert_never(toml_format)
-        return section_dep_names
+        return section_deps
 
-    def read_requirements(self, deps_file: str) -> list[str]:
-        """Read dependency names from requirements.txt-format file."""
+    def read_requirements(self, deps_file: str) -> list[DeclaredDep]:
+        """Read dependencies from requirements.txt-format file."""
         dep_from_req = RequirementsFile.from_file(deps_file).requirements
-        self._declarations.extend(
-            (dep.name, dep.marker is not None)
+        return [
+            DeclaredDep(DepName(dep.name), marked=dep.marker is not None)
             for dep in dep_from_req
             if dep.name is not None
-        )
-        return sorted([dep.name for dep in dep_from_req if dep.name is not None])
+        ]
 
     @staticmethod
     def parse_dep_string(dep: str) -> Requirement | None:
