@@ -73,7 +73,7 @@ def run(args: Config) -> Result:
     skipped = get_marked_deps_which_are_not_installed(
         declared_deps=declared_deps, dist_infos=dist_infos
     )
-    checked_deps = [d.name for d in declared_deps if d.name not in skipped]
+    checked_dep_names = [d.name for d in declared_deps if d.name not in skipped]
     checked_exclude_deps = [d for d in exclude_deps if d not in skipped]
 
     # Find excluded dependencies that are not installed
@@ -88,18 +88,17 @@ def run(args: Config) -> Result:
     # Resolve, excluded dependencies too: an imported one has a redundant exclude
     deps_resolver = resolvers.DepsResolver(
         imports=imports,
-        dependency_names=[d.given for d in checked_deps],
+        dependency_names=checked_dep_names,
         dist_infos=[d for infos in dist_infos.values() for d in infos],
     )
-    all_unused = deps_resolver.resolve_unused_dependency_names()
-    unused = [models.DepName(d) for d in all_unused]
-    unused_dependency_names = [d.given for d in unused if d not in excluded]
+    unused_dep_names = [d.name for d in deps_resolver.resolve_unused_dependencies()]
+    reported_dep_names = [d for d in unused_dep_names if d not in excluded]
 
     # Check for redundant excludes (experimental feature)
     redundant_excludes = (
         excludes.get_redundant_excludes(
             all_dep_names={d.name for d in declared_deps},
-            unused_dep_names=set(unused),
+            unused_dep_names=set(unused_dep_names),
             exclude_deps=checked_exclude_deps,
             deps_file=args.deps_file,
             warn=not args.suppress_exclude_warnings or fail_redundant,
@@ -120,9 +119,9 @@ def run(args: Config) -> Result:
         skipped=[d.given for d in skipped],
         excluded_and_not_installed=excluded_deps_and_not_installed,
         redundant_excludes=redundant_excludes,
-        unused=unused_dependency_names,
+        unused=[d.given for d in reported_dep_names],
         failed_features=failed_features,
-        exit_code=1 if unused_dependency_names or failed_features else 0,
+        exit_code=1 if reported_dep_names or failed_features else 0,
     )
 
 
