@@ -5,34 +5,10 @@ from pathlib import Path
 
 from loguru import logger
 
-from creosote import dependencies, formatters, models, parsers, resolvers
+from creosote import dependencies, excludes, formatters, models, parsers, resolvers
 from creosote.__about__ import __version__
 from creosote.config import Features, parse_args
 from creosote.imports import get_local_module_names, parse_code
-
-
-def get_redundant_excludes(
-    all_dep_names: set[models.DepName],
-    unused_dep_names: set[models.DepName],
-    exclude_deps: list[models.DepName],
-    deps_file: str,
-    *,
-    warn: bool = True,
-) -> list[str]:
-    """Return excluded deps that are redundant, and log why each is redundant."""
-    log = logger.warning if warn else logger.debug
-    redundant: list[str] = []
-    for d in exclude_deps:
-        if d not in all_dep_names:
-            redundant.append(d.given)
-            log(
-                f"Redundant exclusion '{d.given}': not found in {deps_file} "
-                "(transitive dependency or typo)"
-            )
-        elif d not in unused_dep_names:
-            redundant.append(d.given)
-            log(f"Redundant exclusion '{d.given}': import detected in source code")
-    return redundant
 
 
 def warn_newer_venvs(venvs: list[str]) -> None:
@@ -102,10 +78,12 @@ def main(args_: Sequence[str] | None = None) -> int:
     checked_exclude_deps = [d for d in exclude_deps if d not in skipped]
 
     # Find excluded dependencies that are not installed
-    excluded_deps_and_not_installed = parsers.get_excluded_deps_which_are_not_installed(
-        excluded_deps=checked_exclude_deps,
-        dist_infos=dist_infos,
-        warn=not args.suppress_exclude_warnings or fail_not_installed,
+    excluded_deps_and_not_installed = (
+        excludes.get_excluded_deps_which_are_not_installed(
+            excluded_deps=checked_exclude_deps,
+            dist_infos=dist_infos,
+            warn=not args.suppress_exclude_warnings or fail_not_installed,
+        )
     )
 
     # Resolve
@@ -126,7 +104,7 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     # Check for redundant excludes (experimental feature)
     redundant_excludes = (
-        get_redundant_excludes(
+        excludes.get_redundant_excludes(
             all_dep_names=set(declared),
             unused_dep_names=set(unused),
             exclude_deps=checked_exclude_deps,
