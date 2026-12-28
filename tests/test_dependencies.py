@@ -429,6 +429,7 @@ def test_get_dotted(dotted_key: str, want: object) -> None:
         ("dependency-groups.dev", "PEP-735"),
         ("tool.pdm.dev-dependencies", "PDM"),
         ("tool.pdm.dev-dependencies.dev", "PDM"),
+        ("tool.uv.dev-dependencies", "uv"),
         ("tool.poetry.dependencies", "Poetry"),
         ("tool.poetry.dev-dependencies", "Poetry"),
         ("tool.poetry.group", "Poetry"),
@@ -441,6 +442,8 @@ def test_get_dotted(dotted_key: str, want: object) -> None:
         ("project.dependencies.dev", None),
         ("dependency-groups.dev.foo", None),
         ("tool.pdm", None),
+        ("tool.uv", None),
+        ("tool.uv.dev-dependencies.dev", None),
         ("tool.poetry", None),
         ("tool.poetry.scripts", None),
         ("tool.poetry.group.dev.foo", None),
@@ -572,6 +575,16 @@ def test_read_declared_more_than_once(
             ["tool.pdm.dev-dependencies"],
             ["a"],
             id="pdm",
+        ),
+        pytest.param(
+            "pyproject.toml",
+            "[tool.uv]\n"
+            + 'dev-dependencies = ["a; sys_platform == \'win32\'", "b"]\n'
+            + "[dependency-groups]\n"
+            + "dev = [\"c; sys_platform == 'win32'\"]\n",
+            ["tool.uv.dev-dependencies"],
+            ["a"],
+            id="uv, without the dev group",
         ),
         pytest.param(
             "requirements.txt",

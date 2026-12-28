@@ -160,7 +160,7 @@ depending on your objectives.
 | [PDM](https://pdm.fming.dev/latest/) and [PEP-582](https://peps.python.org/pep-0582/)                                       |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`tool.pdm.dev-dependencies`                                                                          |
 | [Pipenv](https://pipenv.pypa.io/en/latest/)                                                                                 |    ✅     | `Pipfile`<br>`pyproject.toml` | `packages`, `dev-packages`<br>`project.dependencies`, `project.optional-dependencies.<GROUP>`, `dependency-groups`                                                          |
 | [Poetry](https://python-poetry.org/)                                                                                        |    ✅     | `pyproject.toml`              | `tool.poetry.dependencies`,<br>`tool.poetry.dev-dependencies` (legacy),<br>`tool.poetry.group`,<br>`tool.poetry.group.<GROUP>`,<br>`tool.poetry.group.<GROUP>.dependencies` |
-| [uv](https://docs.astral.sh/uv/)                                                                                            |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`dependency-groups`                                                                                  |
+| [uv](https://docs.astral.sh/uv/)                                                                                            |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`dependency-groups`,<br>`tool.uv.dev-dependencies` (legacy)                                          |
 | Legacy Setuptools (`setup.py`)                                                                                              |    ❌     |                               |                                                                                                                                                                             |
 | [PEP-508](https://peps.python.org/pep-0508/) (`requirements.txt`, [pip-tools](https://pip-tools.readthedocs.io/en/latest/)) |    ✅     | `*.[txt\|in]`                 | N/A                                                                                                                                                                         |
 | [PEP-621](https://peps.python.org/pep-0621/)                                                                                |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`                                                                                                          |
@@ -169,6 +169,12 @@ depending on your objectives.
 Only the sections in the table and those described here are accepted.
 `project.optional-dependencies` and `tool.pdm.dev-dependencies` read every
 group; add `.<GROUP>` to read one.
+
+`tool.uv.dev-dependencies` is uv's
+[legacy list](https://docs.astral.sh/uv/concepts/projects/dependencies/#legacy-dev-dependencies)
+of developer dependencies, from before `[dependency-groups]`. uv still supports
+it, and combines it with the `dev` group. Creosote reads each section on its
+own: if you use both, add `dependency-groups.dev` too.
 
 A group section is read with the groups it includes: `dependency-groups` reads
 every group, `dependency-groups.<GROUP>` one group and the groups it includes.
