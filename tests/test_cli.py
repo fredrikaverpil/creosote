@@ -122,3 +122,37 @@ def test_main_invalid_configuration(
 
     # assert
     assert (code, errors) == want
+
+
+def test_main_python_is_not_a_dependency(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # arrange
+    _ = (tmp_path / "pyproject.toml").write_text(
+        '[tool.poetry.dependencies]\npython = "^3.11"\n'
+    )
+    (tmp_path / "src").mkdir()
+    (tmp_path / ".venv").mkdir()
+    monkeypatch.chdir(tmp_path)
+    args = [
+        *["--venv", ".venv", "--path", "src", "--format", "no-color"],
+        *["--section", "tool.poetry.dependencies", "--exclude-dep", "python"],
+        *["--use-feature", "fail-excluded-and-not-installed"],
+        *["--use-feature", "fail-redundant-excludes"],
+    ]
+
+    # act
+    exit_code = cli.main(args)
+
+    # assert
+    assert (exit_code, capsys.readouterr().err.splitlines()) == (
+        0,
+        [
+            "Feature(s) enabled: fail-excluded-and-not-installed, "
+            + "fail-redundant-excludes",
+            "Found dependencies in pyproject.toml: ",
+            "No unused dependencies found! ✨",
+        ],
+    )

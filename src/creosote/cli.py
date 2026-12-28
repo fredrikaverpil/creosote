@@ -56,7 +56,9 @@ def run(args: Config) -> Result:
     imports = drop_first_party_imports(parsed.imports, Path(args.deps_file).parent)
 
     # Read dependencies from pyproject.toml or requirements.txt
-    exclude_deps = [models.DepName(d) for d in args.exclude_deps]
+    exclude_deps = [
+        d for d in map(models.DepName, args.exclude_deps) if d != dependencies.PYTHON
+    ]
     excluded = set(exclude_deps)
     deps_reader = dependencies.DependencyReader(
         deps_file=args.deps_file, sections=args.sections
