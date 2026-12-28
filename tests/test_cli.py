@@ -139,29 +139,6 @@ def test_get_failed_features(
             id="unsupported section",
         ),
         pytest.param(
-            ["--section", "dependency-groups.missing-include"],
-            (
-                2,
-                [
-                    "invalid include in dependency-groups.missing-include: "
-                    + "Dependency group 'missing' not found"
-                ],
-            ),
-            id="include of missing dependency group",
-        ),
-        pytest.param(
-            ["--section", "dependency-groups.cyclic-include"],
-            (
-                2,
-                [
-                    "invalid include in dependency-groups.cyclic-include: "
-                    + "Cyclic dependency group include while resolving "
-                    + "cyclic-include: cyclic-include includes itself"
-                ],
-            ),
-            id="cyclic dependency group include",
-        ),
-        pytest.param(
             ["--path", "missing"],
             (2, ["path not found: missing"]),
             id="missing path",
@@ -187,10 +164,7 @@ def test_main_invalid_configuration(
 ) -> None:
     # arrange
     _ = (tmp_path / "pyproject.toml").write_text(
-        "[project]\ndependencies = []\n\n[tool.foo]\nx = 1\n\n"
-        + "[dependency-groups]\n"
-        + "missing-include = [{include-group = 'missing'}]\n"
-        + "cyclic-include = [{include-group = 'cyclic-include'}]\n"
+        "[project]\ndependencies = []\n\n[tool.foo]\nx = 1\n"
     )
     _ = (tmp_path / "deps.cfg").write_text("")
     (tmp_path / "src").mkdir()

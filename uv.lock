@@ -164,7 +164,7 @@ types = [
 [package.metadata]
 requires-dist = [
     { name = "loguru", specifier = ">=0.6.0" },
-    { name = "packaging", specifier = ">=26.1" },
+    { name = "packaging", specifier = ">=22.0" },
     { name = "pip-requirements-parser", specifier = ">=32.0.1" },
     { name = "typing-extensions", specifier = ">=4.4.0" },
 ]
