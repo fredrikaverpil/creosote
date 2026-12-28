@@ -317,18 +317,22 @@ def test_read_toml_poetry(
             "[tool.poetry.group.dev]\ninclude-groups = ['test']\n\n"
             + "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
             + "[dependency-groups]\ndev = ['black']\n",
-            # BUG: want (["black", "pytest"], []): the group's Poetry table
-            # and its includes
-            (["black"], []),
+            (["black", "pytest"], []),
             id="dependency group of a Poetry project",
         ),
         pytest.param(
             "dependency-groups",
             "[tool.poetry.group.dev.dependencies]\ntox = '*'\n\n"
             + "[dependency-groups]\ndev = ['black']\n",
-            # BUG: want (["black", "tox"], []): the groups' Poetry tables
-            (["black"], []),
+            (["black", "tox"], []),
             id="dependency groups of a Poetry project",
+        ),
+        pytest.param(
+            "dependency-groups.dev",
+            "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[dependency-groups]\ndev = ['black', {include-group = 'test'}]\n",
+            (["black", "pytest"], []),
+            id="dependency group that includes a Poetry group",
         ),
     ],
 )
@@ -369,9 +373,7 @@ def test_read_toml_poetry_group(
         pytest.param(
             "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
             + "[dependency-groups]\ndev = [{include-group = 'test'}]\n",
-            # BUG: want None: Poetry reads test from [tool.poetry.group]
-            "invalid include in dependency-groups.dev: "
-            + "Dependency group 'test' not found",
+            None,
             id="include of a Poetry group",
         ),
     ],

@@ -113,13 +113,17 @@ DEPENDENCY_GROUP_INCLUDE_ERRORS = (LookupError, CyclicDependencyGroup)
 def find_dependency_group_error(deps_file: str, section: str) -> str | None:
     """Return why the includes of a dependency-groups.<name> section don't resolve.
 
-    Only the named group and the groups it includes are checked.
+    Only the named group and the groups it includes are checked. In a
+    project with [tool.poetry.group], the groups are Poetry's to check.
     """
     group = section.removeprefix("dependency-groups.")
     if group == section:
         return None
     with open(deps_file, "rb") as infile:
-        groups = tomllib.load(infile).get("dependency-groups")
+        contents = tomllib.load(infile)
+    if get_groups(contents, "tool.poetry.group"):
+        return None
+    groups = contents.get("dependency-groups")
     if not is_dict_of_objects(groups) or group not in groups:
         return None
     try:
@@ -146,12 +150,20 @@ def find_poetry_groups(
 ) -> list[GroupName] | None:
     """Return the Poetry groups a section names, or None if it names none.
 
-    tool.poetry.group names every group, tool.poetry.group.<name> one.
+    tool.poetry.group names every group, tool.poetry.group.<name> one. In
+    a project with [tool.poetry.group], dependency-groups and
+    dependency-groups.<name> name Poetry groups too.
     """
-    if section == "tool.poetry.group":
-        return list(get_groups(contents, "tool.poetry.group"))
-    group = section.removeprefix("tool.poetry.group.")
-    return [group] if group != section and "." not in group else None
+    tables = ["tool.poetry.group"]
+    if get_groups(contents, "tool.poetry.group"):
+        tables.append("dependency-groups")
+    for table in tables:
+        if section == table:
+            return list(get_groups(contents, table))
+        group = section.removeprefix(f"{table}.")
+        if group != section and "." not in group:
+            return [group]
+    return None
 
 
 def split_poetry_group(group: object) -> tuple[list[object], list[GroupName]]:
@@ -528,6 +540,10 @@ class DependencyReader:
                 section_dep_names = self.get_deps_from_pep621_toml(
                     cast(PEP621Types, section_contents)
                 )
+            case "PEP-735" | "Poetry" if (
+                groups := find_poetry_groups(contents, section)
+            ) is not None:
+                section_dep_names = self.get_deps_from_poetry_groups(contents, groups)
             case "PEP-735" if section.startswith("dependency-groups."):
                 section_dep_names = self.get_deps_from_pep735_group(
                     cast(PEP735Type2, contents["dependency-groups"]),
@@ -537,10 +553,6 @@ class DependencyReader:
                 section_dep_names = self.get_deps_from_pep735_toml(
                     cast(PEP735Types, section_contents)
                 )
-            case "Poetry" if (
-                groups := find_poetry_groups(contents, section)
-            ) is not None:
-                section_dep_names = self.get_deps_from_poetry_groups(contents, groups)
             case "Poetry":
                 section_dep_names = self.get_deps_from_toml_section_keys(
                     cast(PoetryTypes, section_contents), POETRY_MARKER_KEYS
