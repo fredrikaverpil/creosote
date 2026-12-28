@@ -60,10 +60,9 @@ def run(args: Config) -> Result:
         d for d in map(models.DepName, args.exclude_deps) if d != dependencies.PYTHON
     ]
     excluded = set(exclude_deps)
-    deps_reader = dependencies.DependencyReader(
+    declared_deps = dependencies.read_dependencies(
         deps_file=args.deps_file, sections=args.sections
     )
-    declared_deps = deps_reader.read()
     found = ", ".join(d.name.given for d in declared_deps if d.name not in excluded)
     logger.info(f"Found dependencies in {args.deps_file}: {found}")
 
