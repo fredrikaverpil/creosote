@@ -72,7 +72,7 @@ You can configure creosote using commandline arguments or in your
 | `--django-settings`           |               | The path to your Django settings file.                                                       |
 | `--use-feature`               |               | Enable an optional feature, see Features below.                                              |
 | `--format`                    | `default`     | The output format, valid values are `default`, `no-color`, `porcelain` or `json` (unstable). |
-| `--verbose`                   | `false`       | Log debug messages.                                                                          |
+| `--verbose`                   | `false`       | Log debug messages. No effect with `porcelain` or `json`.                                    |
 
 ### Using `pyproject.toml`
 
@@ -254,7 +254,9 @@ magics (`%time`, `%%time`) and shell commands (`!pip install ...`) are skipped.
 ### Can I use Creosote's output in a script?
 
 Yes, use `--format porcelain`. It prints only the unused dependencies to
-stdout, one per line, and nothing else. The exit code tells the outcome:
+stdout, one per line. Warnings and errors go to stderr, such as a source file
+that cannot be parsed, so keep the two streams apart. The exit code tells the
+outcome:
 
 | Exit code | Meaning                                                              |
 | --------- | -------------------------------------------------------------------- |
@@ -269,7 +271,8 @@ stderr and may change in any release.
 configuration, each dependency with the import names found for it and the
 imports that matched, the sources that cannot be parsed, and the results. Its
 shape follows Creosote's internal data structures and may change in any release.
-On exit code 2 it prints nothing on stdout.
+Warnings go to stderr, as with `porcelain`. On exit code 2 it prints nothing on
+stdout.
 
 ### Which Python should run Creosote?
 
@@ -351,6 +354,9 @@ Release PR: [#459](https://github.com/fredrikaverpil/creosote/pull/459)
 - `--section` accepts only the
   [supported sections](#which-dependency-specification-toolingstandards-are-supported),
   not any table below `project`, `tool.pdm` or `tool.poetry`.
+- `--format porcelain` prints warnings and errors to stderr, which used to stay
+  empty unless the configuration was invalid. Stdout is unchanged: scripts that
+  merge the two (`2>&1`) should read stdout alone.
 - Many of Creosote's internals have changed, including function names, arguments
   and return values. There was never a guarantee that changes to internal
   functions are tracked, or can easily be mapped from one release to the next.

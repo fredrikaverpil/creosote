@@ -1984,7 +1984,7 @@ def test_format_json(
     venv_manager: VenvManager,
     capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
 ) -> None:
-    """Print config, dependencies and results as JSON on stdout only."""
+    """Print the run as JSON on stdout, and only warnings on stderr."""
 
     # arrange
 
@@ -2102,7 +2102,88 @@ def test_format_json(
             "failed_features": [],
             "exit_code": 1,
         },
-        "",
+        f"Excluded dependencies not found in virtual environment '{venv_path}': "
+        + "foo, toml\n"
+        + f"Redundant exclusion 'foo': not found in {deps_filepath} "
+        + "(transitive dependency or typo)\n"
+        + "Redundant exclusion 'toml': import detected in source code\n",
+    )
+
+
+@pytest.mark.parametrize(
+    ["source", "extra_args", "want"],
+    [
+        pytest.param("import loguru", [], (0, "", ""), id="nothing to report"),
+        pytest.param(
+            "def f(:",
+            [],
+            (
+                1,
+                "loguru\n",
+                "Syntax error, cannot AST-parse {source_file}: invalid syntax "
+                + "(foo.py, line 1)\n",
+            ),
+            id="unparsable source",
+        ),
+        pytest.param(
+            "import loguru",
+            ["--exclude-dep", "loguru", "--use-feature", "fail-redundant-excludes"],
+            (
+                1,
+                "",
+                "Redundant exclusion 'loguru': import detected in source code\n"
+                + "Failing due to fail-redundant-excludes: "
+                + "redundant exclusions found\n",
+            ),
+            id="failing feature",
+        ),
+    ],
+)
+def test_format_porcelain(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    source: str,
+    extra_args: list[str],
+    want: tuple[int, str, str],
+) -> None:
+    """Print unused deps on stdout, and only warnings and errors on stderr."""
+
+    # arrange
+    venv_path, site_packages_path = venv_manager.create_venv()
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="loguru",
+        contents=["loguru/__init__.py,sha256=abc,240"],
+    )
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=["[project]", 'dependencies = ["loguru"]'],
+    )
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/foo.py", contents=[source]
+    )
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--format",
+        "porcelain",
+        *extra_args,
+    ]
+
+    # act
+    exit_code = cli.main(args)
+    captured = capsys.readouterr()
+
+    # assert
+    want_exit_code, want_out, want_err = want
+    assert (exit_code, captured.out, captured.err) == (
+        want_exit_code,
+        want_out,
+        want_err.format(source_file=source_file),
     )
 
 
@@ -2280,5 +2361,9 @@ def test_format_json_unparsable_sources(
                 "line": 1,
             },
         ],
-        "",
+        f"Syntax error, cannot AST-parse {source_dir / 'new.py'}: invalid syntax "
+        + "(new.py, line 1)\n"
+        + f"Syntax error, cannot AST-parse {settings_filepath}: "
+        + "'[' was never closed (settings.py, line 1)\n"
+        + "No dependencies found in section project.dependencies\n",
     )
