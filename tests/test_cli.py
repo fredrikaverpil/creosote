@@ -1,82 +1,126 @@
-import sys
 from pathlib import Path
 
 import pytest
-from loguru import logger
 
 from creosote import cli
 from creosote.models import DepName
 
-OWN_PYTHON = f"{sys.version_info.major}.{sys.version_info.minor}"
-
 
 @pytest.mark.parametrize(
-    ["all_dep_names", "unused_dep_names", "exclude_deps", "want"],
+    ["all_dep_names", "dependency_names", "exclude_deps", "want"],
     [
         pytest.param(
-            ["requests", "yolo"],
-            {"yolo"},
-            ["yolo"],
+            ["requests", "loguru"],
+            ["requests", "loguru"],
             [],
-            id="excluded dep is unused",
-        ),
-        pytest.param(
-            ["requests", "yolo"],
-            set(),
-            ["yolo"],
-            ["yolo"],
-            id="excluded dep is imported",
-        ),
-        pytest.param(
-            ["requests"],
-            set(),
-            ["yolo"],
-            ["yolo"],
-            id="excluded dep is not in dep spec",
-        ),
-        pytest.param(
-            ["requests", "used", "unused"],
-            {"unused"},
-            ["used", "unused", "missing"],
-            ["used", "missing"],
-            id="mixed excludes",
-        ),
-        pytest.param(
-            ["requests"],
-            set(),
-            [],
-            [],
+            ["requests", "loguru"],
             id="no excludes",
         ),
         pytest.param(
-            ["PyYAML", "typing-extensions"],
-            {"PyYAML", "typing-extensions"},
-            ["pyyaml", "typing_extensions"],
+            ["requests", "pywin32"],
+            ["requests"],
             [],
-            id="excluded unused deps with different case and separators",
+            ["requests"],
+            id="skipped dep is not scanned",
         ),
         pytest.param(
-            ["PyYAML"],
-            set(),
+            ["loguru", "requests", "yolo"],
+            ["loguru", "requests"],
+            ["yolo"],
+            ["loguru", "requests", "yolo"],
+            id="excluded declared dep is scanned, in declared order",
+        ),
+        pytest.param(
+            ["yolo", "requests"],
+            ["requests"],
+            ["yolo"],
+            ["yolo", "requests"],
+            id="excluded dep first in declared order",
+        ),
+        pytest.param(
+            ["requests"],
+            ["requests"],
+            ["toml"],
+            ["requests"],
+            id="excluded undeclared dep is not scanned",
+        ),
+        pytest.param(
+            ["PyYAML", "requests"],
+            ["requests"],
             ["pyyaml"],
-            ["pyyaml"],
-            id="excluded imported dep with different case",
+            ["PyYAML", "requests"],
+            id="excluded dep with different case, as declared",
+        ),
+        pytest.param(
+            ["requests", "pywin32"],
+            ["requests"],
+            ["pywin32"],
+            ["requests", "pywin32"],
+            id="excluded skipped dep is scanned",
         ),
     ],
 )
-def test_get_redundant_excludes(
+def test_get_deps_to_scan(
     all_dep_names: list[str],
-    unused_dep_names: set[str],
+    dependency_names: list[str],
     exclude_deps: list[str],
     want: list[str],
 ) -> None:
     # act
-    got = cli.get_redundant_excludes(
-        all_dep_names={DepName(n) for n in all_dep_names},
-        unused_dep_names={DepName(n) for n in unused_dep_names},
-        exclude_deps=[DepName(n) for n in exclude_deps],
-        deps_file="pyproject.toml",
+    got = cli.get_deps_to_scan(
+        all_dep_names, dependency_names, {DepName(n) for n in exclude_deps}
     )
+
+    # assert
+    assert got == want
+
+
+NOT_INSTALLED = "fail-excluded-and-not-installed: excluded dependencies not installed"
+REDUNDANT = "fail-redundant-excludes: redundant exclusions found"
+
+
+@pytest.mark.parametrize(
+    ["features", "not_installed", "redundant", "want"],
+    [
+        pytest.param([], ["yolo"], ["toml"], [], id="no features"),
+        pytest.param(
+            ["fail-excluded-and-not-installed", "fail-redundant-excludes"],
+            [],
+            [],
+            [],
+            id="features, nothing found",
+        ),
+        pytest.param(
+            ["fail-excluded-and-not-installed"],
+            ["yolo"],
+            ["toml"],
+            [NOT_INSTALLED],
+            id="excluded and not installed",
+        ),
+        pytest.param(
+            ["fail-redundant-excludes"],
+            ["yolo"],
+            ["toml"],
+            [REDUNDANT],
+            id="redundant excludes",
+        ),
+        pytest.param(
+            ["fail-redundant-excludes", "fail-excluded-and-not-installed"],
+            ["yolo"],
+            ["toml"],
+            [NOT_INSTALLED, REDUNDANT],
+            id="both, in fixed order",
+        ),
+    ],
+)
+def test_get_failed_features(
+    features: list[str],
+    not_installed: list[str],
+    redundant: list[str],
+    want: list[str],
+) -> None:
+    # act
+    got = cli.get_failed_features(features, not_installed, redundant)
 
     # assert
     assert got == want
@@ -175,43 +219,3 @@ def test_main_invalid_configuration(
 
     # assert
     assert (code, errors) == want
-
-
-@pytest.mark.parametrize(
-    ["venv_pythons", "want"],
-    [
-        pytest.param(["3.99"], [("venv0", "3.99")], id="newer"),
-        pytest.param(
-            ["3.1", "3.99", None, "3.98"],
-            [("venv1", "3.99"), ("venv3", "3.98")],
-            id="several venvs",
-        ),
-        pytest.param([OWN_PYTHON, "3.1", None], [], id="none newer"),
-    ],
-)
-def test_warn_newer_venvs(
-    tmp_path: Path,
-    caplog: pytest.LogCaptureFixture,
-    venv_pythons: list[str | None],
-    want: list[tuple[str, str]],
-) -> None:
-    # arrange
-    logger.remove()
-    _ = logger.add(caplog.handler, format="{message}")
-    venvs: list[str] = []
-    for i, venv_python in enumerate(venv_pythons):
-        venv = tmp_path / f"venv{i}"
-        venv.mkdir()
-        if venv_python is not None:
-            _ = (venv / "pyvenv.cfg").write_text(f"version_info = {venv_python}\n")
-        venvs.append(str(venv))
-
-    # act
-    cli.warn_newer_venvs(venvs)
-
-    # assert
-    assert caplog.messages == [
-        f"Creosote runs on Python {OWN_PYTHON}, the venv {tmp_path / venv} on "
-        + f"{version}: try running Creosote on Python {version} or newer"
-        for venv, version in want
-    ]

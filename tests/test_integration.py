@@ -1012,6 +1012,15 @@ def test_modules_in_pth_dirs(
             0,
             id="local directory without __init__.py",
         ),
+        pytest.param(
+            ["src/yaml/__init__.py"],
+            ("src/app.py", "import yaml"),
+            "pyyaml",
+            ["yaml/__init__.py,sha256=x,1"],
+            ["No unused dependencies found! ✨"],
+            0,
+            id="package in src layout",
+        ),
     ],
 )
 def test_local_modules_shadow_dependencies(  # noqa: PLR0913

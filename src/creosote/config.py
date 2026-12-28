@@ -10,7 +10,7 @@ from typing import Literal, get_args, get_origin, get_type_hints
 
 from typing_extensions import override
 
-from creosote import parsers
+from creosote import dependencies
 from creosote.__about__ import __version__
 
 
@@ -260,13 +260,15 @@ def find_deps_file_error(config: Config) -> str | None:
     """Return why the deps file or a section in config cannot be used."""
     if not Path(config.deps_file).is_file():
         return f"deps file not found: {config.deps_file}"
-    if parsers.is_toml_deps_file(config.deps_file):
+    if dependencies.is_toml_deps_file(config.deps_file):
         for section in config.sections:
-            if not parsers.is_supported_section(section):
+            if not dependencies.is_supported_section(section):
                 return f"unsupported section: {section}"
-            if error := parsers.find_dependency_group_error(config.deps_file, section):
+            if error := dependencies.find_dependency_group_error(
+                config.deps_file, section
+            ):
                 return error
-    elif not parsers.is_requirements_deps_file(config.deps_file):
+    elif not dependencies.is_requirements_deps_file(config.deps_file):
         return f"unsupported deps file: {config.deps_file}"
     return None
 

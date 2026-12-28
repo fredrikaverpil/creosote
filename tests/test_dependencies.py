@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
+from creosote.dependencies import DependencyReader, get_dotted
 from creosote.models import DepName
-from creosote.parsers import DependencyReader, get_dotted
 
 
 @pytest.mark.parametrize(
