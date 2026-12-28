@@ -34,6 +34,19 @@ def get_redundant_excludes(
     return redundant
 
 
+def warn_newer_venvs(venvs: list[str]) -> None:
+    """Warn about each venv whose Python is newer than Creosote's."""
+    own = sys.version_info[:2]
+    for venv in venvs:
+        version = resolvers.get_venv_python_version(venv)
+        if version is not None and own < version:
+            newer = f"{version[0]}.{version[1]}"
+            logger.warning(
+                f"Creosote runs on Python {own[0]}.{own[1]}, the venv {venv} on "
+                + f"{newer}: try running Creosote on Python {newer} or newer"
+            )
+
+
 def main(args_: Sequence[str] | None = None) -> int:
     args = parse_args(args_)
     formatters.configure_logger(verbose=args.verbose, format_=args.format)
@@ -47,28 +60,24 @@ def main(args_: Sequence[str] | None = None) -> int:
     fail_not_installed = Features.FAIL_EXCLUDED_AND_NOT_INSTALLED in args.features
     fail_redundant = Features.FAIL_REDUNDANT_EXCLUDES in args.features
 
-    # Get imports from source code
-    imports = parsers.get_module_names_from_code(args.paths)
+    # Get imports from source code and the Django settings file
+    parsed = parsers.parse_code(args.paths, args.django_settings)
 
-    # Get imports from Django settings file
-    if args.django_settings:
-        django_imports = parsers.get_modules_from_django_settings(args.django_settings)
-        imports.extend(
-            [
-                models.ImportInfo.from_module_name(django_import)
-                for django_import in django_imports
-            ]
-        )
+    # Unparsable code may need a newer Python
+    if parsed.unparsable:
+        warn_newer_venvs(args.venvs)
 
     # Imports of the project's own modules, next to the deps file
     root = Path(args.deps_file).parent
     local_names = parsers.get_local_module_names(root)
-    local_imports = [i for i in imports if (i.module or i.name)[0] in local_names]
+    local_imports = [
+        i for i in parsed.imports if (i.module or i.name)[0] in local_names
+    ]
     if local_imports:
         logger.debug(f"Imports of local modules in {root}, matching no dependency:")
         for imp in local_imports:
             logger.debug(f"- {imp}")
-    imports = [i for i in imports if (i.module or i.name)[0] not in local_names]
+    imports = [i for i in parsed.imports if (i.module or i.name)[0] not in local_names]
 
     # Read dependencies from pyproject.toml or requirements.txt
     exclude_deps = [models.DepName(d) for d in args.exclude_deps]
@@ -154,6 +163,9 @@ def main(args_: Sequence[str] | None = None) -> int:
                 "config": dataclasses.asdict(args),
                 "dependencies": [
                     dataclasses.asdict(d) for d in deps_resolver.dependencies
+                ],
+                "unparsable_sources": [
+                    dataclasses.asdict(u) for u in parsed.unparsable
                 ],
                 "skipped": skipped_dep_names,
                 "excluded_and_not_installed": excluded_deps_and_not_installed,

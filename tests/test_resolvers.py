@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from creosote.models import DependencyInfo, DepName, ImportInfo
-from creosote.resolvers import DepsResolver, find_dist_infos
+from creosote.resolvers import DepsResolver, find_dist_infos, get_venv_python_version
 
 
 @pytest.mark.parametrize(
@@ -696,3 +696,50 @@ def test_find_dist_infos(
 
     # assert
     assert got == [(DepName(name), site_packages / path) for name, path in want]
+
+
+@pytest.mark.parametrize(
+    ["pyvenv_cfg", "lib_dirs", "want"],
+    [
+        pytest.param(
+            "home = /usr/bin\nversion = 3.11.17\n", [], (3, 11), id="venv module"
+        ),
+        pytest.param("version_info = 3.14.10\n", [], (3, 14), id="uv"),
+        pytest.param("version_info = 3.11\n", [], (3, 11), id="uv minor only"),
+        pytest.param("version_info = 3.12.1.final.0\n", [], (3, 12), id="virtualenv"),
+        pytest.param(
+            "version_info = 3.13.2\n",
+            ["python3.12"],
+            (3, 13),
+            id="pyvenv.cfg wins over lib",
+        ),
+        pytest.param(None, ["python3.12"], (3, 12), id="lib folder"),
+        pytest.param(None, ["python3.14t"], (3, 14), id="free-threaded lib folder"),
+        pytest.param(
+            None, ["python3.9", "python3.12"], (3, 12), id="newest lib folder"
+        ),
+        pytest.param("home = /usr/bin\n", ["python3.12"], (3, 12), id="no version key"),
+        pytest.param("version = unknown\n", [], None, id="invalid version"),
+        pytest.param(None, ["site-packages"], None, id="no version"),
+        pytest.param("", ["python3.12"], (3, 12), id="pyvenv.cfg unreadable"),
+    ],
+)
+def test_get_venv_python_version(
+    tmp_path: Path,
+    pyvenv_cfg: str | None,
+    lib_dirs: list[str],
+    want: tuple[int, int] | None,
+) -> None:
+    # arrange
+    if pyvenv_cfg == "":
+        (tmp_path / "pyvenv.cfg").mkdir()  # reading it raises OSError
+    elif pyvenv_cfg is not None:
+        _ = (tmp_path / "pyvenv.cfg").write_text(pyvenv_cfg)
+    for lib_dir in lib_dirs:
+        (tmp_path / "lib" / lib_dir).mkdir(parents=True)
+
+    # act
+    got = get_venv_python_version(str(tmp_path))
+
+    # assert
+    assert got == want

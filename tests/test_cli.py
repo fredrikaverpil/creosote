@@ -1,9 +1,13 @@
+import sys
 from pathlib import Path
 
 import pytest
+from loguru import logger
 
 from creosote import cli
 from creosote.models import DepName
+
+OWN_PYTHON = f"{sys.version_info.major}.{sys.version_info.minor}"
 
 
 @pytest.mark.parametrize(
@@ -171,3 +175,43 @@ def test_main_invalid_configuration(
 
     # assert
     assert (code, errors) == want
+
+
+@pytest.mark.parametrize(
+    ["venv_pythons", "want"],
+    [
+        pytest.param(["3.99"], [("venv0", "3.99")], id="newer"),
+        pytest.param(
+            ["3.1", "3.99", None, "3.98"],
+            [("venv1", "3.99"), ("venv3", "3.98")],
+            id="several venvs",
+        ),
+        pytest.param([OWN_PYTHON, "3.1", None], [], id="none newer"),
+    ],
+)
+def test_warn_newer_venvs(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    venv_pythons: list[str | None],
+    want: list[tuple[str, str]],
+) -> None:
+    # arrange
+    logger.remove()
+    _ = logger.add(caplog.handler, format="{message}")
+    venvs: list[str] = []
+    for i, venv_python in enumerate(venv_pythons):
+        venv = tmp_path / f"venv{i}"
+        venv.mkdir()
+        if venv_python is not None:
+            _ = (venv / "pyvenv.cfg").write_text(f"version_info = {venv_python}\n")
+        venvs.append(str(venv))
+
+    # act
+    cli.warn_newer_venvs(venvs)
+
+    # assert
+    assert caplog.messages == [
+        f"Creosote runs on Python {OWN_PYTHON}, the venv {tmp_path / venv} on "
+        + f"{version}: try running Creosote on Python {version} or newer"
+        for venv, version in want
+    ]

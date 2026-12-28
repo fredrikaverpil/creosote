@@ -134,8 +134,7 @@ Enable using `--use-feature <FEATURE>`. Use at your own risk!
 ### 😤 Known limitations
 
 - `importlib` imports are not detected by the AST parser (a great first
-  contribution for anyone inclined 😄, reach out or start looking at
-  `parsers.py:get_module_info_from_python_file`.
+  contribution for anyone inclined 😄, reach out!).
 
 ## 🥧 History and ambition
 
@@ -249,8 +248,22 @@ stderr and may change in any release.
 
 `--format json` (unstable) prints the whole run as JSON on stdout: the
 configuration, each dependency with the import names found for it and the
-imports that matched, and the results. Its shape follows Creosote's internal
-data structures and may change in any release.
+imports that matched, the sources that cannot be parsed, and the results. Its
+shape follows Creosote's internal data structures and may change in any release.
+On exit code 2 it prints nothing on stdout.
+
+### Which Python should run Creosote?
+
+Creosote finds your imports by parsing your source code with the `ast` module of
+the Python it runs on, and that parser only knows the syntax of its own Python
+version and earlier ones. Python almost never removes syntax, so a newer Python
+parses code written for an older one, at most with a warning for deprecated
+syntax.
+
+If syntax cannot be parsed, Creosote logs a warning and skips the file, so
+its imports are missed and dependencies imported only there are reported unused.
+If a venv's Python is newer than Creosote's, it also suggests running Creosote
+on that Python.
 
 ### Can I run Creosote in a GitHub Action workflow?
 
@@ -317,8 +330,9 @@ Release PR: [#459](https://github.com/fredrikaverpil/creosote/pull/459)
   a `dependency-groups.<GROUP>` section, unknown keys or invalid values in
   `[tool.creosote]`, a `[tool]` or `[tool.creosote]` that is not a table, and
   invalid TOML in `pyproject.toml`.
-- `get_module_info_from_python_file` and `get_module_names_from_code` no longer
-  take `include_deferred`.
+- Many of Creosote's internals have changed, including function names, arguments
+  and return values. There was never a guarantee that changes to internal
+  functions are tracked, or can easily be mapped from one release to the next.
 
 </details>
 
