@@ -211,7 +211,7 @@ def test_parse_django_settings(
 
     parsed = parse_django_settings(settings_file)
 
-    assert (sorted(imp.name for imp in parsed.imports), parsed.unparsable) == (
+    assert ([imp.name for imp in parsed.imports], parsed.unparsable) == (
         sorted((module,) for module in expected_modules),
         [],
     )

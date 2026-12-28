@@ -153,7 +153,7 @@ def parse_django_settings(settings_file: str | Path) -> ParsedCode:
 
     visitor = DjangoSettingsVisitor()
     visitor.visit(tree)
-    found_modules = visitor.resolve_modules()
+    found_modules = sorted(visitor.resolve_modules())
 
     if not found_modules:
         if visitor.target_nodes:
