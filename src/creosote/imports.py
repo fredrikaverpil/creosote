@@ -75,10 +75,14 @@ def parse_file(path: str) -> ParsedCode:
 
 
 def get_local_module_names(root: Path) -> set[str]:
-    """Return the names of the top-level modules and regular packages in root.
+    """Return the names of the project's own top-level modules in root.
 
-    They come first on sys.path, so they shadow installed ones. A directory
-    without __init__.py does not: a regular package found later wins.
+    Root is a project folder, such as the folder of the deps file. Its
+    modules are the *.py files and the regular packages (folders with an
+    __init__.py) directly in it. Run from root, they come first on
+    sys.path, so they shadow installed modules of the same name. A folder
+    without __init__.py is a namespace package and shadows nothing: a
+    regular package found later on sys.path wins.
     """
     modules = {p.stem for p in root.glob("*.py") if p.is_file()}
     packages = {p.parent.name for p in root.glob("*/__init__.py") if p.is_file()}
@@ -86,9 +90,13 @@ def get_local_module_names(root: Path) -> set[str]:
 
 
 def drop_local_imports(imports: list[ImportInfo], root: Path) -> list[ImportInfo]:
-    """Return the imports that are not of a local module, and log the others.
+    """Return the imports without those of the project's own modules in root.
 
-    See get_local_module_names.
+    An import is local when its top-level name is a module or regular
+    package in root (see get_local_module_names), not when it sits inside a
+    function. E.g. with root/yaml.py, `import yaml` loads that file, not
+    PyYAML, so it cannot count as a use of a dependency. The dropped imports
+    are logged at debug level.
     """
     local_names = get_local_module_names(root)
     local_imports = [i for i in imports if (i.module or i.name)[0] in local_names]
