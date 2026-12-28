@@ -4,7 +4,11 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
-from creosote.dependencies import DependencyReader, get_dotted
+from creosote.dependencies import (
+    DependencyReader,
+    find_dependency_group_error,
+    get_dotted,
+)
 from creosote.models import DepName
 
 
@@ -196,6 +200,196 @@ def test_read_toml_poetry(
     )
     dependencies = reader.read()
     assert dependencies == expected_dependencies
+
+
+@pytest.mark.parametrize(
+    ["section", "contents", "want"],
+    [
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\noptional = true\n\n"
+            + "[tool.poetry.group.dev.dependencies]\ntox = '*'\n",
+            (["tox"], []),
+            id="group table",
+        ),
+        pytest.param(
+            "tool.poetry.group",
+            "[tool.poetry.group.dev]\noptional = true\n\n"
+            + "[tool.poetry.group.dev.dependencies]\ntox = '*'\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n",
+            (["pytest", "tox"], []),
+            id="all groups",
+        ),
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\ninclude-groups = ['test']\n\n"
+            + "[tool.poetry.group.dev.dependencies]\ntox = '*'\n\n"
+            + "[tool.poetry.group.test]\ninclude-groups = ['lint']\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[tool.poetry.group.lint.dependencies]\nruff = '*'\n",
+            (["pytest", "ruff", "tox"], []),
+            id="nested includes",
+        ),
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\ninclude-groups = ['test', 'lint']\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[tool.poetry.group.lint.dependencies]\nruff = '*'\n",
+            (["pytest", "ruff"], []),
+            id="group with includes only",
+        ),
+        pytest.param(
+            "tool.poetry.group.dev.dependencies",
+            "[tool.poetry.group.dev]\ninclude-groups = ['test']\n\n"
+            + "[tool.poetry.group.dev.dependencies]\ntox = '*'\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n",
+            (["tox"], []),
+            id="dependencies table without includes",
+        ),
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\ninclude-groups = ['test', 'lint']\n\n"
+            + "[tool.poetry.group.test]\ninclude-groups = ['base']\n\n"
+            + "[tool.poetry.group.lint]\ninclude-groups = ['base']\n\n"
+            + "[tool.poetry.group.base.dependencies]\nruff = '*'\n",
+            (["ruff"], []),
+            id="groups that include the same group",
+        ),
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\ninclude-groups = ['Test_Group']\n\n"
+            + "[tool.poetry.group.test-group.dependencies]\npytest = '*'\n",
+            (["pytest"], []),
+            id="include with unnormalized name",
+        ),
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\ninclude-groups = ['test']\n\n"
+            + "[tool.poetry.group.docs.dependencies]\nsphinx = '*'\n\n"
+            + "[dependency-groups]\n"
+            + "test = ['pytest', {include-group = 'docs'}, 'b!!']\n",
+            (["pytest", "sphinx"], ["Could not parse dependency string: b!!"]),
+            id="include of a dependency group",
+        ),
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\ninclude-groups = ['test']\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[dependency-groups]\ntest = ['coverage']\ndev = ['black']\n",
+            (["black", "coverage", "pytest"], []),
+            id="groups in both sections",
+        ),
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\noptional = true\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[dependency-groups]\n"
+            + "dev = ['black', {include-group = 'test'}]\n",
+            (["black", "pytest"], []),
+            id="group with dependencies in dependency-groups",
+        ),
+        pytest.param(
+            "tool.poetry.group",
+            "[tool.poetry.group.dev]\ninclude-groups = ['lint']\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[dependency-groups]\nlint = ['ruff']\n",
+            (["pytest", "ruff"], []),
+            id="all groups with includes",
+        ),
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\ninclude-groups = ['missing']\n\n"
+            + "[tool.poetry.group.dev.dependencies]\ntox = '*'\n",
+            (["tox"], []),
+            id="include of a missing group",
+        ),
+        pytest.param(
+            "tool.poetry.group.dev",
+            "[tool.poetry.group.dev]\ninclude-groups = ['test']\n\n"
+            + "[tool.poetry.group.dev.dependencies]\ntox = '*'\n\n"
+            + "[tool.poetry.group.test]\ninclude-groups = ['dev']\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n",
+            (["pytest", "tox"], []),
+            id="cyclic includes",
+        ),
+        pytest.param(
+            "dependency-groups.dev",
+            "[tool.poetry.group.dev]\ninclude-groups = ['test']\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[dependency-groups]\ndev = ['black']\n",
+            (["black", "pytest"], []),
+            id="dependency group of a Poetry project",
+        ),
+        pytest.param(
+            "dependency-groups",
+            "[tool.poetry.group.dev.dependencies]\ntox = '*'\n\n"
+            + "[dependency-groups]\ndev = ['black']\n",
+            (["black", "tox"], []),
+            id="dependency groups of a Poetry project",
+        ),
+        pytest.param(
+            "dependency-groups.dev",
+            "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[dependency-groups]\ndev = ['black', {include-group = 'test'}]\n",
+            (["black", "pytest"], []),
+            id="dependency group that includes a Poetry group",
+        ),
+    ],
+)
+def test_read_toml_poetry_group(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    section: str,
+    contents: str,
+    want: tuple[list[str], list[str]],
+) -> None:
+    # arrange
+    logger.remove()
+    _ = logger.add(caplog.handler, level="WARNING", format="{message}")
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text(contents)
+    reader = DependencyReader(
+        deps_file=str(deps_file),
+        sections=[section],
+        exclude_deps=[],
+    )
+
+    # act
+    dependencies = reader.read()
+
+    # assert
+    assert (dependencies, caplog.messages) == want
+
+
+@pytest.mark.parametrize(
+    ["contents", "want"],
+    [
+        pytest.param(
+            "[dependency-groups]\ndev = [{include-group = 'missing'}]\n",
+            "invalid include in dependency-groups.dev: "
+            + "Dependency group 'missing' not found",
+            id="include of a missing group",
+        ),
+        pytest.param(
+            "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[dependency-groups]\ndev = [{include-group = 'test'}]\n",
+            None,
+            id="include of a Poetry group",
+        ),
+    ],
+)
+def test_find_dependency_group_error(
+    tmp_path: Path, contents: str, want: str | None
+) -> None:
+    # arrange
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text(contents)
+
+    # act
+    got = find_dependency_group_error(str(deps_file), "dependency-groups.dev")
+
+    # assert
+    assert got == want
 
 
 @pytest.mark.parametrize(
