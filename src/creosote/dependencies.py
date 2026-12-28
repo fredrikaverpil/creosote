@@ -277,8 +277,9 @@ class DependencyReader:
     def read(self) -> list[DeclaredDep]:
         """Read the declared dependencies from the spec file, sorted by name.
 
-        A dependency declared more than once appears once, as first spelled,
-        and is marked only if every declaration is. `python` is left out.
+        A dependency declared more than once appears once, in the spelling that
+        sorts first, and is marked only if every declaration is. `python` is
+        left out.
         """
         logger.debug(f"Parsing {self.deps_file} for dependencies...")
         marked: dict[DepName, bool] = {}

@@ -163,7 +163,7 @@ class DepsResolver:
         ]
 
     def resolve_unused_dependencies(self) -> list[DependencyInfo]:
-        """Find the import names of the dependencies, and return those not imported."""
+        """Find the import names of the dependencies, and return the unused ones."""
         self.populate_dependency_info()
         self.resolve()
 

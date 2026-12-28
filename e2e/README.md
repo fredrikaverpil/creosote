@@ -95,7 +95,7 @@ can show them.
 | PEP 621 `project.dependencies`                                             | amaranth, black, docker-py, flask, httpx, jax-md, mypy, pandas-stubs, python-genai |
 | Poetry `tool.poetry.dependencies`                                          | rembg, textual                                                                     |
 | Poetry dependency with `markers` or `python` keys                          | rembg (`markers`), textual (`python`)                                              |
-| Poetry `python` entry (always excluded)                                    | rembg, textual                                                                     |
+| Poetry `python` entry (always left out)                                    | rembg, textual                                                                     |
 | Pipfile `packages`                                                         | checkov, taipy                                                                     |
 | Pipfile dependency with markers                                            | checkov, taipy                                                                     |
 | `requirements.txt`                                                         | healthchecks                                                                       |
