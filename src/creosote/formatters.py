@@ -11,7 +11,8 @@ def configure_logger(verbose: bool, format_: str) -> None:
     logger.remove()
 
     if format_ in {"porcelain", "json"}:
-        _ = logger.add(sys.stderr, level="CRITICAL")
+        # stdout is for the results, stderr for what may affect them
+        _ = logger.add(sys.stderr, level="WARNING", colorize=False, format="{message}")
         return
     if format_ == "no-color":
         _ = logger.add(
