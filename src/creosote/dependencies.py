@@ -228,7 +228,18 @@ class DependencyReader:
         return self._all_dep_names
 
     def read_marked(self) -> list[str]:
-        """Read names of dependencies declared only with an environment marker."""
+        """Read names of dependencies declared only with an environment marker.
+
+        An environment marker is a condition on the environment a dependency
+        is installed in, after the `;` of a PEP 508 dependency specifier:
+        e.g. `pywin32; sys_platform == 'win32'` is installed on Windows only.
+        Poetry and Pipfile tables state it with keys instead, e.g.
+        `pywin32 = { version = "*", platform = "win32" }` (see
+        POETRY_MARKER_KEYS and PIPFILE_MARKER_KEYS). A dependency declared
+        more than once is marked only if every declaration has a marker.
+
+        https://packaging.python.org/en/latest/specifications/dependency-specifiers/#environment-markers
+        """
         _ = self.read_all()
         unmarked = {
             DepName(n) for n, has_marker in self._declarations if not has_marker

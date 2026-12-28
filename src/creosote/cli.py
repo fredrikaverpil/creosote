@@ -82,8 +82,8 @@ def run(args: Config) -> Result:
     # dist-info folders per venv
     dist_infos = {venv: find_dist_infos(venv) for venv in args.venvs}
 
-    # Skip dependencies whose marker likely doesn't hold, also in exclude checks:
-    # their excludes may be needed elsewhere
+    # Skip dependencies whose environment marker likely doesn't hold, also in
+    # exclude checks: their excludes may be needed elsewhere
     skipped_dep_names = get_marked_deps_which_are_not_installed(
         marked_deps=deps_reader.read_marked(), dist_infos=dist_infos
     )
