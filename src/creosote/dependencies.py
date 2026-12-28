@@ -154,6 +154,18 @@ def find_poetry_groups(
     return [group] if group != section and "." not in group else None
 
 
+def split_poetry_group(group: object) -> tuple[list[object], list[GroupName]]:
+    """Return the dependencies table of a Poetry group and the groups it includes."""
+    if not is_dict_of_objects(group):
+        return [], []
+    tables = [group["dependencies"]] if "dependencies" in group else []
+    include_groups = group.get("include-groups", [])
+    if not isinstance(include_groups, list):
+        return tables, []
+    includes = [i for i in cast(list[object], include_groups) if isinstance(i, str)]
+    return tables, includes
+
+
 def get_pep735_entries(group: object) -> list[str | PEP735Include]:
     """Return the dependency strings and includes of a PEP 735 group, in order.
 
@@ -172,6 +184,46 @@ def get_pep735_entries(group: object) -> list[str | PEP735Include]:
         ):
             entries.append(cast(PEP735Include, item))
     return entries
+
+
+def split_pep735_group(group: object) -> tuple[list[str], list[GroupName]]:
+    """Return the dependency strings of a PEP 735 group and the groups it includes."""
+    entries = get_pep735_entries(group)
+    dep_strings = [e for e in entries if isinstance(e, str)]
+    includes = [e["include-group"] for e in entries if not isinstance(e, str)]
+    return dep_strings, includes
+
+
+def resolve_poetry_groups(
+    contents: dict[str, object], groups: list[GroupName]
+) -> tuple[list[object], list[str]]:
+    """Return the dependency tables and strings of Poetry groups and their includes.
+
+    As in Poetry, a group is its [tool.poetry.group] table and its
+    [dependency-groups] entry, and either may include groups. Each group
+    is read once; a missing group is skipped.
+    """
+    poetry_groups = get_groups(contents, "tool.poetry.group")
+    pep735_groups = get_groups(contents, "dependency-groups")
+    tables: list[object] = []
+    dep_strings: list[str] = []
+    visited: set[str] = set()
+
+    def walk(name: str) -> None:
+        name = canonicalize_name(name)
+        if name in visited:
+            return
+        visited.add(name)
+        group_tables, poetry_includes = split_poetry_group(poetry_groups.get(name))
+        group_dep_strings, pep735_includes = split_pep735_group(pep735_groups.get(name))
+        tables.extend(group_tables)
+        dep_strings.extend(group_dep_strings)
+        for include in [*poetry_includes, *pep735_includes]:
+            walk(include)
+
+    for group in groups:
+        walk(group)
+    return tables, dep_strings
 
 
 def get_pep735_dep_strings(
@@ -379,19 +431,16 @@ class DependencyReader:
     def get_deps_from_poetry_groups(
         self, contents: dict[str, object], groups: list[GroupName]
     ) -> list[PackageName]:
-        """Get dependency names from the dependencies tables of Poetry groups."""
-        poetry_groups = get_groups(contents, "tool.poetry.group")
+        """Get dependency names from Poetry groups and the groups they include."""
+        tables, dep_strings = resolve_poetry_groups(contents, groups)
         dep_names: list[PackageName] = []
-        for group in groups:
-            group_table = poetry_groups.get(canonicalize_name(group))
-            if is_dict_of_objects(group_table) and "dependencies" in group_table:
-                dep_names.extend(
-                    self.get_deps_from_toml_section_keys(
-                        cast(PoetryTypes, group_table["dependencies"]),
-                        POETRY_MARKER_KEYS,
-                    )
+        for table in tables:
+            dep_names.extend(
+                self.get_deps_from_toml_section_keys(
+                    cast(PoetryTypes, table), POETRY_MARKER_KEYS
                 )
-        return dep_names
+            )
+        return dep_names + self.get_deps_from_dep_strings(dep_strings)
 
     def get_deps_from_dep_strings(self, dep_strings: list[str]) -> list[PackageName]:
         """Get dependency names from PEP 508 dependency strings."""
