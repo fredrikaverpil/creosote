@@ -74,7 +74,7 @@ AllSupportedTypes = (
 )
 
 
-TomlFormat = Literal["PEP-621", "PDM", "PEP-735", "Poetry", "pipenv/Pipfile"]
+TomlFormat = Literal["PEP-621", "PDM", "uv", "PEP-735", "Poetry", "pipenv/Pipfile"]
 
 # supported TOML sections; <group> is any group name
 TOML_SECTIONS: dict[str, TomlFormat] = {
@@ -85,6 +85,7 @@ TOML_SECTIONS: dict[str, TomlFormat] = {
     "dependency-groups.<group>": "PEP-735",
     "tool.pdm.dev-dependencies": "PDM",
     "tool.pdm.dev-dependencies.<group>": "PDM",
+    "tool.uv.dev-dependencies": "uv",
     "tool.poetry.dependencies": "Poetry",
     "tool.poetry.dev-dependencies": "Poetry",
     "tool.poetry.group": "Poetry",
@@ -436,7 +437,7 @@ def read_toml_section(
         raise TypeError("Unsupported dependency format.")
     logger.debug(f"Detected {toml_format} toml section in {deps_file}")
     match toml_format:
-        case "PEP-621" | "PDM":
+        case "PEP-621" | "PDM" | "uv":
             section_deps = get_deps_from_pep621_toml(
                 cast(PEP621Types, section_contents)
             )
