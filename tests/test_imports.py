@@ -4,8 +4,8 @@ import pytest
 from loguru import logger
 
 from creosote.imports import (
-    drop_local_imports,
-    get_local_module_names,
+    drop_first_party_imports,
+    get_first_party_module_names,
     parse_code,
     parse_file,
 )
@@ -30,7 +30,7 @@ def test_parse_code_scans_directory_in_sorted_order(
     ]
 
 
-def test_get_local_module_names(tmp_path: Path) -> None:
+def test_get_first_party_module_names(tmp_path: Path) -> None:
     for relative_path in [
         "yaml.py",
         "Click.py",
@@ -46,7 +46,7 @@ def test_get_local_module_names(tmp_path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         _ = path.write_text("")
 
-    result = get_local_module_names(tmp_path)
+    result = get_first_party_module_names(tmp_path)
 
     assert result == {"Click", "tests", "yaml"}
 
@@ -58,7 +58,7 @@ def test_get_local_module_names(tmp_path: Path) -> None:
             [ImportInfo(module=(), name=("requests",))],
             [ImportInfo(module=(), name=("requests",))],
             [],
-            id="no local imports",
+            id="no first-party imports",
         ),
         pytest.param(
             [
@@ -75,11 +75,11 @@ def test_get_local_module_names(tmp_path: Path) -> None:
                 ImportInfo(module=(), name=("yaml",)),
                 ImportInfo(module=("mypkg", "sub"), name=("x",)),
             ],
-            id="local module and package, by import and from-import",
+            id="first-party module and package, by import and from-import",
         ),
     ],
 )
-def test_drop_local_imports(
+def test_drop_first_party_imports(
     tmp_path: Path,
     caplog: pytest.LogCaptureFixture,
     imports: list[ImportInfo],
@@ -94,7 +94,7 @@ def test_drop_local_imports(
     _ = (tmp_path / "mypkg" / "__init__.py").write_text("")
 
     # act
-    got = drop_local_imports(imports, tmp_path)
+    got = drop_first_party_imports(imports, tmp_path)
 
     # assert
     assert (got, caplog.messages) == (

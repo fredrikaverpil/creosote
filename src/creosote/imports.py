@@ -74,7 +74,7 @@ def parse_file(path: str) -> ParsedCode:
     return parsed
 
 
-def get_local_module_names(root: Path) -> set[str]:
+def get_first_party_module_names(root: Path) -> set[str]:
     """Return the names of the project's own top-level modules in root.
 
     Root is a project folder, such as the folder of the deps file. Its
@@ -89,22 +89,24 @@ def get_local_module_names(root: Path) -> set[str]:
     return modules | packages
 
 
-def drop_local_imports(imports: list[ImportInfo], root: Path) -> list[ImportInfo]:
+def drop_first_party_imports(imports: list[ImportInfo], root: Path) -> list[ImportInfo]:
     """Return the imports without those of the project's own modules in root.
 
-    An import is local when its top-level name is a module or regular
-    package in root (see get_local_module_names), not when it sits inside a
-    function. E.g. with root/yaml.py, `import yaml` loads that file, not
-    PyYAML, so it cannot count as a use of a dependency. The dropped imports
-    are logged at debug level.
+    An import is first-party when its top-level name is a module or regular
+    package in root (see get_first_party_module_names). E.g. with
+    root/yaml.py, `import yaml` loads that file, not PyYAML, so it cannot
+    count as a use of a dependency. The dropped imports are logged at debug
+    level.
     """
-    local_names = get_local_module_names(root)
-    local_imports = [i for i in imports if (i.module or i.name)[0] in local_names]
-    if local_imports:
+    first_party_names = get_first_party_module_names(root)
+    first_party_imports = [
+        i for i in imports if (i.module or i.name)[0] in first_party_names
+    ]
+    if first_party_imports:
         logger.debug(f"Imports of local modules in {root}, matching no dependency:")
-        for imp in local_imports:
+        for imp in first_party_imports:
             logger.debug(f"- {imp}")
-    return [i for i in imports if (i.module or i.name)[0] not in local_names]
+    return [i for i in imports if (i.module or i.name)[0] not in first_party_names]
 
 
 def parse_code(

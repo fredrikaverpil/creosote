@@ -7,7 +7,7 @@ from loguru import logger
 from creosote import dependencies, excludes, formatters, models, resolvers
 from creosote.__about__ import __version__
 from creosote.config import Config, Features, parse_args
-from creosote.imports import drop_local_imports, parse_code
+from creosote.imports import drop_first_party_imports, parse_code
 from creosote.result import Result
 from creosote.venv import (
     find_dist_infos,
@@ -68,7 +68,7 @@ def run(args: Config) -> Result:
         warn_newer_venvs(args.venvs)
 
     # Drop imports of the project's own modules, next to the deps file
-    imports = drop_local_imports(parsed.imports, Path(args.deps_file).parent)
+    imports = drop_first_party_imports(parsed.imports, Path(args.deps_file).parent)
 
     # Read dependencies from pyproject.toml or requirements.txt
     exclude_deps = [models.DepName(d) for d in args.exclude_deps]
