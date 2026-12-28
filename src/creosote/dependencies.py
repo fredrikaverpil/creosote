@@ -1,5 +1,4 @@
 import tomllib
-from collections.abc import Mapping
 from typing import Literal, TypeGuard, assert_never, cast
 
 from loguru import logger
@@ -22,7 +21,6 @@ PEP735Include = dict[str, GroupName]
 PEP735Type1 = dict[GroupName, list[PackageName]]
 PEP735Type2 = dict[GroupName, list[PEP735Include | str]]
 PEP735Type3 = list[PEP735Include | str]
-PEP735Types = PEP735Type1 | PEP735Type2 | PEP735Type3
 # Keys Creosote reads: POETRY_MARKER_KEYS; all keys:
 # https://github.com/python-poetry/poetry-core/blob/main/src/poetry/core/json/schemas/poetry-schema.json
 PoetryTable = dict[str, object]
@@ -149,31 +147,24 @@ def split_poetry_group(group: object) -> tuple[list[object], list[GroupName]]:
     return tables, includes
 
 
-def get_pep735_entries(group: object) -> list[str | PEP735Include]:
-    """Return the dependency strings and includes of a PEP 735 group, in order.
+def split_pep735_group(group: object) -> tuple[list[str], list[GroupName]]:
+    """Return the dependency strings of a PEP 735 group and the groups it includes.
 
     Other entries, and a group that is not a list, are skipped.
     """
+    dep_strings: list[str] = []
+    includes: list[GroupName] = []
     if not isinstance(group, list):
-        return []
-    entries: list[str | PEP735Include] = []
-    for item in cast(list[object], group):
-        if isinstance(item, str):
-            entries.append(item)
+        return dep_strings, includes
+    for entry in cast(list[object], group):
+        if isinstance(entry, str):
+            dep_strings.append(entry)
         elif (
-            is_dict_of_objects(item)
-            and item.keys() == {"include-group"}
-            and isinstance(item["include-group"], str)
+            is_dict_of_objects(entry)
+            and entry.keys() == {"include-group"}
+            and isinstance(include := entry["include-group"], str)
         ):
-            entries.append(cast(PEP735Include, item))
-    return entries
-
-
-def split_pep735_group(group: object) -> tuple[list[str], list[GroupName]]:
-    """Return the dependency strings of a PEP 735 group and the groups it includes."""
-    entries = get_pep735_entries(group)
-    dep_strings = [e for e in entries if isinstance(e, str)]
-    includes = [e["include-group"] for e in entries if not isinstance(e, str)]
+            includes.append(include)
     return dep_strings, includes
 
 
@@ -209,41 +200,45 @@ def resolve_poetry_groups(
     return tables, dep_strings
 
 
-def get_pep735_dep_strings(
-    dependency_groups: Mapping[str, object], group: GroupName
-) -> list[str]:
-    """Return the dependency strings of a PEP 735 group and the groups it includes.
+def find_pep735_groups(contents: dict[str, object], section: str) -> list[GroupName]:
+    """Return the PEP 735 groups a section names.
 
-    Entries that are neither a string nor an include, and groups that are
-    missing or not a list, are skipped.
+    dependency-groups names every group, dependency-groups.<name> one.
     """
-    groups = {canonicalize_name(name): v for name, v in dependency_groups.items()}
+    if section == "dependency-groups":
+        return list(get_groups(contents, "dependency-groups"))
+    return [section.removeprefix("dependency-groups.")]
+
+
+def get_pep735_dep_strings(
+    contents: dict[str, object], groups: list[GroupName]
+) -> list[str]:
+    """Return the dependency strings of PEP 735 groups and the groups they include.
+
+    Each group is read once. Entries that are neither a string nor an
+    include, and groups that are missing or not a list, are skipped.
+    """
+    pep735_groups = get_groups(contents, "dependency-groups")
+    dep_strings: list[str] = []
     visited: set[str] = set()
 
-    def walk(name: str) -> list[str]:
+    def walk(name: str) -> None:
         name = canonicalize_name(name)
         if name in visited:
-            return []
+            return
         visited.add(name)
-        dep_strings: list[str] = []
-        for entry in get_pep735_entries(groups.get(name)):
-            if isinstance(entry, str):
-                dep_strings.append(entry)
-            else:
-                dep_strings.extend(walk(entry["include-group"]))
-        return dep_strings
+        group_dep_strings, includes = split_pep735_group(pep735_groups.get(name))
+        dep_strings.extend(group_dep_strings)
+        for include in includes:
+            walk(include)
 
-    return walk(group)
+    for group in groups:
+        walk(group)
+    return dep_strings
 
 
 def is_list_type(var: AllSupportedTypes) -> TypeGuard[PEP621Type1]:
     return isinstance(var, list)
-
-
-def is_dict_of_lists(
-    var: AllSupportedTypes,
-) -> TypeGuard[PEP621Type2 | PEP735Type1 | PEP735Type2 | PoetryType4]:
-    return isinstance(var, dict) and all(isinstance(v, list) for v in var.values())
 
 
 def is_pep621_dict_of_lists(
@@ -362,40 +357,11 @@ class DependencyReader:
 
         return self.get_deps_from_dep_strings(dep_strings)
 
-    def get_deps_from_pep735_toml(
-        self, section_contents: PEP735Types
+    def get_deps_from_pep735_groups(
+        self, contents: dict[str, object], groups: list[GroupName]
     ) -> list[PackageName]:
-        """Get dependency names from toml file using the PEP735 spec.
-
-        The dependency strings are expected to follow PEP508.
-        """
-
-        dep_strings: list[str] = []
-        if is_list_type(section_contents):
-            for item in section_contents:
-                if type(item) is not str:
-                    logger.debug(f"Skipping non-string entry: {item}")
-                    continue
-                dep_strings.append(item)
-        elif is_dict_of_lists(section_contents):
-            for _, dep_string_list in section_contents.items():
-                for dep_string in dep_string_list:
-                    if type(dep_string) is not str:
-                        logger.debug(f"Skipping non-string entry: {dep_string}")
-                        continue
-                    dep_strings.append(dep_string)
-        else:
-            raise TypeError("Unexpected dependency format, list expected.")
-
-        return self.get_deps_from_dep_strings(dep_strings)
-
-    def get_deps_from_pep735_group(
-        self, dependency_groups: PEP735Type2, group: GroupName
-    ) -> list[PackageName]:
-        """Get dependency names from a PEP 735 group and the groups it includes."""
-        return self.get_deps_from_dep_strings(
-            get_pep735_dep_strings(dependency_groups, group)
-        )
+        """Get dependency names from PEP 735 groups and the groups they include."""
+        return self.get_deps_from_dep_strings(get_pep735_dep_strings(contents, groups))
 
     def get_deps_from_poetry_groups(
         self, contents: dict[str, object], groups: list[GroupName]
@@ -501,14 +467,9 @@ class DependencyReader:
                 groups := find_poetry_groups(contents, section)
             ) is not None:
                 section_dep_names = self.get_deps_from_poetry_groups(contents, groups)
-            case "PEP-735" if section.startswith("dependency-groups."):
-                section_dep_names = self.get_deps_from_pep735_group(
-                    cast(PEP735Type2, contents["dependency-groups"]),
-                    section.removeprefix("dependency-groups."),
-                )
             case "PEP-735":
-                section_dep_names = self.get_deps_from_pep735_toml(
-                    cast(PEP735Types, section_contents)
+                section_dep_names = self.get_deps_from_pep735_groups(
+                    contents, find_pep735_groups(contents, section)
                 )
             case "Poetry":
                 section_dep_names = self.get_deps_from_toml_section_keys(
