@@ -16,6 +16,22 @@ from creosote.venv import (
 )
 
 
+def get_deps_to_scan(
+    all_dep_names: list[str],
+    dependency_names: list[str],
+    exclude_deps: list[models.DepName],
+) -> list[str]:
+    """Return the deps to scan for imports, in declared order.
+
+    These are dependency_names, and the excluded deps among all_dep_names:
+    whether an excluded dep is imported tells if its exclude is redundant.
+    """
+    excluded = set(exclude_deps)
+    excluded_direct_deps = [d for d in all_dep_names if models.DepName(d) in excluded]
+    scanned = {*dependency_names, *excluded_direct_deps}
+    return [d for d in all_dep_names if d in scanned]
+
+
 def main(args_: Sequence[str] | None = None) -> int:
     args = parse_args(args_)
     formatters.configure_logger(verbose=args.verbose, format_=args.format)
@@ -70,15 +86,14 @@ def main(args_: Sequence[str] | None = None) -> int:
     )
 
     # Resolve
-    all_dep_names = deps_reader.read_all() if args.exclude_deps else dependency_names
+    all_dep_names = deps_reader.read_all()
     declared = [models.DepName(d) for d in all_dep_names]
     excluded = set(exclude_deps)
-    excluded_direct_deps = [d.given for d in declared if d in excluded]
-    scanned = {*dependency_names, *excluded_direct_deps}
-    deps_to_scan_for = [d for d in all_dep_names if d in scanned]
     deps_resolver = resolvers.DepsResolver(
         imports=imports,
-        dependency_names=deps_to_scan_for,
+        dependency_names=get_deps_to_scan(
+            all_dep_names, dependency_names, exclude_deps
+        ),
         dist_infos=[d for infos in dist_infos.values() for d in infos],
     )
     all_unused = deps_resolver.resolve_unused_dependency_names()

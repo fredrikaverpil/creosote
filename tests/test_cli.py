@@ -3,6 +3,76 @@ from pathlib import Path
 import pytest
 
 from creosote import cli
+from creosote.models import DepName
+
+
+@pytest.mark.parametrize(
+    ["all_dep_names", "dependency_names", "exclude_deps", "want"],
+    [
+        pytest.param(
+            ["requests", "loguru"],
+            ["requests", "loguru"],
+            [],
+            ["requests", "loguru"],
+            id="no excludes",
+        ),
+        pytest.param(
+            ["requests", "pywin32"],
+            ["requests"],
+            [],
+            ["requests"],
+            id="skipped dep is not scanned",
+        ),
+        pytest.param(
+            ["loguru", "requests", "yolo"],
+            ["loguru", "requests"],
+            ["yolo"],
+            ["loguru", "requests", "yolo"],
+            id="excluded declared dep is scanned, in declared order",
+        ),
+        pytest.param(
+            ["yolo", "requests"],
+            ["requests"],
+            ["yolo"],
+            ["yolo", "requests"],
+            id="excluded dep first in declared order",
+        ),
+        pytest.param(
+            ["requests"],
+            ["requests"],
+            ["toml"],
+            ["requests"],
+            id="excluded undeclared dep is not scanned",
+        ),
+        pytest.param(
+            ["PyYAML", "requests"],
+            ["requests"],
+            ["pyyaml"],
+            ["PyYAML", "requests"],
+            id="excluded dep with different case, as declared",
+        ),
+        pytest.param(
+            ["requests", "pywin32"],
+            ["requests"],
+            ["pywin32"],
+            ["requests", "pywin32"],
+            id="excluded skipped dep is scanned",
+        ),
+    ],
+)
+def test_get_deps_to_scan(
+    all_dep_names: list[str],
+    dependency_names: list[str],
+    exclude_deps: list[str],
+    want: list[str],
+) -> None:
+    # act
+    got = cli.get_deps_to_scan(
+        all_dep_names, dependency_names, [DepName(n) for n in exclude_deps]
+    )
+
+    # assert
+    assert got == want
 
 
 @pytest.mark.parametrize(
