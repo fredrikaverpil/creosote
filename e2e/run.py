@@ -159,7 +159,7 @@ def cross_check(project: Project, result: dict[str, Any]) -> list[str]:
         if name in skip or name not in installed:
             continue
         files = importers.get(name, [])
-        if bool(files) == (given in result["unused"]):
+        if bool(files) == (given in result["unused_deps"]):
             state = f"imported in {files[0]}" if files else "not imported"
             problems.append(f"{given}: Creosote and probe disagree ({state})")
     return problems

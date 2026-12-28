@@ -36,13 +36,13 @@ def print_results(result: Result) -> None:
     if result.config.format == "json":
         print(json.dumps(dataclasses.asdict(result), indent=2))
         return
-    if result.unused:
+    if result.unused_deps:
         if result.config.format == "porcelain":
-            print("\n".join(result.unused))
+            print("\n".join(result.unused_deps))
         else:
             logger.error(
                 "Oh no, bloated venv! 🤢 🪣\n"
-                + f"Unused dependencies found: {', '.join(result.unused)}"
+                + f"Unused dependencies found: {', '.join(result.unused_deps)}"
             )
     else:
         logger.info("No unused dependencies found! ✨")

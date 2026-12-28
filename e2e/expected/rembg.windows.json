@@ -651,15 +651,15 @@
     }
   ],
   "unparsable_sources": [],
-  "skipped": [
+  "marked_deps_not_installed": [
     "onnxruntime-gpu",
     "onnxruntime-rocm"
   ],
-  "excluded_and_not_installed": [
+  "excluded_deps_not_installed": [
     "python-multipart"
   ],
   "redundant_excludes": [],
-  "unused": [
+  "unused_deps": [
     "bandit",
     "black",
     "flake8",
@@ -669,6 +669,5 @@
     "pytest",
     "sniffio"
   ],
-  "failed_features": [],
-  "exit_code": 1
+  "failed_features": []
 }

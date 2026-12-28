@@ -886,13 +886,12 @@
     }
   ],
   "unparsable_sources": [],
-  "skipped": [],
-  "excluded_and_not_installed": [],
+  "marked_deps_not_installed": [],
+  "excluded_deps_not_installed": [],
   "redundant_excludes": [],
-  "unused": [
+  "unused_deps": [
     "distro",
     "sniffio"
   ],
-  "failed_features": [],
-  "exit_code": 1
+  "failed_features": []
 }

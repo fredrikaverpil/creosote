@@ -847,7 +847,7 @@
     }
   ],
   "unparsable_sources": [],
-  "skipped": [
+  "marked_deps_not_installed": [
     "tree-sitter",
     "tree-sitter-bash",
     "tree-sitter-css",
@@ -865,11 +865,10 @@
     "tree-sitter-xml",
     "tree-sitter-yaml"
   ],
-  "excluded_and_not_installed": [],
+  "excluded_deps_not_installed": [],
   "redundant_excludes": [],
-  "unused": [
+  "unused_deps": [
     "mdit-py-plugins"
   ],
-  "failed_features": [],
-  "exit_code": 1
+  "failed_features": []
 }

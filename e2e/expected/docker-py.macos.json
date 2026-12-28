@@ -82,12 +82,11 @@
     }
   ],
   "unparsable_sources": [],
-  "skipped": [
+  "marked_deps_not_installed": [
     "pywin32"
   ],
-  "excluded_and_not_installed": [],
+  "excluded_deps_not_installed": [],
   "redundant_excludes": [],
-  "unused": [],
-  "failed_features": [],
-  "exit_code": 0
+  "unused_deps": [],
+  "failed_features": []
 }
