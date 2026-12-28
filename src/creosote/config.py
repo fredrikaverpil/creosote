@@ -264,10 +264,6 @@ def find_deps_file_error(config: Config) -> str | None:
         for section in config.sections:
             if not dependencies.is_supported_section(section):
                 return f"unsupported section: {section}"
-            if error := dependencies.find_dependency_group_error(
-                config.deps_file, section
-            ):
-                return error
     elif not dependencies.is_requirements_deps_file(config.deps_file):
         return f"unsupported deps file: {config.deps_file}"
     return None
