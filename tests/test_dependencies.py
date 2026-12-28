@@ -4,7 +4,11 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
-from creosote.dependencies import DependencyReader, get_dotted
+from creosote.dependencies import (
+    DependencyReader,
+    find_dependency_group_error,
+    get_dotted,
+)
 from creosote.models import DepName
 
 
@@ -308,6 +312,24 @@ def test_read_toml_poetry(
             (["pytest", "tox"], []),
             id="cyclic includes",
         ),
+        pytest.param(
+            "dependency-groups.dev",
+            "[tool.poetry.group.dev]\ninclude-groups = ['test']\n\n"
+            + "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[dependency-groups]\ndev = ['black']\n",
+            # BUG: want (["black", "pytest"], []): the group's Poetry table
+            # and its includes
+            (["black"], []),
+            id="dependency group of a Poetry project",
+        ),
+        pytest.param(
+            "dependency-groups",
+            "[tool.poetry.group.dev.dependencies]\ntox = '*'\n\n"
+            + "[dependency-groups]\ndev = ['black']\n",
+            # BUG: want (["black", "tox"], []): the groups' Poetry tables
+            (["black"], []),
+            id="dependency groups of a Poetry project",
+        ),
     ],
 )
 def test_read_toml_poetry_group(
@@ -333,6 +355,39 @@ def test_read_toml_poetry_group(
 
     # assert
     assert (dependencies, caplog.messages) == want
+
+
+@pytest.mark.parametrize(
+    ["contents", "want"],
+    [
+        pytest.param(
+            "[dependency-groups]\ndev = [{include-group = 'missing'}]\n",
+            "invalid include in dependency-groups.dev: "
+            + "Dependency group 'missing' not found",
+            id="include of a missing group",
+        ),
+        pytest.param(
+            "[tool.poetry.group.test.dependencies]\npytest = '*'\n\n"
+            + "[dependency-groups]\ndev = [{include-group = 'test'}]\n",
+            # BUG: want None: Poetry reads test from [tool.poetry.group]
+            "invalid include in dependency-groups.dev: "
+            + "Dependency group 'test' not found",
+            id="include of a Poetry group",
+        ),
+    ],
+)
+def test_find_dependency_group_error(
+    tmp_path: Path, contents: str, want: str | None
+) -> None:
+    # arrange
+    deps_file = tmp_path / "pyproject.toml"
+    _ = deps_file.write_text(contents)
+
+    # act
+    got = find_dependency_group_error(str(deps_file), "dependency-groups.dev")
+
+    # assert
+    assert got == want
 
 
 @pytest.mark.parametrize(
