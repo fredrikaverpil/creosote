@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
-from creosote.models import DepName
+from creosote.models import DeclaredDep, DepName
 from creosote.venv import (
     find_dist_infos,
     get_marked_deps_which_are_not_installed,
@@ -435,15 +435,26 @@ def test_import_names_from_record_lines_pth_dirs(
 
 
 @pytest.mark.parametrize(
-    ["installed", "marked_deps", "want"],
+    ["installed", "declared_deps", "want"],
     [
-        pytest.param([], [], [], id="no marked deps"),
         pytest.param(
-            ["pywin32"], ["pywin32", "pyobjc"], ["pyobjc"], id="one not installed"
+            [],
+            [DeclaredDep(DepName("requests"), marked=False)],
+            [],
+            id="no marked deps",
+        ),
+        pytest.param(
+            ["pywin32"],
+            [
+                DeclaredDep(DepName("pywin32"), marked=True),
+                DeclaredDep(DepName("pyobjc"), marked=True),
+            ],
+            [DepName("pyobjc")],
+            id="one not installed",
         ),
         pytest.param(
             ["typing_extensions"],
-            ["typing-extensions"],
+            [DeclaredDep(DepName("typing-extensions"), marked=True)],
             [],
             id="installed with underscored folder name",
         ),
@@ -452,8 +463,8 @@ def test_import_names_from_record_lines_pth_dirs(
 def test_get_marked_deps_which_are_not_installed(
     tmp_path: Path,
     installed: list[str],
-    marked_deps: list[str],
-    want: list[str],
+    declared_deps: list[DeclaredDep],
+    want: list[DepName],
 ) -> None:
     # arrange
     site_packages = tmp_path / "venv" / "site-packages"
@@ -463,7 +474,7 @@ def test_get_marked_deps_which_are_not_installed(
 
     # act
     got = get_marked_deps_which_are_not_installed(
-        marked_deps=marked_deps,
+        declared_deps=declared_deps,
         dist_infos={"venv": find_dist_infos(str(tmp_path / "venv"))},
     )
 

@@ -264,7 +264,7 @@ def test_resolve_modules_in_namespace_package(
         pytest.param("top_level.txt", "{}", id="top_level.txt"),
     ],
 )
-def test_resolve_unused_dependency_names_across_venvs(
+def test_resolve_unused_dependencies_across_venvs(
     tmp_path: Path,
     metadata_file: str,
     contents_format: str,
@@ -280,14 +280,14 @@ def test_resolve_unused_dependency_names_across_venvs(
         _ = (dist_info / metadata_file).write_text(contents_format.format(import_name))
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name(name) for _, _, name in installs],
-        dependency_names=["PyYAML", "fake-dist"],
+        dependency_names=[DepName("PyYAML"), DepName("fake-dist")],
         dist_infos=[
             d for venv, _, _ in installs for d in find_dist_infos(str(tmp_path / venv))
         ],
     )
 
     # act
-    got = resolver.resolve_unused_dependency_names()
+    got = [d.name.given for d in resolver.resolve_unused_dependencies()]
 
     # assert
     assert got == []
@@ -313,7 +313,7 @@ def test_resolve_unused_dependency_names_across_venvs(
         ),
     ],
 )
-def test_resolve_unused_dependency_names_record_and_top_level(
+def test_resolve_unused_dependencies_record_and_top_level(
     tmp_path: Path,
     record: list[str],
     top_level: list[str],
@@ -326,12 +326,12 @@ def test_resolve_unused_dependency_names_record_and_top_level(
     _ = (dist_info / "top_level.txt").write_text("\n".join(top_level))
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name("bar")],
-        dependency_names=["foo"],
+        dependency_names=[DepName("foo")],
         dist_infos=find_dist_infos(str(tmp_path)),
     )
 
     # act
-    got = resolver.resolve_unused_dependency_names()
+    got = [d.name.given for d in resolver.resolve_unused_dependencies()]
 
     # assert
     assert got == want_unused
@@ -344,7 +344,7 @@ def test_resolve_unused_dependency_names_record_and_top_level(
         pytest.param("site-packages", ".", [], id="site-packages as cwd"),
     ],
 )
-def test_resolve_unused_dependency_names_relative_venv(
+def test_resolve_unused_dependencies_relative_venv(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     cwd: str,
@@ -358,12 +358,12 @@ def test_resolve_unused_dependency_names_relative_venv(
     monkeypatch.chdir(tmp_path / cwd)
     resolver = DepsResolver(
         imports=[ImportInfo.from_module_name("bar")],
-        dependency_names=["foo"],
+        dependency_names=[DepName("foo")],
         dist_infos=find_dist_infos(venv),
     )
 
     # act
-    got = resolver.resolve_unused_dependency_names()
+    got = [d.name.given for d in resolver.resolve_unused_dependencies()]
 
     # assert
     assert got == want_unused

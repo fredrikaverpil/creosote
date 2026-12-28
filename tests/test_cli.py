@@ -3,70 +3,6 @@ from pathlib import Path
 import pytest
 
 from creosote import cli
-from creosote.models import DepName
-
-
-@pytest.mark.parametrize(
-    ["all_dep_names", "dependency_names", "exclude_deps", "want"],
-    [
-        pytest.param(
-            ["requests", "loguru"],
-            ["requests", "loguru"],
-            [],
-            ["requests", "loguru"],
-            id="no excludes",
-        ),
-        pytest.param(
-            ["requests", "pywin32"],
-            ["requests"],
-            [],
-            ["requests"],
-            id="skipped dep is not scanned",
-        ),
-        pytest.param(
-            ["loguru", "requests", "yolo"],
-            ["loguru", "requests"],
-            ["yolo"],
-            ["loguru", "requests", "yolo"],
-            id="excluded declared dep is scanned, in declared order",
-        ),
-        pytest.param(
-            ["yolo", "requests"],
-            ["requests"],
-            ["yolo"],
-            ["yolo", "requests"],
-            id="excluded dep first in declared order",
-        ),
-        pytest.param(
-            ["requests"],
-            ["requests"],
-            ["toml"],
-            ["requests"],
-            id="excluded undeclared dep is not scanned",
-        ),
-        pytest.param(
-            ["PyYAML", "requests"],
-            ["requests"],
-            ["pyyaml"],
-            ["PyYAML", "requests"],
-            id="excluded dep with different case, as declared",
-        ),
-    ],
-)
-def test_get_deps_to_scan(
-    all_dep_names: list[str],
-    dependency_names: list[str],
-    exclude_deps: list[str],
-    want: list[str],
-) -> None:
-    # act
-    got = cli.get_deps_to_scan(
-        all_dep_names, dependency_names, {DepName(n) for n in exclude_deps}
-    )
-
-    # assert
-    assert got == want
-
 
 NOT_INSTALLED = "fail-excluded-and-not-installed: excluded dependencies not installed"
 REDUNDANT = "fail-redundant-excludes: redundant exclusions found"
@@ -186,3 +122,37 @@ def test_main_invalid_configuration(
 
     # assert
     assert (code, errors) == want
+
+
+def test_main_python_is_not_a_dependency(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # arrange
+    _ = (tmp_path / "pyproject.toml").write_text(
+        '[tool.poetry.dependencies]\npython = "^3.11"\n'
+    )
+    (tmp_path / "src").mkdir()
+    (tmp_path / ".venv").mkdir()
+    monkeypatch.chdir(tmp_path)
+    args = [
+        *["--venv", ".venv", "--path", "src", "--format", "no-color"],
+        *["--section", "tool.poetry.dependencies", "--exclude-dep", "python"],
+        *["--use-feature", "fail-excluded-and-not-installed"],
+        *["--use-feature", "fail-redundant-excludes"],
+    ]
+
+    # act
+    exit_code = cli.main(args)
+
+    # assert
+    assert (exit_code, capsys.readouterr().err.splitlines()) == (
+        0,
+        [
+            "Feature(s) enabled: fail-excluded-and-not-installed, "
+            + "fail-redundant-excludes",
+            "Found dependencies in pyproject.toml: ",
+            "No unused dependencies found! ✨",
+        ],
+    )

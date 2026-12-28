@@ -15,7 +15,7 @@ class DepsResolver:
     def __init__(
         self,
         imports: list[ImportInfo],
-        dependency_names: list[str],
+        dependency_names: list[DepName],
         dist_infos: list[tuple[DepName, Path]],
     ):
         # full import path -> imports with exactly that path / starting with it
@@ -32,7 +32,7 @@ class DepsResolver:
             for i in range(1, len(full) + 1):
                 self.imports_by_prefix[full[:i]].append(imp)
         self.dependencies: list[DependencyInfo] = [
-            DependencyInfo(name=DepName(dep)) for dep in dependency_names
+            DependencyInfo(name=name) for name in dependency_names
         ]
         # dependency name from the dist-info folder -> dist-info folders
         self.dist_info_dirs: defaultdict[DepName, list[Path]] = defaultdict(list)
@@ -162,10 +162,10 @@ class DepsResolver:
             if not dep_info.associated_imports
         ]
 
-    def resolve_unused_dependency_names(self) -> list[str]:
+    def resolve_unused_dependencies(self) -> list[DependencyInfo]:
+        """Find the import names of the dependencies, and return the unused ones."""
         self.populate_dependency_info()
         self.resolve()
-        unused_deps = self.get_unused_dependencies()
 
         logger.debug(
             "Dependencies with populated 'associated_import' attribute are used in "
@@ -174,8 +174,4 @@ class DepsResolver:
         for dep_info in self.dependencies:
             logger.debug(f"- {dep_info}")
 
-        unused_dependency_names = sorted(
-            [dep_info.name.given for dep_info in unused_deps]
-        )
-
-        return unused_dependency_names
+        return self.get_unused_dependencies()
