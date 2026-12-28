@@ -5,7 +5,7 @@ import pytest
 from loguru import logger
 
 from creosote.django_settings import parse_django_settings
-from creosote.models import ParsedCode, UnparsableSource
+from creosote.models import ImportInfo, ParsedCode, UnparsableSource
 
 
 @pytest.mark.parametrize(
@@ -266,10 +266,11 @@ def test_parse_django_settings_not_utf8(tmp_path: Path) -> None:
         encoding="latin-1",
     )
 
-    # act, assert
-    # BUG: should read the file and find the module `a`
-    with pytest.raises(UnicodeDecodeError):
-        _ = parse_django_settings(settings_file)
+    # act
+    parsed = parse_django_settings(settings_file)
+
+    # assert
+    assert parsed == ParsedCode(imports=[ImportInfo.from_module_name("a")])
 
 
 def test_parse_django_settings_no_apps_found_warning(
