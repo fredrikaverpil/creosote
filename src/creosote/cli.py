@@ -32,6 +32,28 @@ def get_deps_to_scan(
     return [d for d in all_dep_names if d in scanned]
 
 
+def get_failed_features(
+    features: list[str],
+    excluded_deps_and_not_installed: list[str],
+    redundant_excludes: list[str],
+) -> list[str]:
+    """Return the enabled features that fail the run, each with why."""
+    failed_features: list[str] = []
+    if (
+        excluded_deps_and_not_installed
+        and Features.FAIL_EXCLUDED_AND_NOT_INSTALLED in features
+    ):
+        failed_features.append(
+            f"{Features.FAIL_EXCLUDED_AND_NOT_INSTALLED}: "
+            + "excluded dependencies not installed"
+        )
+    if redundant_excludes and Features.FAIL_REDUNDANT_EXCLUDES in features:
+        failed_features.append(
+            f"{Features.FAIL_REDUNDANT_EXCLUDES}: redundant exclusions found"
+        )
+    return failed_features
+
+
 def main(args_: Sequence[str] | None = None) -> int:
     args = parse_args(args_)
     formatters.configure_logger(verbose=args.verbose, format_=args.format)
@@ -119,16 +141,9 @@ def main(args_: Sequence[str] | None = None) -> int:
     )
 
     # Name the features that fail the run
-    failed_features: list[str] = []
-    if excluded_deps_and_not_installed and fail_not_installed:
-        failed_features.append(
-            f"{Features.FAIL_EXCLUDED_AND_NOT_INSTALLED}: "
-            + "excluded dependencies not installed"
-        )
-    if redundant_excludes and fail_redundant:
-        failed_features.append(
-            f"{Features.FAIL_REDUNDANT_EXCLUDES}: redundant exclusions found"
-        )
+    failed_features = get_failed_features(
+        args.features, excluded_deps_and_not_installed, redundant_excludes
+    )
     for failed_feature in failed_features:
         logger.error(f"Failing due to {failed_feature}")
 

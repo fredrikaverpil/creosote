@@ -75,6 +75,57 @@ def test_get_deps_to_scan(
     assert got == want
 
 
+NOT_INSTALLED = "fail-excluded-and-not-installed: excluded dependencies not installed"
+REDUNDANT = "fail-redundant-excludes: redundant exclusions found"
+
+
+@pytest.mark.parametrize(
+    ["features", "not_installed", "redundant", "want"],
+    [
+        pytest.param([], ["yolo"], ["toml"], [], id="no features"),
+        pytest.param(
+            ["fail-excluded-and-not-installed", "fail-redundant-excludes"],
+            [],
+            [],
+            [],
+            id="features, nothing found",
+        ),
+        pytest.param(
+            ["fail-excluded-and-not-installed"],
+            ["yolo"],
+            ["toml"],
+            [NOT_INSTALLED],
+            id="excluded and not installed",
+        ),
+        pytest.param(
+            ["fail-redundant-excludes"],
+            ["yolo"],
+            ["toml"],
+            [REDUNDANT],
+            id="redundant excludes",
+        ),
+        pytest.param(
+            ["fail-redundant-excludes", "fail-excluded-and-not-installed"],
+            ["yolo"],
+            ["toml"],
+            [NOT_INSTALLED, REDUNDANT],
+            id="both, in fixed order",
+        ),
+    ],
+)
+def test_get_failed_features(
+    features: list[str],
+    not_installed: list[str],
+    redundant: list[str],
+    want: list[str],
+) -> None:
+    # act
+    got = cli.get_failed_features(features, not_installed, redundant)
+
+    # assert
+    assert got == want
+
+
 @pytest.mark.parametrize(
     ["args", "want"],
     [
