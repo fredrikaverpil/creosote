@@ -118,7 +118,6 @@ def run(args: Config) -> Result:
 
     # Resolve
     all_dep_names = deps_reader.read_all()
-    declared = [models.DepName(d) for d in all_dep_names]
     excluded = set(exclude_deps)
     deps_resolver = resolvers.DepsResolver(
         imports=imports,
@@ -134,7 +133,7 @@ def run(args: Config) -> Result:
     # Check for redundant excludes (experimental feature)
     redundant_excludes = (
         excludes.get_redundant_excludes(
-            all_dep_names=set(declared),
+            all_dep_names={models.DepName(d) for d in all_dep_names},
             unused_dep_names=set(unused),
             exclude_deps=checked_exclude_deps,
             deps_file=args.deps_file,
