@@ -3,7 +3,12 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
-from creosote.imports import get_local_module_names, parse_code, parse_file
+from creosote.imports import (
+    drop_local_imports,
+    get_local_module_names,
+    parse_code,
+    parse_file,
+)
 from creosote.models import ImportInfo, ParsedCode, UnparsableSource
 from tests.fixtures.notebook import code_cell, write_notebook
 
@@ -44,6 +49,63 @@ def test_get_local_module_names(tmp_path: Path) -> None:
     result = get_local_module_names(tmp_path)
 
     assert result == {"Click", "tests", "yaml"}
+
+
+@pytest.mark.parametrize(
+    ["imports", "want", "want_dropped"],
+    [
+        pytest.param(
+            [ImportInfo(module=(), name=("requests",))],
+            [ImportInfo(module=(), name=("requests",))],
+            [],
+            id="no local imports",
+        ),
+        pytest.param(
+            [
+                ImportInfo(module=(), name=("yaml",)),
+                ImportInfo(module=(), name=("requests",)),
+                ImportInfo(module=("mypkg", "sub"), name=("x",)),
+                ImportInfo(module=("requests",), name=("mypkg",)),
+            ],
+            [
+                ImportInfo(module=(), name=("requests",)),
+                ImportInfo(module=("requests",), name=("mypkg",)),
+            ],
+            [
+                ImportInfo(module=(), name=("yaml",)),
+                ImportInfo(module=("mypkg", "sub"), name=("x",)),
+            ],
+            id="local module and package, by import and from-import",
+        ),
+    ],
+)
+def test_drop_local_imports(
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    imports: list[ImportInfo],
+    want: list[ImportInfo],
+    want_dropped: list[ImportInfo],
+) -> None:
+    # arrange
+    logger.remove()
+    _ = logger.add(caplog.handler, format="{message}")
+    _ = (tmp_path / "yaml.py").write_text("")
+    (tmp_path / "mypkg").mkdir()
+    _ = (tmp_path / "mypkg" / "__init__.py").write_text("")
+
+    # act
+    got = drop_local_imports(imports, tmp_path)
+
+    # assert
+    assert (got, caplog.messages) == (
+        want,
+        [
+            f"Imports of local modules in {tmp_path}, matching no dependency:",
+            *(f"- {imp}" for imp in want_dropped),
+        ]
+        if want_dropped
+        else [],
+    )
 
 
 def test_parse_code_scans_stub_files(tmp_path: Path) -> None:

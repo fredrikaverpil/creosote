@@ -8,7 +8,7 @@ from loguru import logger
 from creosote import dependencies, excludes, formatters, models, resolvers
 from creosote.__about__ import __version__
 from creosote.config import Features, parse_args
-from creosote.imports import get_local_module_names, parse_code
+from creosote.imports import drop_local_imports, parse_code
 from creosote.venv import (
     find_dist_infos,
     get_marked_deps_which_are_not_installed,
@@ -36,17 +36,8 @@ def main(args_: Sequence[str] | None = None) -> int:
     if parsed.unparsable:
         warn_newer_venvs(args.venvs)
 
-    # Imports of the project's own modules, next to the deps file
-    root = Path(args.deps_file).parent
-    local_names = get_local_module_names(root)
-    local_imports = [
-        i for i in parsed.imports if (i.module or i.name)[0] in local_names
-    ]
-    if local_imports:
-        logger.debug(f"Imports of local modules in {root}, matching no dependency:")
-        for imp in local_imports:
-            logger.debug(f"- {imp}")
-    imports = [i for i in parsed.imports if (i.module or i.name)[0] not in local_names]
+    # Drop imports of the project's own modules, next to the deps file
+    imports = drop_local_imports(parsed.imports, Path(args.deps_file).parent)
 
     # Read dependencies from pyproject.toml or requirements.txt
     exclude_deps = [models.DepName(d) for d in args.exclude_deps]

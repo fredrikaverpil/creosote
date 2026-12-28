@@ -85,6 +85,20 @@ def get_local_module_names(root: Path) -> set[str]:
     return modules | packages
 
 
+def drop_local_imports(imports: list[ImportInfo], root: Path) -> list[ImportInfo]:
+    """Return the imports that are not of a local module, and log the others.
+
+    See get_local_module_names.
+    """
+    local_names = get_local_module_names(root)
+    local_imports = [i for i in imports if (i.module or i.name)[0] in local_names]
+    if local_imports:
+        logger.debug(f"Imports of local modules in {root}, matching no dependency:")
+        for imp in local_imports:
+            logger.debug(f"- {imp}")
+    return [i for i in imports if (i.module or i.name)[0] not in local_names]
+
+
 def parse_code(
     paths: list[str], django_settings: str | Path | None = None
 ) -> ParsedCode:
