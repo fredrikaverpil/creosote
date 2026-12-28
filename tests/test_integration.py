@@ -1959,13 +1959,6 @@ def test_excluded_dependency_with_marker_not_installed(
                 "suppress_exclude_warnings": False,
             },
             "dependencies": [
-                # BUG: appnope is skipped, so should not be scanned
-                {
-                    "name": {"given": "appnope", "normalized": "appnope"},
-                    "top_level_import_names": None,
-                    "record_import_names": None,
-                    "associated_imports": [],
-                },
                 {
                     "name": {"given": "loguru", "normalized": "loguru"},
                     "top_level_import_names": None,

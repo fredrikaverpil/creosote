@@ -51,13 +51,6 @@ from creosote.models import DepName
             ["PyYAML", "requests"],
             id="excluded dep with different case, as declared",
         ),
-        pytest.param(
-            ["requests", "pywin32"],
-            ["requests"],
-            ["pywin32"],
-            ["requests", "pywin32"],
-            id="excluded skipped dep is scanned",
-        ),
     ],
 )
 def test_get_deps_to_scan(
