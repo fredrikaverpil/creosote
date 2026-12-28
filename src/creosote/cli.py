@@ -108,7 +108,7 @@ def run(args: Config) -> Result:
     deps_resolver = resolvers.DepsResolver(
         imports=imports,
         dependency_names=get_deps_to_scan(
-            all_dep_names, checked_dependency_names, excluded
+            all_dep_names, checked_dependency_names, set(checked_exclude_deps)
         ),
         dist_infos=[d for infos in dist_infos.values() for d in infos],
     )

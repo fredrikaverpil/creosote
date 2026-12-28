@@ -1895,6 +1895,91 @@ def test_dependencies_with_marker_not_installed(
     )
 
 
+def test_excluded_dependency_with_marker_not_installed(
+    venv_manager: VenvManager,
+    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+) -> None:
+    """Test that an excluded dependency, skipped for its marker, is not scanned."""
+
+    # arrange
+
+    venv_path, site_packages_path = venv_manager.create_venv()
+    _ = venv_manager.create_record(
+        site_packages_path=site_packages_path,
+        dependency_name="loguru",
+        contents=["loguru/__init__.py,sha256=abc,240"],
+    )
+    deps_filepath = venv_manager.create_deps_file(
+        relative_filepath="pyproject.toml",
+        contents=[
+            "[project]",
+            "dependencies = [",
+            '"loguru",',
+            "\"appnope; sys_platform == 'plan9'\",",
+            "]",
+        ],
+    )
+    source_file = venv_manager.create_source_file(
+        relative_filepath="src/foo.py",
+        contents=["import loguru"],
+    )
+    args = [
+        "--venv",
+        str(venv_path),
+        "--path",
+        str(source_file),
+        "--deps-file",
+        str(deps_filepath),
+        "--exclude-dep",
+        "appnope",
+        "--format",
+        "json",
+    ]
+
+    # act
+
+    exit_code = cli.main(args)
+    captured = capsys.readouterr()
+
+    # assert
+
+    assert (exit_code, json.loads(captured.out), captured.err) == (
+        0,
+        {
+            "config": {
+                "verbose": False,
+                "format": "json",
+                "paths": [str(source_file)],
+                "sections": ["project.dependencies"],
+                "exclude_deps": ["appnope"],
+                "deps_file": str(deps_filepath),
+                "venvs": [str(venv_path)],
+                "features": [],
+                "django_settings": None,
+                "suppress_exclude_warnings": False,
+            },
+            "dependencies": [
+                {
+                    "name": {"given": "loguru", "normalized": "loguru"},
+                    "top_level_import_names": None,
+                    "record_import_names": ["loguru"],
+                    "associated_imports": [
+                        {"module": [], "name": ["loguru"], "alias": None}
+                    ],
+                },
+            ],
+            "unparsable_sources": [],
+            "skipped": ["appnope"],
+            "excluded_and_not_installed": [],
+            "redundant_excludes": [],
+            "unused": [],
+            "failed_features": [],
+            "exit_code": 0,
+        },
+        "",
+    )
+
+
 def test_format_json(
     venv_manager: VenvManager,
     capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
