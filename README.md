@@ -155,16 +155,25 @@ depending on your objectives.
 
 ### Which dependency specification tooling/standards are supported?
 
-| Tool/standard                                                                                                               | Supported | `--deps-file` value           | Example `--section` values                                                                                          |
-| --------------------------------------------------------------------------------------------------------------------------- | :-------: | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [PDM](https://pdm.fming.dev/latest/) and [PEP-582](https://peps.python.org/pep-0582/)                                       |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`tool.pdm.dev-dependencies`                  |
-| [Pipenv](https://pipenv.pypa.io/en/latest/)                                                                                 |    ✅     | `Pipfile`<br>`pyproject.toml` | `packages`, `dev-packages`<br>`project.dependencies`, `project.optional-dependencies.<GROUP>`, `dependency-groups`  |
-| [Poetry](https://python-poetry.org/)                                                                                        |    ✅     | `pyproject.toml`              | `tool.poetry.dependencies`,<br>`tool.poetry.dev-dependencies` (legacy),<br>`tool.poetry.group.<GROUP>.dependencies` |
-| [uv](https://docs.astral.sh/uv/)                                                                                            |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`dependency-groups`                          |
-| Legacy Setuptools (`setup.py`)                                                                                              |    ❌     |                               |                                                                                                                     |
-| [PEP-508](https://peps.python.org/pep-0508/) (`requirements.txt`, [pip-tools](https://pip-tools.readthedocs.io/en/latest/)) |    ✅     | `*.[txt\|in]`                 | N/A                                                                                                                 |
-| [PEP-621](https://peps.python.org/pep-0621/)                                                                                |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`                                                  |
-| [PEP-735](https://peps.python.org/pep-0735/)                                                                                |    ✅     | `pyproject.toml`              | `dependency-groups`                                                                                                 |
+| Tool/standard                                                                                                               | Supported | `--deps-file` value           | Example `--section` values                                                                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------------- | :-------: | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [PDM](https://pdm.fming.dev/latest/) and [PEP-582](https://peps.python.org/pep-0582/)                                       |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`tool.pdm.dev-dependencies`                                                                          |
+| [Pipenv](https://pipenv.pypa.io/en/latest/)                                                                                 |    ✅     | `Pipfile`<br>`pyproject.toml` | `packages`, `dev-packages`<br>`project.dependencies`, `project.optional-dependencies.<GROUP>`, `dependency-groups`                                                          |
+| [Poetry](https://python-poetry.org/)                                                                                        |    ✅     | `pyproject.toml`              | `tool.poetry.dependencies`,<br>`tool.poetry.dev-dependencies` (legacy),<br>`tool.poetry.group`,<br>`tool.poetry.group.<GROUP>`,<br>`tool.poetry.group.<GROUP>.dependencies` |
+| [uv](https://docs.astral.sh/uv/)                                                                                            |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`,<br>`dependency-groups`                                                                                  |
+| Legacy Setuptools (`setup.py`)                                                                                              |    ❌     |                               |                                                                                                                                                                             |
+| [PEP-508](https://peps.python.org/pep-0508/) (`requirements.txt`, [pip-tools](https://pip-tools.readthedocs.io/en/latest/)) |    ✅     | `*.[txt\|in]`                 | N/A                                                                                                                                                                         |
+| [PEP-621](https://peps.python.org/pep-0621/)                                                                                |    ✅     | `pyproject.toml`              | `project.dependencies`,<br>`project.optional-dependencies.<GROUP>`                                                                                                          |
+| [PEP-735](https://peps.python.org/pep-0735/)                                                                                |    ✅     | `pyproject.toml`              | `dependency-groups`                                                                                                                                                         |
+
+A group section is read with the groups it includes: `dependency-groups` reads
+every group, `dependency-groups.<GROUP>` one group and the groups it includes.
+Poetry groups work the same: `tool.poetry.group.<GROUP>` reads the group's
+`dependencies` and those of the groups in its `include-groups`;
+`tool.poetry.group` reads every group. As in Poetry, a group is its table in
+`[tool.poetry.group]`, in `[dependency-groups]` or in both, so in a project with
+`[tool.poetry.group]` either section reads both tables of a group.
+`tool.poetry.group.<GROUP>.dependencies` reads that table only.
 
 #### Why are my Django dependencies reported as unused?
 
