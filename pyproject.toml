@@ -101,11 +101,16 @@ explicit-preview-rules = true
 [tool.basedpyright]
 pythonVersion = "3.11"
 venvPath = ".venv"
+exclude = ["**/__pycache__", "**/.*", "e2e/work"]
 
 [tool.mypy]
 python_version = "3.11"
 strict = true
+exclude = ["^e2e/work/"]
 
 [[tool.mypy.overrides]]
 module = ["pip_requirements_parser.*"]
 ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
