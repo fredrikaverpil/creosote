@@ -129,7 +129,7 @@ def parse_code(paths: list[Path], django_settings: Path | None = None) -> Parsed
     for resolved_path in resolved_paths:
         logger.debug(f"Parsing {resolved_path}")
         parsed.extend(parse_file(resolved_path))
-    if django_settings:
+    if django_settings is not None:
         parsed.extend(parse_django_settings(django_settings))
 
     parsed.imports = list(dict.fromkeys(parsed.imports))
