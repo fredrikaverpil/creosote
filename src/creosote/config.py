@@ -80,7 +80,7 @@ class ConfigError(Exception):
 def parse_args(args: Sequence[str] | None) -> Config:
     config_error = None
     try:
-        defaults = load_defaults()
+        defaults = load_defaults(Path("pyproject.toml"))
     except ConfigError as e:
         defaults, config_error = Config(), str(e)
 
@@ -195,7 +195,7 @@ def parse_args(args: Sequence[str] | None) -> Config:
     return config
 
 
-def load_defaults(src: str | Path = "pyproject.toml") -> Config:
+def load_defaults(src: Path) -> Config:
     """Load pyproject.toml defaults from user config.
 
     Expects user configuration at ``[tool.creosote]``.
