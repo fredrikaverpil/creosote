@@ -1,4 +1,5 @@
 import tomllib
+from pathlib import Path
 from typing import Literal, TypeGuard, assert_never, cast
 
 from loguru import logger
@@ -109,12 +110,12 @@ def find_toml_format(section: str) -> TomlFormat | None:
     return None
 
 
-def is_toml_deps_file(deps_file: str) -> bool:
-    return deps_file.endswith((".toml", "Pipfile"))
+def is_toml_deps_file(deps_file: Path) -> bool:
+    return deps_file.name.endswith((".toml", "Pipfile"))
 
 
-def is_requirements_deps_file(deps_file: str) -> bool:
-    return deps_file.endswith((".txt", ".in"))
+def is_requirements_deps_file(deps_file: Path) -> bool:
+    return deps_file.name.endswith((".txt", ".in"))
 
 
 def is_supported_section(section: str) -> bool:
@@ -283,7 +284,7 @@ def get_dotted(table: dict[str, object], dotted_key: str) -> object:
     return value
 
 
-def read_dependencies(deps_file: str, sections: list[str]) -> list[DeclaredDep]:
+def read_dependencies(deps_file: Path, sections: list[str]) -> list[DeclaredDep]:
     """Read the declared dependencies from the spec file, sorted by name.
 
     A dependency declared more than once appears once, in the spelling that
@@ -299,7 +300,7 @@ def read_dependencies(deps_file: str, sections: list[str]) -> list[DeclaredDep]:
     return [DeclaredDep(n, marked=m) for n, m in marked.items() if n != PYTHON]
 
 
-def read_declarations(deps_file: str, sections: list[str]) -> list[DeclaredDep]:
+def read_declarations(deps_file: Path, sections: list[str]) -> list[DeclaredDep]:
     """Read every declaration of a dependency from the spec file."""
     if is_toml_deps_file(deps_file):
         return read_toml(deps_file, sections)
@@ -399,7 +400,7 @@ def has_marker_key(
     )
 
 
-def read_toml(deps_file: str, sections: list[str]) -> list[DeclaredDep]:
+def read_toml(deps_file: Path, sections: list[str]) -> list[DeclaredDep]:
     """Read dependencies from toml spec file."""
     with open(deps_file, "rb") as infile:
         contents = tomllib.load(infile)
@@ -426,7 +427,7 @@ def read_toml(deps_file: str, sections: list[str]) -> list[DeclaredDep]:
 
 
 def read_toml_section(
-    deps_file: str,
+    deps_file: Path,
     contents: dict[str, object],
     section: str,
     section_contents: AllSupportedTypes,
@@ -462,9 +463,9 @@ def read_toml_section(
     return section_deps
 
 
-def read_requirements(deps_file: str) -> list[DeclaredDep]:
+def read_requirements(deps_file: Path) -> list[DeclaredDep]:
     """Read dependencies from requirements.txt-format file."""
-    dep_from_req = RequirementsFile.from_file(deps_file).requirements
+    dep_from_req = RequirementsFile.from_file(str(deps_file)).requirements
     return [
         DeclaredDep(DepName(dep.name), marked=dep.marker is not None)
         for dep in dep_from_req

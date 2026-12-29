@@ -21,7 +21,7 @@ def test_parse_code_scans_directory_in_sorted_order(
         path.parent.mkdir(exist_ok=True)
         _ = path.write_text(f"import {path.stem}\n")
 
-    result = parse_code([str(tmp_path)]).imports
+    result = parse_code([tmp_path]).imports
 
     assert result == [
         ImportInfo(module=(), name=("b",)),
@@ -113,7 +113,7 @@ def test_parse_code_scans_stub_files(tmp_path: Path) -> None:
     (tmp_path / "sub").mkdir()
     _ = (tmp_path / "sub" / "module.pyi").write_text("import b\nfrom c import d\n")
 
-    result = parse_code([str(tmp_path)]).imports
+    result = parse_code([tmp_path]).imports
 
     assert result == [
         ImportInfo(module=(), name=("a",)),
@@ -136,7 +136,7 @@ def test_parse_code_skips_directories_named_like_sources(
     _ = (tmp_path / "fixture.py" / "nested.py").write_text("import nested\n")
     _ = (tmp_path / "real.py").write_text("import real\n")
 
-    result = parse_code([str(tmp_path)]).imports
+    result = parse_code([tmp_path]).imports
 
     assert result == [
         ImportInfo(module=(), name=("nested",)),
@@ -152,7 +152,7 @@ def test_parse_code_dedupes_in_first_seen_order(
     second = tmp_path / "second.py"
     second.write_text("import sys\nfrom pathlib import Path\nimport os as o\n")
 
-    result = parse_code([str(first), str(second)]).imports
+    result = parse_code([first, second]).imports
 
     assert [(i.module, i.name, i.alias) for i in result] == [
         ((), ("os",), None),
@@ -176,7 +176,7 @@ def test_parse_code_with_django_settings(
     _ = broken.write_text("x = (\n")
 
     # act
-    parsed = parse_code([str(code), str(broken)], django_settings=settings)
+    parsed = parse_code([code, broken], django_settings=settings)
 
     # assert
     assert parsed == ParsedCode(
@@ -208,7 +208,7 @@ def python_file(tmp_path: Path) -> Path:
 
 def test_function_and_method_imports(python_file: Path) -> None:
     """All imports are detected."""
-    imports = parse_file(str(python_file)).imports
+    imports = parse_file(python_file).imports
 
     import_names = [i.name[0] for i in imports]
     assert sorted(import_names) == ["mod_a", "mod_b", "something"]
@@ -220,7 +220,7 @@ def test_function_from_import(tmp_path: Path) -> None:
     path = tmp_path / "example.py"
     _ = path.write_text(content)
 
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
     assert len(imports) == 1
     assert imports[0].module == ("os", "path")
     assert imports[0].name == ("join",)
@@ -232,7 +232,7 @@ def test_nested_function_import(tmp_path: Path) -> None:
     path = tmp_path / "example.py"
     _ = path.write_text(content)
 
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
     assert len(imports) == 1
     assert imports[0].name == ("deeply_nested",)
 
@@ -255,7 +255,7 @@ def test_conditional_imports(tmp_path: Path) -> None:
     _ = path.write_text(content)
 
     # act
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
 
     # assert
     assert imports == [
@@ -305,7 +305,7 @@ def test_compound_statement_imports(tmp_path: Path) -> None:
     _ = path.write_text(content)
 
     # act
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
 
     # assert
     assert imports == [
@@ -344,7 +344,7 @@ def test_relative_imports(tmp_path: Path) -> None:
     _ = path.write_text(content)
 
     # act
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
 
     # assert
     assert imports == [
@@ -360,7 +360,7 @@ def test_utf8_bom_imports(tmp_path: Path) -> None:
     _ = path.write_text("import mod_a\n", encoding="utf-8-sig")
 
     # act
-    imports = parse_file(str(path)).imports
+    imports = parse_file(path).imports
 
     # assert
     assert imports == [ImportInfo(module=(), name=("mod_a",), alias=None)]
@@ -415,7 +415,7 @@ def test_syntax_error_unparsable(  # noqa: PLR0913
         _ = path.write_text(cells[0])
 
     # act
-    parsed = parse_file(str(path))
+    parsed = parse_file(path)
 
     # assert
     assert (parsed, caplog.messages) == (

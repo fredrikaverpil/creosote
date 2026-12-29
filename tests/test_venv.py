@@ -58,7 +58,7 @@ def test_get_venv_python_version(
         (tmp_path / "lib" / lib_dir).mkdir(parents=True)
 
     # act
-    got = get_venv_python_version(str(tmp_path))
+    got = get_venv_python_version(tmp_path)
 
     # assert
     assert got == want
@@ -85,13 +85,13 @@ def test_warn_newer_venvs(
     # arrange
     logger.remove()
     _ = logger.add(caplog.handler, format="{message}")
-    venvs: list[str] = []
+    venvs: list[Path] = []
     for i, venv_python in enumerate(venv_pythons):
         venv = tmp_path / f"venv{i}"
         venv.mkdir()
         if venv_python is not None:
             _ = (venv / "pyvenv.cfg").write_text(f"version_info = {venv_python}\n")
-        venvs.append(str(venv))
+        venvs.append(venv)
 
     # act
     warn_newer_venvs(venvs)
@@ -181,7 +181,7 @@ def test_find_dist_infos(
         _ = (site_packages / f).write_text("")
 
     # act
-    got = find_dist_infos(str(tmp_path))
+    got = find_dist_infos(tmp_path)
 
     # assert
     assert got == [(DepName(name), site_packages / path) for name, path in want]
@@ -475,7 +475,7 @@ def test_get_marked_deps_which_are_not_installed(
     # act
     got = get_marked_deps_which_are_not_installed(
         declared_deps=declared_deps,
-        dist_infos={"venv": find_dist_infos(str(tmp_path / "venv"))},
+        dist_infos={Path("venv"): find_dist_infos(tmp_path / "venv")},
     )
 
     # assert

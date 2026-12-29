@@ -77,13 +77,13 @@ def test_get_excluded_deps_which_are_not_installed(
     want: list[str],
 ) -> None:
     # arrange
-    venvs: list[str] = []
+    venvs: list[Path] = []
     for venv, dep_names in installed.items():
         site_packages = tmp_path / venv / "site-packages"
         site_packages.mkdir(parents=True)
         for dep_name in dep_names:
             (site_packages / f"{dep_name}-1.2.3.dist-info").mkdir()
-        venvs.append(str(tmp_path / venv))
+        venvs.append(tmp_path / venv)
 
     # act
     got = get_excluded_deps_which_are_not_installed(
@@ -112,7 +112,7 @@ def test_get_excluded_deps_which_are_not_installed_names_venvs(
     try:
         got = get_excluded_deps_which_are_not_installed(
             excluded_deps=[DepName("loguru"), DepName("yolo")],
-            dist_infos={str(v): find_dist_infos(str(v)) for v in [venv1, venv2]},
+            dist_infos={v: find_dist_infos(v) for v in [venv1, venv2]},
         )
     finally:
         logger.remove(sink_id)
@@ -193,7 +193,7 @@ def test_get_redundant_excludes(
         all_dep_names={DepName(n) for n in all_dep_names},
         unused_dep_names={DepName(n) for n in unused_dep_names},
         exclude_deps=[DepName(n) for n in exclude_deps],
-        deps_file="pyproject.toml",
+        deps_file=Path("pyproject.toml"),
     )
 
     # assert

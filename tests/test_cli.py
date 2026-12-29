@@ -162,3 +162,32 @@ def test_main_python_is_not_a_dependency(
             "No unused dependencies found! ✨",
         ],
     )
+
+
+def test_main_empty_django_settings_ignored(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # arrange
+    _ = (tmp_path / "pyproject.toml").write_text("[project]\ndependencies = []\n")
+    (tmp_path / "src").mkdir()
+    (tmp_path / ".venv").mkdir()
+    monkeypatch.chdir(tmp_path)
+    args = [
+        *["--venv", ".venv", "--path", "src", "--format", "no-color"],
+        *["--django-settings", ""],
+    ]
+
+    # act
+    exit_code = cli.main(args)
+
+    # assert
+    assert (exit_code, capsys.readouterr().err.splitlines()) == (
+        0,
+        [
+            "No dependencies found in section project.dependencies",
+            "Found dependencies in pyproject.toml: ",
+            "No unused dependencies found! ✨",
+        ],
+    )

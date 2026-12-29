@@ -130,13 +130,12 @@ class DjangoSettingsVisitor(ast.NodeVisitor):
         }
 
 
-def parse_django_settings(settings_file: str | Path) -> ParsedCode:
+def parse_django_settings(settings_path: Path) -> ParsedCode:
     """Parse a Django settings file and extract modules from INSTALLED_APPS.
 
     A file that cannot be parsed is skipped with a warning, and listed as
     unparsable.
     """
-    settings_path = Path(settings_file)
     if not settings_path.is_file():
         logger.warning(f"Django settings file not found: {settings_path}")
         return ParsedCode()
@@ -144,7 +143,7 @@ def parse_django_settings(settings_file: str | Path) -> ParsedCode:
     logger.debug(f"Parsing Django settings file: {settings_path}")
     content = settings_path.read_text(encoding="utf-8-sig", errors="replace")
     try:
-        tree = ast.parse(content, filename=str(settings_path))
+        tree = ast.parse(content, filename=settings_path)
     except SyntaxError as e:
         logger.warning(f"Syntax error, cannot AST-parse {settings_path}: {e}")
         return ParsedCode(

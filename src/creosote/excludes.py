@@ -7,7 +7,7 @@ from creosote.models import DepName
 
 def get_excluded_deps_which_are_not_installed(
     excluded_deps: list[DepName],
-    dist_infos: dict[str, list[tuple[DepName, Path]]],
+    dist_infos: dict[Path, list[tuple[DepName, Path]]],
     *,
     warn: bool = True,
 ) -> list[str]:
@@ -20,7 +20,7 @@ def get_excluded_deps_which_are_not_installed(
     lacking_venvs: dict[str, list[str]] = {}
     for excluded_dep in excluded_deps:
         lacking = [
-            venv
+            str(venv)
             for venv, installed in zip(venvs, installed_per_venv, strict=True)
             if excluded_dep not in installed
         ]
@@ -49,7 +49,7 @@ def get_redundant_excludes(
     all_dep_names: set[DepName],
     unused_dep_names: set[DepName],
     exclude_deps: list[DepName],
-    deps_file: str,
+    deps_file: Path,
     *,
     warn: bool = True,
 ) -> list[str]:
