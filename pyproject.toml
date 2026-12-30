@@ -97,5 +97,11 @@ explicit-preview-rules = true
   "S105", # hardcoded password
 ]
 
+[tool.ty.rules]
+all = "error"
+
+[tool.ty.terminal]
+error-on-warning = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

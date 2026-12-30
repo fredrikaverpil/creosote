@@ -1446,17 +1446,17 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
         ),
         *(
             [want_warning.format(deps_filepath=deps_filepath)]
-            if want_warning and (not suppress_warnings or use_feature)
+            if want_warning is not None and (not suppress_warnings or use_feature)
             else []
         ),
         "No unused dependencies found! ✨",
         *(
             ["Failing due to fail-redundant-excludes: redundant exclusions found"]
-            if use_feature and want_warning
+            if use_feature and want_warning is not None
             else []
         ),
     ]
-    assert exit_code == (1 if use_feature and want_warning else 0)
+    assert exit_code == (1 if use_feature and want_warning is not None else 0)
 
 
 def test_suppressed_exclude_warnings_shown_with_verbose(

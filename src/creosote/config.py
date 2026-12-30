@@ -65,9 +65,8 @@ class CustomAppendAction(argparse.Action):
         option_string: str | None = None,
     ) -> None:
         """When the argument is specified on the commandline."""
-        current_values: list[object] = (
-            getattr(namespace, self.dest) if self.called_times else []
-        )
+        existing: object = getattr(namespace, self.dest) if self.called_times else None
+        current_values = existing if isinstance(existing, list) else []
         current_values.append(values)
         setattr(namespace, self.dest, current_values)
         self.called_times += 1
@@ -187,10 +186,10 @@ def parse_args(args: Sequence[str] | None) -> Config:
     )
 
     parsed_args = parser.parse_args(args)
-    if config_error:
+    if config_error is not None:
         parser.error(config_error)
     config = Config(**vars(parsed_args))
-    if error := find_config_error(config):
+    if (error := find_config_error(config)) is not None:
         parser.error(error)
     return config
 
@@ -221,7 +220,7 @@ def load_defaults(src: Path) -> Config:
             f"unrecognized keys in [tool.creosote] in {src}: {', '.join(unknown)}"
         )
     for key, value in creosote_config.items():
-        if expected := find_expected_value(key.replace("-", "_"), value):
+        if (expected := find_expected_value(key.replace("-", "_"), value)) is not None:
             message = f"{key} = {value!r} ({expected})"
             raise ConfigError(f"invalid value in [tool.creosote] in {src}: {message}")
     # Convert all hyphens to underscores
@@ -272,7 +271,7 @@ def find_deps_file_error(config: Config) -> str | None:
 
 def find_config_error(config: Config) -> str | None:
     """Return the first file, path or section in config that cannot be used."""
-    if error := find_deps_file_error(config):
+    if (error := find_deps_file_error(config)) is not None:
         return error
     for path in config.paths:
         if not Path(path).exists():
@@ -280,6 +279,6 @@ def find_config_error(config: Config) -> str | None:
     for venv in config.venvs:
         if not Path(venv).is_dir():
             return f"virtual environment not found: {venv}"
-    if config.django_settings and not Path(config.django_settings).is_file():
+    if bool(config.django_settings) and not Path(config.django_settings).is_file():
         return f"django settings not found: {config.django_settings}"
     return None

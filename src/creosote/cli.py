@@ -48,7 +48,7 @@ def run(args: Config) -> Result:
     paths = [Path(p) for p in args.paths]
     deps_file = Path(args.deps_file)
     venvs = [Path(v) for v in args.venvs]
-    django_settings = Path(args.django_settings) if args.django_settings else None
+    django_settings = Path(args.django_settings) if bool(args.django_settings) else None
 
     # Get imports from source code and the Django settings file
     parsed = parse_code(paths, django_settings)

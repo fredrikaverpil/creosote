@@ -38,7 +38,11 @@ def imported_names(source: bytes) -> set[str]:
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.Import):
             names.update(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+        elif (
+            isinstance(node, ast.ImportFrom)
+            and node.level == 0
+            and node.module is not None
+        ):
             # `from google import genai` imports the submodule google.genai
             names.update(f"{node.module}.{alias.name}" for alias in node.names)
     return names
@@ -81,7 +85,7 @@ def locate(name: str) -> list[str]:
         search = list(found.submodule_search_locations)
     if spec is None:
         return []
-    if spec.has_location and spec.origin:
+    if spec.has_location and spec.origin is not None:
         return [spec.origin]
     # a missing module in a namespace package, e.g. google.protobuf
     if found_parts < len(parts):

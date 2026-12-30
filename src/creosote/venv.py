@@ -155,9 +155,11 @@ def import_names_from_record_lines(
         *path_dirs, filename = line.split(",")[0].replace("\\", "/").split("/")
         if sys_path_dirs:
             folded_dirs = tuple(d.casefold() for d in path_dirs)
-            if sys_path_dir := next(
-                (d for d in sys_path_dirs if folded_dirs[: len(d)] == d), None
-            ):
+            if (
+                sys_path_dir := next(
+                    (d for d in sys_path_dirs if folded_dirs[: len(d)] == d), None
+                )
+            ) is not None:
                 path_dirs = path_dirs[len(sys_path_dir) :]
         # extension modules carry ABI tags, e.g. foo.cpython-312-x86_64-linux-gnu.so
         stem = filename[:-3] if filename.endswith(".py") else filename.split(".")[0]
