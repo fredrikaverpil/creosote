@@ -5,7 +5,7 @@ from typing import Literal, TypeGuard, assert_never, cast
 from loguru import logger
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
-from pip_requirements_parser import (  # pyright: ignore[reportMissingTypeStubs]
+from pip_requirements_parser import (
     RequirementsFile,
 )
 

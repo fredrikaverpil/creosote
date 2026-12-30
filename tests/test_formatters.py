@@ -10,7 +10,7 @@ from creosote.formatters import configure_logger
 @pytest.mark.parametrize("format_", ["porcelain", "json"])
 @pytest.mark.parametrize("verbose", [False, True])
 def test_configure_logger_script_formats(
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     format_: str,
     verbose: bool,
 ) -> None:

@@ -33,7 +33,9 @@ def run(
     cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None
 ) -> None:
     print("+", " ".join(cmd), file=sys.stderr)
-    subprocess.run(cmd, cwd=cwd, env=os.environ | env if env else None, check=True)  # noqa: S603
+    subprocess.run(  # noqa: S603
+        cmd, cwd=cwd, env=os.environ | env if env is not None else None, check=True
+    )
 
 
 def output(cmd: list[str], cwd: Path | None = None, check: bool = True) -> str:
@@ -50,7 +52,7 @@ def load_manifest() -> tuple[dict[str, Any], list[Project]]:
 
 def clone(project: Project) -> Path:
     """Check out the project's pinned commit, cloning at depth 1 if needed."""
-    repo: Path = REPOS / project["name"]
+    repo: Path = REPOS / str(project["name"])
     head = ["git", "rev-parse", "--verify", "--quiet", "HEAD"]
     if repo.is_dir() and output(head, cwd=repo, check=False) == project["commit"]:
         return repo

@@ -59,7 +59,9 @@ def parse_file(path: Path) -> ParsedCode:
             if isinstance(node, ast.Import):
                 module: tuple[str, ...] = ()
             elif isinstance(node, ast.ImportFrom) and node.level == 0:
-                module = tuple(node.module.split(".")) if node.module else ()
+                module = (
+                    tuple(node.module.split(".")) if node.module is not None else ()
+                )
             else:
                 continue  # not an import, or a relative one (a local module)
 

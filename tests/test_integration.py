@@ -31,7 +31,7 @@ OWN_PYTHON = f"{sys.version_info.major}.{sys.version_info.minor}"
 
 def test_creosote_project_success(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     """Test running cresote on its own project, successfully."""
 
@@ -189,7 +189,7 @@ def test_creosote_project_success(
 )
 def test_no_unused_dependencies_found(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     deps_filename: str,
     toml_section: str,
     deps_file_contents: list[str],
@@ -417,7 +417,7 @@ def test_no_unused_dependencies_found(
 @pytest.mark.parametrize(["unused_dep_is_installed"], [[False], [True]])
 def test_one_unused_dependency_found(  # noqa: PLR0913
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     deps_filename: str,
     toml_section: str,
     deps_file_contents: list[str],
@@ -524,7 +524,7 @@ def test_one_unused_dependency_found(  # noqa: PLR0913
 
 def test_repeated_arguments_are_accepted(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     """The same argument is passed multiple times, when supported."""
 
@@ -620,7 +620,7 @@ def test_repeated_arguments_are_accepted(
 
 def test_ruamel(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     """Asserts that ruamel.yaml is supported."""
 
@@ -706,7 +706,7 @@ def test_ruamel(
 
 def test_dependency_with_prerelease_version_found(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     """Tests that a dependency with a pre-release version is correctly found."""
 
@@ -780,7 +780,7 @@ def test_dependency_with_prerelease_version_found(
 )
 def test_namespace_packages_sharing_a_namespace(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     with_top_level_txt: bool,
 ) -> None:
     """Tests that PEP 420 namespace portions are attributed to the right dep."""
@@ -848,7 +848,7 @@ def test_namespace_packages_sharing_a_namespace(
 
 def test_top_level_module_named_unlike_dependency(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     """Tests that a top-level module in RECORD is used as import name."""
 
@@ -907,7 +907,7 @@ def test_top_level_module_named_unlike_dependency(
 )
 def test_modules_in_pth_dirs(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     source: str,
 ) -> None:
     """Tests that modules in dirs a .pth file adds to sys.path are found."""
@@ -1025,7 +1025,7 @@ def test_modules_in_pth_dirs(
 )
 def test_local_modules_shadow_dependencies(  # noqa: PLR0913
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     local_files: list[str],
     source: tuple[str, str],
     dependency_name: str,
@@ -1124,7 +1124,7 @@ def test_local_modules_shadow_dependencies(  # noqa: PLR0913
 )
 def test_stdlib_names_of_dependencies(  # noqa: PLR0913
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     dependency_name: str,
     record: list[str],
     top_level: list[str] | None,
@@ -1180,7 +1180,7 @@ def test_stdlib_names_of_dependencies(  # noqa: PLR0913
 @pytest.mark.parametrize("use_django_settings_arg", [True, False])
 def test_django_feature_finds_no_unused_deps(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     use_django_settings_arg: bool,
 ) -> None:
     """Test that dependencies in INSTALLED_APPS are not marked as unused."""
@@ -1259,7 +1259,7 @@ def test_django_feature_finds_no_unused_deps(
 
 def test_django_settings_syntax_error(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     """Test a Django settings file that cannot be parsed."""
 
@@ -1346,7 +1346,7 @@ def test_django_settings_syntax_error(
 @pytest.mark.parametrize(["use_feature"], [[True], [False]])
 def test_fail_redundant_excludes(  # noqa: PLR0913
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     dep_in_spec: bool,
     has_import: bool,
     dep_installed: bool,
@@ -1446,22 +1446,22 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
         ),
         *(
             [want_warning.format(deps_filepath=deps_filepath)]
-            if want_warning and (not suppress_warnings or use_feature)
+            if want_warning is not None and (not suppress_warnings or use_feature)
             else []
         ),
         "No unused dependencies found! ✨",
         *(
             ["Failing due to fail-redundant-excludes: redundant exclusions found"]
-            if use_feature and want_warning
+            if use_feature and want_warning is not None
             else []
         ),
     ]
-    assert exit_code == (1 if use_feature and want_warning else 0)
+    assert exit_code == (1 if use_feature and want_warning is not None else 0)
 
 
 def test_suppressed_exclude_warnings_shown_with_verbose(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     """Suppressed exclusion warnings are logged at debug level."""
 
@@ -1531,7 +1531,7 @@ def test_suppressed_exclude_warnings_shown_with_verbose(
 @pytest.mark.parametrize("use_feature", [True, False])
 def test_fail_excluded_and_not_installed(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     use_feature: bool,
     suppress_warnings: bool,
 ) -> None:
@@ -1643,7 +1643,7 @@ def test_fail_excluded_and_not_installed(
 )
 def test_exclude_dep_with_different_spelling(  # noqa: PLR0913
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     exclude_dep: str,
     imported: bool,
     want_tail: list[str],
@@ -1737,7 +1737,7 @@ def test_exclude_dep_with_different_spelling(  # noqa: PLR0913
 )
 def test_multiple_venvs(  # noqa: PLR0913
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     installs: dict[str, list[str]],
     venvs: list[str],
     want_tail: list[str],
@@ -1796,7 +1796,7 @@ def test_multiple_venvs(  # noqa: PLR0913
 @pytest.mark.parametrize("exclude", [False, True])
 def test_dependencies_with_marker_not_installed(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     appnope_installed: bool,
     exclude: bool,
 ) -> None:
@@ -1897,7 +1897,7 @@ def test_dependencies_with_marker_not_installed(
 
 def test_excluded_dependency_with_marker_not_installed(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     """Test that an excluded dependency, skipped for its marker, is not scanned."""
 
@@ -1981,7 +1981,7 @@ def test_excluded_dependency_with_marker_not_installed(
 
 def test_format_json(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     """Print the run as JSON on stdout, and only warnings on stderr."""
 
@@ -2139,7 +2139,7 @@ def test_format_json(
 )
 def test_format_porcelain(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     source: str,
     extra_args: list[str],
     want: tuple[int, str, str],
@@ -2247,7 +2247,7 @@ FOUND_IDNA = "Found dependencies in {deps}: idna"
 )
 def test_syntax_error_by_venv_python(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
     venv_python: str,
     django: bool,
     want: tuple[int, list[str]],
@@ -2309,7 +2309,7 @@ def test_syntax_error_by_venv_python(
 
 def test_format_json_unparsable_sources(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     """List the sources that cannot be parsed in the JSON output."""
 

@@ -67,7 +67,7 @@ WANT: dict[str, tuple[int, list[str]]] = {
 @pytest.mark.skipif(sys.platform not in WANT, reason="unsupported platform")
 def test_platform_specific_dependencies(
     tmp_path: Path,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     # arrange
 

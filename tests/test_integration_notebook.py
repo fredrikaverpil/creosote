@@ -9,7 +9,7 @@ from tests.fixtures.integration import VenvManager
 
 def test_jupyter_ok(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     venv_path, site_packages_path = venv_manager.create_venv()
 
@@ -63,11 +63,6 @@ def test_jupyter_ok(
         "no-color",
     ]
 
-    if not toml_section:
-        # this is the case for requirements.txt
-        args.remove("--section")
-        args.remove(toml_section)
-
     # act
     exit_code = cli.main(args)
     actual_output = capsys.readouterr().err.splitlines()
@@ -82,7 +77,7 @@ def test_jupyter_ok(
 
 def test_jupyter_utf8(
     venv_manager: VenvManager,
-    capsys: CaptureFixture[Any],  # pyright: ignore[reportExplicitAny]
+    capsys: CaptureFixture[Any],
 ) -> None:
     # arrange
     venv_path, site_packages_path = venv_manager.create_venv()

@@ -17,7 +17,7 @@ class DepsResolver:
         imports: list[ImportInfo],
         dependency_names: list[DepName],
         dist_infos: list[tuple[DepName, Path]],
-    ):
+    ) -> None:
         # full import path -> imports with exactly that path / starting with it
         self.imports_by_path: defaultdict[tuple[str, ...], list[ImportInfo]] = (
             defaultdict(list)
