@@ -63,11 +63,6 @@ def test_jupyter_ok(
         "no-color",
     ]
 
-    if not toml_section:
-        # this is the case for requirements.txt
-        args.remove("--section")
-        args.remove(toml_section)
-
     # act
     exit_code = cli.main(args)
     actual_output = capsys.readouterr().err.splitlines()
