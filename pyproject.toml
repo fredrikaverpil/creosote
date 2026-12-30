@@ -38,9 +38,8 @@ creosote = "creosote.cli:main"
 
 [dependency-groups]
 lint = ["ruff>=0.7.4"]
-types = ["loguru-mypy>=0.0.4", "mypy>=1.14.0"]
+types = ["ty>=1.0.0"]
 test = ["pytest-mock>=3.14.0", "pytest>=8.3.4", "coverage>=7.6.1"]
-lsp = ["basedpyright>=1.23.1"]
 dap = ["debugpy>=1.8.11"]
 
 [tool.uv]
@@ -68,7 +67,7 @@ select = [
   "A",   # flake8-builtins
   "Q",   # flake8-quotes
   "YTT", # flake8-2020
-  # "ANN",  # flake8-annotations
+  "ANN", # flake8-annotations
   "BLE", # flake8-blind-except
   # "FBT",  # flake8-boolean-trap
   "C90", # mccabe
@@ -97,20 +96,6 @@ explicit-preview-rules = true
   "S101", # assert used
   "S105", # hardcoded password
 ]
-
-[tool.basedpyright]
-pythonVersion = "3.11"
-venvPath = ".venv"
-exclude = ["**/__pycache__", "**/.*", "e2e/work"]
-
-[tool.mypy]
-python_version = "3.11"
-strict = true
-exclude = ["^e2e/work/"]
-
-[[tool.mypy.overrides]]
-module = ["pip_requirements_parser.*"]
-ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

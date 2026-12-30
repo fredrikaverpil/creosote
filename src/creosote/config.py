@@ -189,7 +189,7 @@ def parse_args(args: Sequence[str] | None) -> Config:
     parsed_args = parser.parse_args(args)
     if config_error:
         parser.error(config_error)
-    config = Config(**vars(parsed_args))  # pyright: ignore[reportAny]
+    config = Config(**vars(parsed_args))
     if error := find_config_error(config):
         parser.error(error)
     return config
@@ -208,25 +208,25 @@ def load_defaults(src: Path) -> Config:
         project_config = {}
     except tomllib.TOMLDecodeError as e:
         raise ConfigError(f"invalid TOML in {src}: {e}") from e
-    tool = project_config.get("tool", {})  # pyright: ignore[reportAny]
-    if not is_table(tool):  # pyright: ignore[reportAny]
+    tool = project_config.get("tool", {})
+    if not is_table(tool):
         raise ConfigError(f"invalid [tool] in {src}: expected a table")
-    creosote_config = tool.get("creosote", {})  # pyright: ignore[reportAny]
-    if not is_table(creosote_config):  # pyright: ignore[reportAny]
+    creosote_config = tool.get("creosote", {})
+    if not is_table(creosote_config):
         raise ConfigError(f"invalid [tool.creosote] in {src}: expected a table")
     fields = {f.name for f in dataclasses.fields(Config)}
-    unknown = [k for k in creosote_config if k.replace("-", "_") not in fields]  # pyright: ignore[reportAny]
+    unknown = [k for k in creosote_config if k.replace("-", "_") not in fields]
     if unknown:
         raise ConfigError(
             f"unrecognized keys in [tool.creosote] in {src}: {', '.join(unknown)}"
         )
-    for key, value in creosote_config.items():  # pyright: ignore[reportAny]
-        if expected := find_expected_value(key.replace("-", "_"), value):  # pyright: ignore[reportAny]
+    for key, value in creosote_config.items():
+        if expected := find_expected_value(key.replace("-", "_"), value):
             message = f"{key} = {value!r} ({expected})"
             raise ConfigError(f"invalid value in [tool.creosote] in {src}: {message}")
     # Convert all hyphens to underscores
-    creosote_config = {k.replace("-", "_"): v for k, v in creosote_config.items()}  # pyright: ignore[reportAny]
-    return Config(**creosote_config)  # pyright: ignore[reportAny]
+    creosote_config = {k.replace("-", "_"): v for k, v in creosote_config.items()}
+    return Config(**creosote_config)
 
 
 def is_table(value: object) -> bool:
@@ -236,17 +236,17 @@ def is_table(value: object) -> bool:
 
 def find_expected_value(name: str, value: object) -> str | None:
     """Return what the Config field expects, if value does not fit it."""
-    hint: object = get_type_hints(Config)[name]  # pyright: ignore[reportAny]
+    hint: object = get_type_hints(Config)[name]
     if name == "features":
         features = [feature.value for feature in Features]
-        valid = isinstance(value, list) and all(v in features for v in value)  # pyright: ignore[reportUnknownVariableType]
+        valid = isinstance(value, list) and all(v in features for v in value)
         expected = f"a list of: {', '.join(features)}"
     elif hint is bool:
         valid, expected = isinstance(value, bool), "a boolean"
     elif hint in (str, str | None):
         valid, expected = isinstance(value, str), "a string"
     elif hint == list[str]:
-        valid = isinstance(value, list) and all(isinstance(v, str) for v in value)  # pyright: ignore[reportUnknownVariableType]
+        valid = isinstance(value, list) and all(isinstance(v, str) for v in value)
         expected = "a list of strings"
     elif get_origin(hint) is Literal:
         choices = get_args(hint)

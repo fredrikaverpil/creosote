@@ -26,7 +26,7 @@ run = "uv run --frozen --group lint ruff check --fix ."
 
 [tasks."py:typecheck"]
 description = "Type-check Python files"
-run = "uv run --frozen --group types --group test mypy ."
+run = "uv run --frozen --group types --group test ty check"
 
 [tasks."py:test"]
 description = "Run tests with coverage"
