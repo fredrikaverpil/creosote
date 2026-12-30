@@ -41,3 +41,21 @@ Triage every change with a verdict from e2e/README.md before committing it.
 Commit expected files only when the change is explained. A Creosote bug gets
 its own `fix:` pull request: a `test:` commit asserting today's wrong outcome
 with a `BUG:` comment, then the `fix:` commit flipping it.
+
+## Benchmarks
+
+Run on changes touching import parsing, dependency parsing, venv scanning, or
+resolving:
+
+```sh
+uv run benchmarks/run.py [imports deps venv resolve]
+uv run benchmarks/run.py --compare main
+```
+
+`--compare <ref>` exports `src` from `<ref>` to a temporary folder and prints
+side-by-side median timings against the current working tree, alternating
+between the two (using the current `.venv`'s dependencies). `<ref>` must have
+the internal APIs that the chosen stages call. Identical code can still differ
+by 10%, and by more than 20% on a busy machine or in the smallest cases: re-run
+before trusting a delta. Use `--runs N` to change the iteration count
+(default 5).
