@@ -47,7 +47,7 @@ exclude-newer = "3 days"
 package = true
 
 [tool.ruff]
-src = ["src", "tests"]
+src = ["src", "tests", "benchmarks"]
 target-version = "py311"
 line-length = 88       # black default
 
