@@ -36,7 +36,7 @@ jobs:
             echo "release-type=simple" >> $GITHUB_OUTPUT
           fi
           exit 0
-      - uses: googleapis/release-please-action@v5.0.0
+      - uses: googleapis/release-please-action@v5.0.4
         id: release
         with:
           token: ${{ secrets.RELEASE_PLEASE || github.token }}
