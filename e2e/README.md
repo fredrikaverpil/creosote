@@ -164,7 +164,6 @@ Left to tests in `tests/`, where a small fixture can show them:
 - A local module with the same name as a dependency's import.
 - Dev dependencies used only in `tests/` (several `--path` values).
 - Several `--venv` values; `--venv` pointing at site-packages or at `.`.
-- `--use-feature fail-excluded-and-not-installed` and `fail-redundant-excludes`.
 - An editable install of a dependency.
 - A dependency vendoring `*.dist-info` folders (e.g. `setuptools/_vendor`), or
   a vendored one for a name that is also installed top-level.

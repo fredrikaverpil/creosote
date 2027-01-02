@@ -13,7 +13,6 @@
     "venvs": [
       ".venv"
     ],
-    "features": [],
     "django_settings": null,
     "suppress_exclude_warnings": false
   },
@@ -51,6 +50,5 @@
   "marked_deps_not_installed": [],
   "excluded_deps_not_installed": [],
   "redundant_excludes": [],
-  "unused_deps": [],
-  "failed_features": []
+  "unused_deps": []
 }

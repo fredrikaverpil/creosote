@@ -15,7 +15,6 @@
     "venvs": [
       ".venv"
     ],
-    "features": [],
     "django_settings": null,
     "suppress_exclude_warnings": false
   },
@@ -1282,6 +1281,5 @@
   "redundant_excludes": [],
   "unused_deps": [
     "optax"
-  ],
-  "failed_features": []
+  ]
 }

@@ -15,7 +15,6 @@
     "venvs": [
       ".venv"
     ],
-    "features": [],
     "django_settings": null,
     "suppress_exclude_warnings": false
   },
@@ -668,6 +667,5 @@
     "mypy",
     "pytest",
     "sniffio"
-  ],
-  "failed_features": []
+  ]
 }

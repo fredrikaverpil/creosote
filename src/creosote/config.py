@@ -4,7 +4,6 @@ import os
 import tomllib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from enum import StrEnum
 from pathlib import Path
 from typing import Literal, get_args, get_origin, get_type_hints
 
@@ -31,16 +30,8 @@ class Config:
     venvs: list[str] = field(
         default_factory=lambda: [os.environ.get("VIRTUAL_ENV", ".venv")]
     )
-    features: list[str] = field(default_factory=list)
     django_settings: str | None = None
     suppress_exclude_warnings: bool = False
-
-
-class Features(StrEnum):
-    """Features that can be enabled via the --use-feature flag."""
-
-    FAIL_EXCLUDED_AND_NOT_INSTALLED = "fail-excluded-and-not-installed"
-    FAIL_REDUNDANT_EXCLUDES = "fail-redundant-excludes"
 
 
 class CustomAppendAction(argparse.Action):
@@ -157,17 +148,6 @@ def parse_args(args: Sequence[str] | None) -> Config:
         help="path(s) to the virtual environment (or site-packages)",
     )
     _ = parser.add_argument(
-        "--use-feature",
-        dest="features",
-        metavar="FEATURE",
-        action=CustomAppendAction,
-        choices=[v.value for v in Features.__members__.values()],
-        default=defaults.features,
-        help=(
-            "enable new/experimental functionality, that may be backward incompatible"
-        ),
-    )
-    _ = parser.add_argument(
         "--django-settings",
         dest="django_settings",
         metavar="PATH",
@@ -236,11 +216,7 @@ def is_table(value: object) -> bool:
 def find_expected_value(name: str, value: object) -> str | None:
     """Return what the Config field expects, if value does not fit it."""
     hint: object = get_type_hints(Config)[name]
-    if name == "features":
-        features = [feature.value for feature in Features]
-        valid = isinstance(value, list) and all(v in features for v in value)
-        expected = f"a list of: {', '.join(features)}"
-    elif hint is bool:
+    if hint is bool:
         valid, expected = isinstance(value, bool), "a boolean"
     elif hint in (str, str | None):
         valid, expected = isinstance(value, str), "a string"

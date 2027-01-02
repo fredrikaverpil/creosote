@@ -4,56 +4,6 @@ import pytest
 
 from creosote import cli
 
-NOT_INSTALLED = "fail-excluded-and-not-installed: excluded dependencies not installed"
-REDUNDANT = "fail-redundant-excludes: redundant exclusions found"
-
-
-@pytest.mark.parametrize(
-    ["features", "not_installed", "redundant", "want"],
-    [
-        pytest.param([], ["yolo"], ["toml"], [], id="no features"),
-        pytest.param(
-            ["fail-excluded-and-not-installed", "fail-redundant-excludes"],
-            [],
-            [],
-            [],
-            id="features, nothing found",
-        ),
-        pytest.param(
-            ["fail-excluded-and-not-installed"],
-            ["yolo"],
-            ["toml"],
-            [NOT_INSTALLED],
-            id="excluded and not installed",
-        ),
-        pytest.param(
-            ["fail-redundant-excludes"],
-            ["yolo"],
-            ["toml"],
-            [REDUNDANT],
-            id="redundant excludes",
-        ),
-        pytest.param(
-            ["fail-redundant-excludes", "fail-excluded-and-not-installed"],
-            ["yolo"],
-            ["toml"],
-            [NOT_INSTALLED, REDUNDANT],
-            id="both, in fixed order",
-        ),
-    ],
-)
-def test_get_failed_features(
-    features: list[str],
-    not_installed: list[str],
-    redundant: list[str],
-    want: list[str],
-) -> None:
-    # act
-    got = cli.get_failed_features(features, not_installed, redundant)
-
-    # assert
-    assert got == want
-
 
 @pytest.mark.parametrize(
     ["args", "want"],
@@ -145,8 +95,6 @@ def test_main_python_is_not_a_dependency(
     args = [
         *["--venv", ".venv", "--path", "src", "--format", "no-color"],
         *["--section", "tool.poetry.dependencies", "--exclude-dep", "python"],
-        *["--use-feature", "fail-excluded-and-not-installed"],
-        *["--use-feature", "fail-redundant-excludes"],
     ]
 
     # act
@@ -156,8 +104,6 @@ def test_main_python_is_not_a_dependency(
     assert (exit_code, capsys.readouterr().err.splitlines()) == (
         0,
         [
-            "Feature(s) enabled: fail-excluded-and-not-installed, "
-            + "fail-redundant-excludes",
             "Found dependencies in pyproject.toml: ",
             "No unused dependencies found! ✨",
         ],
