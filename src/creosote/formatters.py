@@ -46,5 +46,3 @@ def print_results(result: Result) -> None:
             )
     else:
         logger.info("No unused dependencies found! ✨")
-    for failed_feature in result.failed_features:
-        logger.error(f"Failing due to {failed_feature}")

@@ -68,9 +68,8 @@ You can configure creosote using commandline arguments or in your
 | Argument                      | Default value | Description                                                                                  |
 | ----------------------------- | ------------- | -------------------------------------------------------------------------------------------- |
 | `--exclude-dep`               |               | Dependencies you wish to not scan for.                                                       |
-| `--suppress-exclude-warnings` | `false`       | Log redundant or not installed exclusions at debug level unless they cause the scan to fail. |
+| `--suppress-exclude-warnings` | `false`       | Log redundant or not installed exclusions at debug level instead of as warnings.             |
 | `--django-settings`           |               | The path to your Django settings file.                                                       |
-| `--use-feature`               |               | Enable an optional feature, see Features below.                                              |
 | `--format`                    | `default`     | The output format, valid values are `default`, `no-color`, `porcelain` or `json` (unstable). |
 | `--verbose`                   | `false`       | Log debug messages. No effect with `porcelain` or `json`.                                    |
 
@@ -86,7 +85,7 @@ exclude-deps =[
   "pyodbc",
   "pg8000",
 ]
-# Log redundant or not installed exclusions at debug level unless they cause the scan to fail
+# Log redundant or not installed exclusions at debug level instead of as warnings
 suppress-exclude-warnings = true
 # Django settings file path (relative to pyproject.toml)
 django-settings = "myproject/settings.py"
@@ -118,18 +117,6 @@ when the option `--django-settings` argument is used.
 See the `main` function in
 [`cli.py`](https://github.com/fredrikaverpil/creosote/blob/main/src/creosote/cli.py)
 for a terse overview of the logic.
-
-### 🌶️ Features
-
-These optional features enable new/experimental functionality, that may be
-backward incompatible and may be removed/changed at any time. Some features may
-become mandatory for a target release version e.g. the next major release.
-Enable using `--use-feature <FEATURE>`. Use at your own risk!
-
-| Feature                           | Description                                                                                                                                                                                                                                                                                             | Target version |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `fail-excluded-and-not-installed` | When a dependency excluded from the scan (using `--exclude-dep`) is not installed in a given virtual environment, return with exit code 1.                                                                                                                                                              | N/A            |
-| `fail-redundant-excludes`         | When excluding a dependency from the scan (using `--exclude-dep`) and if the exclusion is redundant — either because an import was detected (the dep would have been found as used anyway) or because the dep is a transitive dependency (not in the dependency spec at all) — return with exit code 1. | experimental   |
 
 ### 😤 Known limitations
 
@@ -242,9 +229,7 @@ creosote --exclude-dep pyodbc --exclude-dep pg8000
 If several projects share an exclusion list, use `--suppress-exclude-warnings`
 or set `suppress-exclude-warnings = true` in `[tool.creosote]` to suppress
 warnings about entries that are redundant or not installed. You can still see
-them with `--verbose`. With `--use-feature fail-redundant-excludes` or
-`--use-feature fail-excluded-and-not-installed`, the matching entries are always
-reported as warnings so you can see why the scan failed.
+them with `--verbose`.
 
 ### Can I run Creosote on Jupyter notebook (\*.ipynb) files?
 
@@ -258,11 +243,11 @@ stdout, one per line. Warnings and errors go to stderr, such as a source file
 that cannot be parsed, so keep the two streams apart. The exit code tells the
 outcome:
 
-| Exit code | Meaning                                                              |
-| --------- | -------------------------------------------------------------------- |
-| `0`       | No unused dependencies found.                                        |
-| `1`       | Unused dependencies found, or a `--use-feature fail-*` check failed. |
-| `2`       | Invalid configuration, with an error message on stderr.              |
+| Exit code | Meaning                                                 |
+| --------- | ------------------------------------------------------- |
+| `0`       | No unused dependencies found.                           |
+| `1`       | Unused dependencies found.                              |
+| `2`       | Invalid configuration, with an error message on stderr. |
 
 The `default` and `no-color` formats are meant for humans: their messages go to
 stderr and may change in any release.
@@ -343,9 +328,13 @@ Release PR: [#459](https://github.com/fredrikaverpil/creosote/pull/459)
 - The 2.x arguments `--exclude-deps`, `--paths` and `--sections` fail as
   unrecognized arguments. Use `--exclude-dep`, `--path` and `--section`, once
   per value.
-- `--exclude-dep` and `--use-feature` replace the `exclude-deps` and `features`
-  lists in `[tool.creosote]` instead of adding to them. Repeat the configured
-  values on the command line to keep them.
+- `--use-feature` and `features` in `[tool.creosote]` are removed, and with them
+  `fail-excluded-and-not-installed` and `fail-redundant-excludes`. Remove them.
+  Redundant or not installed exclusions are still logged as warnings, but no
+  longer fail the run.
+- `--exclude-dep` replaces the `exclude-deps` list in `[tool.creosote]` instead
+  of adding to it. Repeat the configured values on the command line to keep
+  them.
 - Configuration errors exit with code 2 and an error message: a missing
   `--deps-file`, `--path`, `--venv` or `--django-settings` path, an unsupported
   deps file or section, unknown keys or invalid values in `[tool.creosote]`, a

@@ -15,4 +15,3 @@ class Result:
     excluded_deps_not_installed: list[str]
     redundant_excludes: list[str]
     unused_deps: list[str]
-    failed_features: list[str]

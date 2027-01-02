@@ -6,7 +6,7 @@ from loguru import logger
 
 from creosote import dependencies, excludes, formatters, models, resolvers
 from creosote.__about__ import __version__
-from creosote.config import Config, Features, parse_args
+from creosote.config import Config, parse_args
 from creosote.imports import drop_first_party_imports, parse_code
 from creosote.result import Result
 from creosote.venv import (
@@ -16,35 +16,8 @@ from creosote.venv import (
 )
 
 
-def get_failed_features(
-    features: list[str],
-    excluded_deps_and_not_installed: list[str],
-    redundant_excludes: list[str],
-) -> list[str]:
-    """Return the enabled features that fail the run, each with why."""
-    failed_features: list[str] = []
-    if (
-        excluded_deps_and_not_installed
-        and Features.FAIL_EXCLUDED_AND_NOT_INSTALLED in features
-    ):
-        failed_features.append(
-            f"{Features.FAIL_EXCLUDED_AND_NOT_INSTALLED}: "
-            + "excluded dependencies not installed"
-        )
-    if redundant_excludes and Features.FAIL_REDUNDANT_EXCLUDES in features:
-        failed_features.append(
-            f"{Features.FAIL_REDUNDANT_EXCLUDES}: redundant exclusions found"
-        )
-    return failed_features
-
-
 def run(args: Config) -> Result:
     """Find the unused dependencies, logging what is found along the way."""
-    if args.features:
-        logger.info(f"Feature(s) enabled: {', '.join(args.features)}")
-    fail_not_installed = Features.FAIL_EXCLUDED_AND_NOT_INSTALLED in args.features
-    fail_redundant = Features.FAIL_REDUNDANT_EXCLUDES in args.features
-
     paths = [Path(p) for p in args.paths]
     deps_file = Path(args.deps_file)
     venvs = [Path(v) for v in args.venvs]
@@ -88,7 +61,7 @@ def run(args: Config) -> Result:
         excludes.get_excluded_deps_which_are_not_installed(
             excluded_deps=checked_exclude_deps,
             dist_infos=dist_infos,
-            warn=not args.suppress_exclude_warnings or fail_not_installed,
+            warn=not args.suppress_exclude_warnings,
         )
     )
 
@@ -101,22 +74,17 @@ def run(args: Config) -> Result:
     unused_dep_names = [d.name for d in deps_resolver.resolve_unused_dependencies()]
     reported_dep_names = [d for d in unused_dep_names if d not in excluded]
 
-    # Check for redundant excludes (experimental feature)
+    # Check for redundant excludes
     redundant_excludes = (
         excludes.get_redundant_excludes(
             all_dep_names={d.name for d in declared_deps},
             unused_dep_names=set(unused_dep_names),
             exclude_deps=checked_exclude_deps,
             deps_file=deps_file,
-            warn=not args.suppress_exclude_warnings or fail_redundant,
+            warn=not args.suppress_exclude_warnings,
         )
         if args.exclude_deps
         else []
-    )
-
-    # Name the features that fail the run
-    failed_features = get_failed_features(
-        args.features, excluded_deps_and_not_installed, redundant_excludes
     )
 
     return Result(
@@ -127,7 +95,6 @@ def run(args: Config) -> Result:
         excluded_deps_not_installed=excluded_deps_and_not_installed,
         redundant_excludes=redundant_excludes,
         unused_deps=[d.given for d in reported_dep_names],
-        failed_features=failed_features,
     )
 
 
@@ -143,7 +110,7 @@ def main(args_: Sequence[str] | None = None) -> int:
 
     formatters.print_results(result)
 
-    return 1 if result.unused_deps or result.failed_features else 0
+    return 1 if result.unused_deps else 0
 
 
 if __name__ == "__main__":

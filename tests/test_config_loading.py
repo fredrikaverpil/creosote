@@ -101,10 +101,7 @@ def test_parse_args_unknown_config_key(
     ["tool_config", "want"],
     [
         pytest.param(
-            (
-                '[tool.creosote]\nformat = "porcelain"\n'
-                'features = ["fail-redundant-excludes"]'
-            ),
+            '[tool.creosote]\nformat = "porcelain"',
             (0, ""),
             id="valid",
         ),
@@ -162,18 +159,6 @@ def test_parse_args_unknown_config_key(
                 ),
             ),
             id="unknown format",
-        ),
-        pytest.param(
-            '[tool.creosote]\nfeatures = ["nope"]',
-            (
-                2,
-                (
-                    "invalid value in [tool.creosote] in pyproject.toml: "
-                    "features = ['nope'] (expected a list of: "
-                    "fail-excluded-and-not-installed, fail-redundant-excludes)"
-                ),
-            ),
-            id="unknown feature",
         ),
         pytest.param(
             '[tool.creosote]\npaths = "src"',
@@ -241,18 +226,6 @@ def test_parse_args_unknown_config_key(
             ),
             id="integer instead of string",
         ),
-        pytest.param(
-            '[tool.creosote]\nfeatures = "fail-redundant-excludes"',
-            (
-                2,
-                (
-                    "invalid value in [tool.creosote] in pyproject.toml: "
-                    "features = 'fail-redundant-excludes' (expected a list of: "
-                    "fail-excluded-and-not-installed, fail-redundant-excludes)"
-                ),
-            ),
-            id="string instead of list of features",
-        ),
     ],
 )
 def test_parse_args_invalid_config_value(
@@ -300,25 +273,25 @@ def test_find_expected_value_checks_every_field() -> None:
 
 
 @pytest.mark.parametrize(
-    ["args", "want_exclude_deps", "want_features"],
+    ["args", "want_exclude_deps", "want_sections"],
     [
         pytest.param(
             [],
             ["a"],
-            ["fail-redundant-excludes"],
+            ["project.dependencies"],
             id="from config",
         ),
         pytest.param(
             ["--exclude-dep", "b", "--exclude-dep", "c"],
             ["b", "c"],
-            ["fail-redundant-excludes"],
+            ["project.dependencies"],
             id="exclude deps from cli",
         ),
         pytest.param(
-            ["--use-feature", "fail-excluded-and-not-installed"],
+            ["--section", "dependency-groups"],
             ["a"],
-            ["fail-excluded-and-not-installed"],
-            id="features from cli",
+            ["dependency-groups"],
+            id="sections from cli",
         ),
     ],
 )
@@ -327,7 +300,7 @@ def test_parse_args_cli_lists_and_config(
     monkeypatch: pytest.MonkeyPatch,
     args: list[str],
     want_exclude_deps: list[str],
-    want_features: list[str],
+    want_sections: list[str],
 ) -> None:
     # arrange
     _ = (tmp_path / "pyproject.toml").write_text(
@@ -337,7 +310,7 @@ dependencies = []
 
 [tool.creosote]
 exclude-deps = ["a"]
-features = ["fail-redundant-excludes"]
+sections = ["project.dependencies"]
 """
     )
     (tmp_path / "src").mkdir()
@@ -350,5 +323,5 @@ features = ["fail-redundant-excludes"]
 
     # assert
     assert actual == config.Config(
-        exclude_deps=want_exclude_deps, features=want_features
+        exclude_deps=want_exclude_deps, sections=want_sections
     )

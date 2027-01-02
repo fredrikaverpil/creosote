@@ -15,7 +15,6 @@
     "venvs": [
       ".venv"
     ],
-    "features": [],
     "django_settings": null,
     "suppress_exclude_warnings": false
   },
@@ -2208,6 +2207,5 @@
   "unused_deps": [
     "importlib-metadata",
     "schema"
-  ],
-  "failed_features": []
+  ]
 }

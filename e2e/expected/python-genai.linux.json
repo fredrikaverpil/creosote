@@ -13,7 +13,6 @@
     "venvs": [
       ".venv"
     ],
-    "features": [],
     "django_settings": null,
     "suppress_exclude_warnings": false
   },
@@ -892,6 +891,5 @@
   "unused_deps": [
     "distro",
     "sniffio"
-  ],
-  "failed_features": []
+  ]
 }

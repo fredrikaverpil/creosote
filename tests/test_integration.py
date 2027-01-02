@@ -1343,18 +1343,16 @@ def test_django_settings_syntax_error(
     ],
 )
 @pytest.mark.parametrize("suppress_warnings", [True, False])
-@pytest.mark.parametrize(["use_feature"], [[True], [False]])
-def test_fail_redundant_excludes(  # noqa: PLR0913
+def test_redundant_excludes(  # noqa: PLR0913
     venv_manager: VenvManager,
     capsys: CaptureFixture[Any],
     dep_in_spec: bool,
     has_import: bool,
     dep_installed: bool,
     want_warning: str | None,
-    use_feature: bool,
     suppress_warnings: bool,
 ) -> None:
-    """Test the fail-redundant-excludes feature.
+    """Test redundant exclusion warnings.
 
     Covers two cases of a redundant exclusion:
       - the excluded dep has an import in source, so it would have been
@@ -1362,9 +1360,9 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
       - the excluded dep is not in the dependency spec at all (e.g. a
         transitive dep), so excluding it is pointless.
 
-    In both cases a warning is emitted by default.  Exit code is 1 only when the
-    feature flag is enabled. Excluding an unused dep in the spec is not
-    redundant: no warning, exit code 0.
+    In both cases a warning is emitted unless suppressed. Excluding an unused
+    dep in the spec is not redundant and emits no warning. The exit code is
+    always 0.
     """
 
     # arrange
@@ -1423,8 +1421,6 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
 
     if suppress_warnings:
         args.append("--suppress-exclude-warnings")
-    if use_feature:
-        args.extend(["--use-feature", "fail-redundant-excludes"])
 
     # act
 
@@ -1434,7 +1430,6 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
     # assert
 
     assert actual_output == [
-        *(["Feature(s) enabled: fail-redundant-excludes"] if use_feature else []),
         f"Found dependencies in {deps_filepath}: loguru",
         *(
             []
@@ -1446,17 +1441,12 @@ def test_fail_redundant_excludes(  # noqa: PLR0913
         ),
         *(
             [want_warning.format(deps_filepath=deps_filepath)]
-            if want_warning is not None and (not suppress_warnings or use_feature)
+            if want_warning is not None and not suppress_warnings
             else []
         ),
         "No unused dependencies found! ✨",
-        *(
-            ["Failing due to fail-redundant-excludes: redundant exclusions found"]
-            if use_feature and want_warning is not None
-            else []
-        ),
     ]
-    assert exit_code == (1 if use_feature and want_warning is not None else 0)
+    assert exit_code == 0
 
 
 def test_suppressed_exclude_warnings_shown_with_verbose(
@@ -1528,18 +1518,12 @@ def test_suppressed_exclude_warnings_shown_with_verbose(
 
 
 @pytest.mark.parametrize("suppress_warnings", [True, False])
-@pytest.mark.parametrize("use_feature", [True, False])
-def test_fail_excluded_and_not_installed(
+def test_excluded_and_not_installed(
     venv_manager: VenvManager,
     capsys: CaptureFixture[Any],
-    use_feature: bool,
     suppress_warnings: bool,
 ) -> None:
-    """Test the fail-excluded-and-not-installed feature.
-
-    The not installed warning is suppressed unless the feature is enabled.
-    Exit code is 1 only when the feature is enabled.
-    """
+    """Test warning when an excluded dependency is not installed."""
 
     # arrange
 
@@ -1584,8 +1568,6 @@ def test_fail_excluded_and_not_installed(
 
     if suppress_warnings:
         args.append("--suppress-exclude-warnings")
-    if use_feature:
-        args.extend(["--use-feature", "fail-excluded-and-not-installed"])
 
     # act
 
@@ -1595,59 +1577,43 @@ def test_fail_excluded_and_not_installed(
     # assert
 
     assert actual_output == [
-        *(
-            ["Feature(s) enabled: fail-excluded-and-not-installed"]
-            if use_feature
-            else []
-        ),
         f"Found dependencies in {deps_filepath}: loguru",
         *(
             [
                 "Excluded dependencies not found in virtual environment "
                 + f"'{venv_path}': yolo"
             ]
-            if not suppress_warnings or use_feature
+            if not suppress_warnings
             else []
         ),
         "No unused dependencies found! ✨",
-        *(
-            [
-                "Failing due to fail-excluded-and-not-installed: "
-                + "excluded dependencies not installed"
-            ]
-            if use_feature
-            else []
-        ),
     ]
-    assert exit_code == (1 if use_feature else 0)
+    assert exit_code == 0
 
 
 @pytest.mark.parametrize(
     "exclude_dep", ["Python-Dateutil", "python_dateutil", "Python.Dateutil"]
 )
 @pytest.mark.parametrize(
-    ["imported", "want_tail", "want_exit_code"],
+    ["imported", "want_tail"],
     [
         pytest.param(
             True,
             [
                 "Redundant exclusion '{exclude_dep}': import detected in source code",
                 "No unused dependencies found! ✨",
-                "Failing due to fail-redundant-excludes: redundant exclusions found",
             ],
-            1,
             id="used",
         ),
-        pytest.param(False, ["No unused dependencies found! ✨"], 0, id="unused"),
+        pytest.param(False, ["No unused dependencies found! ✨"], id="unused"),
     ],
 )
-def test_exclude_dep_with_different_spelling(  # noqa: PLR0913
+def test_exclude_dep_with_different_spelling(
     venv_manager: VenvManager,
     capsys: CaptureFixture[Any],
     exclude_dep: str,
     imported: bool,
     want_tail: list[str],
-    want_exit_code: int,
 ) -> None:
     """An exclusion matches a dependency spelled with other case, - _ or ."""
 
@@ -1684,10 +1650,6 @@ def test_exclude_dep_with_different_spelling(  # noqa: PLR0913
         exclude_dep,
         "--format",
         "no-color",
-        "--use-feature",
-        "fail-excluded-and-not-installed",
-        "--use-feature",
-        "fail-redundant-excludes",
     ]
 
     # act
@@ -1696,11 +1658,10 @@ def test_exclude_dep_with_different_spelling(  # noqa: PLR0913
 
     # assert
     assert actual_output == [
-        "Feature(s) enabled: fail-excluded-and-not-installed, fail-redundant-excludes",
         f"Found dependencies in {deps_filepath}: loguru",
         *[line.format(exclude_dep=exclude_dep) for line in want_tail],
     ]
-    assert exit_code == want_exit_code
+    assert exit_code == 0
 
 
 @pytest.mark.parametrize(
@@ -1852,10 +1813,6 @@ def test_dependencies_with_marker_not_installed(
                 "pyobjc-core",
                 "--exclude-dep",
                 "tomli",
-                "--use-feature",
-                "fail-excluded-and-not-installed",
-                "--use-feature",
-                "fail-redundant-excludes",
             ]
         )
 
@@ -1869,14 +1826,6 @@ def test_dependencies_with_marker_not_installed(
     assert (exit_code, actual_output) == (
         1 if appnope_installed else 0,
         [
-            *(
-                [
-                    "Feature(s) enabled: fail-excluded-and-not-installed, "
-                    + "fail-redundant-excludes"
-                ]
-                if exclude
-                else []
-            ),
             f"Found dependencies in {deps_filepath}: appnope, loguru"
             + ("" if exclude else ", pyobjc-core, tomli"),
             *(
@@ -1954,7 +1903,6 @@ def test_excluded_dependency_with_marker_not_installed(
                 "exclude_deps": ["appnope"],
                 "deps_file": str(deps_filepath),
                 "venvs": [str(venv_path)],
-                "features": [],
                 "django_settings": None,
                 "suppress_exclude_warnings": False,
             },
@@ -1973,7 +1921,6 @@ def test_excluded_dependency_with_marker_not_installed(
             "excluded_deps_not_installed": [],
             "redundant_excludes": [],
             "unused_deps": [],
-            "failed_features": [],
         },
         "",
     )
@@ -2057,7 +2004,6 @@ def test_format_json(
                 "exclude_deps": ["foo", "toml"],
                 "deps_file": str(deps_filepath),
                 "venvs": [str(venv_path)],
-                "features": [],
                 "django_settings": None,
                 "suppress_exclude_warnings": False,
             },
@@ -2098,7 +2044,6 @@ def test_format_json(
             "excluded_deps_not_installed": ["foo", "toml"],
             "redundant_excludes": ["foo", "toml"],
             "unused_deps": ["yolo"],
-            "failed_features": [],
         },
         f"Excluded dependencies not found in virtual environment '{venv_path}': "
         + "foo, toml\n"
@@ -2125,15 +2070,13 @@ def test_format_json(
         ),
         pytest.param(
             "import loguru",
-            ["--exclude-dep", "loguru", "--use-feature", "fail-redundant-excludes"],
+            ["--exclude-dep", "loguru"],
             (
-                1,
+                0,
                 "",
-                "Redundant exclusion 'loguru': import detected in source code\n"
-                + "Failing due to fail-redundant-excludes: "
-                + "redundant exclusions found\n",
+                "Redundant exclusion 'loguru': import detected in source code\n",
             ),
-            id="failing feature",
+            id="redundant exclude warning",
         ),
     ],
 )
@@ -2144,7 +2087,7 @@ def test_format_porcelain(
     extra_args: list[str],
     want: tuple[int, str, str],
 ) -> None:
-    """Print unused deps on stdout, and only warnings and errors on stderr."""
+    """Print unused deps on stdout, and only warnings on stderr."""
 
     # arrange
     venv_path, site_packages_path = venv_manager.create_venv()
